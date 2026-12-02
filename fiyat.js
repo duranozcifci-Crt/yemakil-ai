@@ -40,7 +40,13 @@ var HAM=[{kisa:"Mısır",ad:"Mısır",k:["Mısır"],ure:"ABD, Çin, Brezilya, AB
 /* Grafik renkleri (denetim 27.11.2026, D4): eskiden 8 renk satır sırasına göre dağıtılıyor, grafikte çizilmeyen satırlar (Chicago, ABD iç piyasa) da renk harcıyordu;
    9–12 satırlı hammaddede (mısır, yemlik buğday) iki çizgi aynı renge düşüyordu (Gaziantep düz mavi = Brezilya kesikli mavi). Şimdi 12 ayrı renk (gri yok: gri "güncel değil" demek)
    ve renk yalnız grafikte çizilen satırlara sırayla verilir; çizilmeyen ya da güncel olmayan ithal satırı null (gri) kalır. Grafik, ayrıntı tablosu ve paylaş resmi aynı rengi kullanır. */
-function fpRenkler(m){var n=0;return m.L.map(function(x){var b=x.b;if(!b||(x.yer==="yd"&&(!x.koken||b.gecersiz)))return null;return FPREN[n++%FPREN.length]})}
+/* 12'den çok çizgi (yeni borsalar/ülkeler eklenince; 02.12.2026): renkler tekrar etmesin diye yalnız son fiyatı en güncel 12 seri çizilir (eşitlikte satır sırası);
+   kalanı fpCizilmeyen ile grafiğin altında adıyla yazılır ve ayrıntı tablosunda "·" işaretiyle durur. 12 ve altında eski davranış aynen. */
+function fpCizAday(x){var b=x.b;return !!b&&!(x.yer==="yd"&&(!x.koken||b.gecersiz))}
+function fpCizSec(m){var A=[];m.L.forEach(function(x,j){if(fpCizAday(x))A.push(j)});if(A.length<=FPREN.length)return null;
+ var S2=A.slice().sort(function(a,b){var da=m.L[a].b.l[0],db=m.L[b].b.l[0];return da<db?1:da>db?-1:a-b}).slice(0,FPREN.length),o={};S2.forEach(function(j){o[j]=1});return o}
+function fpCizilmeyen(m){var sec=fpCizSec(m);if(!sec)return [];return m.L.filter(function(x,j){return fpCizAday(x)&&!sec[j]})}
+function fpRenkler(m){var n=0,sec=fpCizSec(m);return m.L.map(function(x,j){if(!fpCizAday(x)||(sec&&!sec[j]))return null;return FPREN[n++%FPREN.length]})}
 window.fpRenkler=fpRenkler;
 window._fpAc=window._fpAc||{};window._fpGun=window._fpGun||91;
 function ekGl(a){return /feed/.test(a)?" feed":/meal/.test(a)?" meal":""}
@@ -49,8 +55,8 @@ function fpRefGun(D){return String((D&&D.guncel)||'').slice(0,10)}
 function fpTekil(s){var o=[];for(var i=0;i<s.length;i++)if(!i||s[i][0]!==s[i-1][0])o.push(s[i]);return o.length===s.length?s:o}
 function fpMerkez(D){var Y=(D&&D.yurtici&&Array.isArray(D.yurtici.urunler))?D.yurtici.urunler:[],U=(D&&Array.isArray(D.urunler))?D.urunler:[];
  var M=HAM.map(function(h){var L=[],cok=h.k.length>1;
-  Y.forEach(function(u){if(u&&Array.isArray(u.seri)&&h.k.indexOf(u.ad)>=0)L.push({yer:"yi",ad:u.ad,borsa:u.borsa||"Borsa",tur:u.tur||"",etiket:(u.borsa||"Borsa")+(u.tur?" "+u.tur:"")+(cok?ekGl(u.ad):""),not:u.not||"",seri:u.seri,gor:u.gorulme||""})});
-  U.forEach(function(u){if(u&&Array.isArray(u.seri)&&u.seri.length&&h.k.indexOf(u.ad)>=0){var sr=fpTekil(u.seri);L.push({yer:"yd",ad:u.ad,etiket:(u.merkez?u.merkez:u.sembol==="USDA"?"ABD iç piyasa (USDA, haftalık)":"Chicago vadeli")+(cok?ekGl(u.ad):""),seri:sr,usd:sr.map(function(p){return [p[0],p[1]/fpKur(D,p[0])]}),koken:fpKoken(u),gor:u.gorulme||""})}});
+  Y.forEach(function(u){if(u&&Array.isArray(u.seri)&&h.k.indexOf(u.ad)>=0)L.push({yer:"yi",ad:u.ad,borsa:u.borsa||"Borsa",tur:u.tur||"",etiket:(u.borsa||"Borsa")+(u.tur?" "+u.tur:"")+(cok?ekGl(u.ad):""),not:u.not||"",seri:u.seri,gor:u.gorulme||"",bolge:u.bolge||""})});
+  U.forEach(function(u){if(u&&Array.isArray(u.seri)&&u.seri.length&&h.k.indexOf(u.ad)>=0){var sr=fpTekil(u.seri);L.push({yer:"yd",ad:u.ad,etiket:(u.merkez?u.merkez:u.sembol==="USDA"?"ABD iç piyasa (USDA, haftalık)":"Chicago vadeli")+(cok?ekGl(u.ad):""),seri:sr,usd:sr.map(function(p){return [p[0],p[1]/fpKur(D,p[0])]}),koken:fpKoken(u),gor:u.gorulme||"",bolge:u.bolge||""})}});
   return {ad:h.ad,L:L,h:h}});
  var son="";M.forEach(function(m){m.L.forEach(function(x){if(x.yer==="yi"&&x.seri.length){var d=x.seri[x.seri.length-1][0];if(d>son)son=d}})});
  var ctx={ref:fpRefGun(D),son:son};M.forEach(function(m){m.L.forEach(function(x){x.b=fpBak(x,ctx)})});M.son=son;return M}
@@ -83,7 +89,7 @@ function fpBak(x,ctx){var yd=x.yer==="yd",s=yd?x.usd:x.seri;if(!s||!s.length)ret
  o.dur=yd?fpDurdu(s,ctx.ref):0;o.eski=yd?o.dur>0:!!(ctx.son&&l[0]<dAdd(ctx.son,-7));o.donuk=fpDonuk(s);o.oynak=!yd&&fpOynak(s);o.sicra=yd?0:fpSicra(s);
  o.gecersiz=o.eski||o.donuk>0;o.aylik=yd&&fpAralik(s)>20;o.ayni=!yd&&!o.gecersiz?fpAyni(s):0;o.deg=fpDeg(s);o.mersin=yd&&x.koken&&!o.gecersiz?l[1]+fpNav(x.koken)+fpNav('MS'):null;return o}
 /* Grafik (denetim O4): yurt içi TL/ton; ithal mal (FOB) tahmini Mersin liman teslim fiyatıyla (FOB + navlun + liman, o günkü kur) TL/ton. Vadeli borsa ve ABD iç piyasa fiyatı navlunsuz olduğu için çizilmez. */
-function fpCizgi(m,D){return m.L.map(function(x){if(x.yer==="yi")return x.seri.map(function(p){return [p[0],p[1]*1000]});if(!x.koken)return null;var ek=fpNav(x.koken)+fpNav('MS'),c=x.usd.map(function(p){return [p[0],(p[1]+ek)*fpKur(D,p[0])]});if(x.b&&x.b.gecersiz)c.gri=fpKisa(x.etiket);return c})}
+function fpCizgi(m,D){var sec=fpCizSec(m);return m.L.map(function(x,j){if(sec&&fpCizAday(x)&&!sec[j])return null;if(x.yer==="yi")return x.seri.map(function(p){return [p[0],p[1]*1000]});if(!x.koken)return null;var ek=fpNav(x.koken)+fpNav('MS'),c=x.usd.map(function(p){return [p[0],(p[1]+ek)*fpKur(D,p[0])]});if(x.b&&x.b.gecersiz)c.gri=fpKisa(x.etiket);return c})}
 function fpGrafik(M,gun,D){var W=340,H=170,pl=44,pr=8,pt=8,pb=20,C=fpCizgi(M,D),RK=fpRenkler(M),son="";C.forEach(function(s){if(s&&s.length){var d=s[s.length-1][0];if(d>son)son=d}});if(!son)return '<p class="s">Grafik için fiyat yok.</p>';
  var bas=dAdd(son,-gun),gri=[],S2=C.map(function(s){var q=s?s.filter(function(p){return p[0]>=bas}):[];if(s&&s.gri&&q.length){q.gri=1;gri.push(s.gri)}return q}),v=[];S2.forEach(function(s){s.forEach(function(p){v.push(p[1])})});if(!v.length)return '<p class="s">Bu dönemde veri yok.</p>';
  var mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),pad=(mx-mn)*0.08||mx*0.05||1;mn-=pad;mx+=pad;var t0=Date.parse(bas),t1=Date.parse(son)||t0+1,X=function(d){return pl+(Date.parse(d)-t0)/(t1-t0||1)*(W-pl-pr)},Yk=function(y){return pt+(mx-y)/(mx-mn)*(H-pt-pb)};
@@ -92,7 +98,7 @@ function fpGrafik(M,gun,D){var W=340,H=170,pl=44,pr=8,pt=8,pb=20,C=fpCizgi(M,D),
  [bas,dAdd(son,-Math.round(gun/2)),son].forEach(function(d,i){g+='<text x="'+X(d).toFixed(1)+'" y="'+(H-5)+'" font-size="9" text-anchor="'+(i===0?"start":i===2?"end":"middle")+'" fill="currentColor" fill-opacity=".7">'+fpTarih(d).slice(0,5)+'</text>'});
  S2.forEach(function(s,j){if(!s.length)return;var c=s.gri?'#8a8f8c':RK[j]||'#8a8f8c',da=s.gri?' stroke-dasharray="1 4" stroke-opacity=".75"':M.L[j].yer==="yd"?' stroke-dasharray="5 3"':'';if(s.length===1){g+='<circle cx="'+X(s[0][0]).toFixed(1)+'" cy="'+Yk(s[0][1]).toFixed(1)+'" r="3" fill="'+c+'"/>';return}
   g+='<polyline fill="none" stroke="'+c+'" stroke-width="'+(s.gri?1.5:2)+'"'+da+' points="'+s.map(function(p){return X(p[0]).toFixed(1)+','+Yk(p[1]).toFixed(1)}).join(' ')+'"/>';if(s.length<25&&!s.gri)s.forEach(function(p){g+='<circle cx="'+X(p[0]).toFixed(1)+'" cy="'+Yk(p[1]).toFixed(1)+'" r="2" fill="'+c+'"/>'})});
- return g+'</svg><p class="s mu" style="margin:2px 0">TL/ton. Düz çizgi yurt içi borsa; kesikli çizgi ithal malın tahmini Mersin liman teslim fiyatı (FOB + navlun + liman; gümrük ve KDV hariç). Vadeli borsa ve ABD iç piyasa fiyatları navlunsuz olduğu için grafikte yok.'+(gri.length?' <span class="gri">Gri noktalı çizgi: güncel olmayan kaynak ('+esc(gri.join(', '))+'): kaynak yeni fiyat vermiyor ya da fiyat haftalardır aynı; Mersin hesabına katılmaz.</span>':'')+'</p>'}
+ return g+'</svg><p class="s mu" style="margin:2px 0">TL/ton. Düz çizgi yurt içi borsa; kesikli çizgi ithal malın tahmini Mersin liman teslim fiyatı (FOB + navlun + liman; gümrük ve KDV hariç). Vadeli borsa ve ABD iç piyasa fiyatları navlunsuz olduğu için grafikte yok.'+(gri.length?' <span class="gri">Gri noktalı çizgi: güncel olmayan kaynak ('+esc(gri.join(', '))+'): kaynak yeni fiyat vermiyor ya da fiyat haftalardır aynı; Mersin hesabına katılmaz.</span>':'')+(function(){var K=fpCizilmeyen(M);return K.length?' <span class="gri">Grafik okunaklı kalsın diye son fiyatı en güncel '+FPREN.length+' merkez çizildi; çizilmeyen '+K.length+' merkez aşağıdaki tabloda (· işaretli): '+esc(K.map(function(x){return fpKisa(x.etiket)}).join(', '))+'.</span>':''})()+'</p>'}
 /* Size gelen teklifler: elle girilir, bu sayfanın kaydında (fiyat-v1) durur. k = köken, s = teslim şekli (FOB: ihracat limanı $/t; LMN: Mersin/İskenderun liman teslim $/t; FAB: fabrikaya teslim, kayıtta TL/kg, ekranda TL/ton). */
 var TKK=[["Rusya","KD"],["Ukrayna","KD"],["Kazakistan","KD"],["Romanya / Bulgaristan","KD"],["Fransa / AB","AB"],["Arjantin","GA"],["Brezilya","GA"],["ABD","US"],["Avustralya","AU"],["Türkiye (yerli)",""],["Diğer",""]],TKS=[["FOB","İhracat limanı FOB","$/t"],["LMN","Mersin / İskenderun liman teslim","$/t"],["FAB","Fabrikaya / depoya teslim","TL/ton"]];
 function fpTk(){return Array.isArray(S.teklif)?S.teklif:[]}
@@ -139,17 +145,88 @@ function fpIthal(L){var K=L.filter(function(x){return x.yer==="yd"&&x.b&&x.b.mer
 function fpMersin(m){return fpIthal(m.L)}
 function fpZaman(D,uzun){var z=new Date(D.guncel);return isNaN(z)?'':iki(z.getDate())+'.'+iki(z.getMonth()+1)+(uzun?'.'+z.getFullYear():'')+' '+iki(z.getHours())+':'+iki(z.getMinutes())}
 function fpYas(D){var t=Date.parse(D&&D.guncel);return isNaN(t)?0:Math.floor((Date.now()-t)/864e5)}
+/* Çok borsa/merkez (02.12.2026): bir hammaddede 8'den çok satır olursa telefon ekranı boğulmasın diye önce 6'sı görünür (güncel olanlar önce; borsada en ucuz, dünyada Mersin teslimi en ucuz olan üstte),
+   kalanı "▼ N borsa daha" düğmesiyle açılır. 8 ve altında sıra ve görünüm eskisiyle aynı. */
+var OZL=8,OZK=6;window._fpTum=window._fpTum||{};window.fpTum=function(k){window._fpTum[k]=!window._fpTum[k];fpRender()};
+function fpOzetKis(L,key){if(L.length<=OZL)return L.map(fpOzetHucre).join('');var yd=L[0].yer==="yd",ac=!!window._fpTum[key];
+ var A=L.map(function(x,j){return {x:x,j:j}}).sort(function(a,b){var ga=a.x.b.gecersiz?1:0,gb=b.x.b.gecersiz?1:0;if(ga!==gb)return ga-gb;
+  var va=yd?a.x.b.mersin:a.x.b.l[1],vb=yd?b.x.b.mersin:b.x.b.l[1];if(va==null)va=Infinity;if(vb==null)vb=Infinity;if(va!==vb)return va-vb;return a.j-b.j}).map(function(q){return q.x});
+ return (ac?A:A.slice(0,OZK)).map(fpOzetHucre).join('')+'<button class="btn l kb pb" data-tum="'+key+'" aria-expanded="'+ac+'" style="margin:4px 0 0" onclick="fpTum(\''+key+'\')">'+(ac?'▲ daha az göster':'▼ '+(L.length-OZK)+(yd?' merkez':' borsa')+' daha')+'</button>'}
 function fpOzet(M,D){var kur=fpKur(D,'9999'),zs=fpZaman(D)?' · '+fpZaman(D):'',th='class="oth"',td='class="otd"';
  var h='<h3 class="oh">Yurt içi borsalar · TL/ton'+zs+fpPayBtn('yi')+'</h3><table class="oz"><tr><th '+th+'>Hammadde</th><th '+th+'>Borsa ve fiyat</th></tr>';
  /* borsa kaynağı hiç olmayan hammadde (pamuk tohumu küspesi; denetim 27.11.2026, O3) yurt içi tablosunda boş satır olarak gösterilmez */
- M.forEach(function(m){if(!m.L.some(function(x){return x.yer==="yi"}))return;var c=m.L.filter(function(x){return x.yer==="yi"&&x.b}).map(fpOzetHucre).join('');h+='<tr><td '+td+' style="width:27%"><b>'+esc(m.ad.replace(' (feed / meal)',''))+'</b></td><td '+td+'>'+(c||'<span class="mu">borsada işlem yok</span>')+'</td></tr>'});
+ M.forEach(function(m,mi){if(!m.L.some(function(x){return x.yer==="yi"}))return;var c=fpOzetKis(m.L.filter(function(x){return x.yer==="yi"&&x.b}),'yi'+mi);h+='<tr><td '+td+' style="width:27%"><b>'+esc(m.ad.replace(' (feed / meal)',''))+'</b></td><td '+td+'>'+(c||'<span class="mu">borsada işlem yok</span>')+'</td></tr>'});
  h+='</table><p class="s mu" style="margin:2px 0 10px"><span style="color:var(--bad)">▲ artış</span> · <span style="color:var(--ok)">▼ düşüş</span>: son 1 haftaya göre (bir hafta önce fiyat yoksa önceki fiyata göre ve süresi yazar: /ay, /13 g). * güncel değil: son işlem 1 haftadan eski ya da fiyat haftalardır hiç değişmiyor. ! fiyat bir işlemde %15\'ten çok oynadı: farklı kaliteler karışmış olabilir, dikkatli okuyun.</p>';
  h+='<h3 class="oh">Dünya merkezleri · USD/ton'+zs+fpPayBtn('yd')+'</h3><table class="oz"><tr><th '+th+'>Hammadde</th><th '+th+'>Merkez ve fiyat</th><th '+th+' style="text-align:right">Mersin liman USD/ton<br><small>gümrük, KDV hariç</small></th></tr>';
- M.forEach(function(m){if(m.h.yi)return;var L=m.L.filter(function(x){return x.yer==="yd"&&x.b}),r=fpMersin(m);
+ M.forEach(function(m,mi){if(m.h.yi)return;var L=m.L.filter(function(x){return x.yer==="yd"&&x.b}),r=fpMersin(m);
   var rng=r?'<b>'+f(r.mn,0)+(r.mx-r.mn>=1?'–'+f(r.mx,0):'')+'</b><br><small class="mu">'+fpTl(r.mn*kur)+(r.mx-r.mn>=1?'–'+fpTl(r.mx*kur):'')+' TL/ton</small><br><small class="mu">'+esc(r.et)+'</small>'+(r.yalnizAylik?'<br><small class="wa">yalnız aylık ortalama; haftalık kaynaklar eski</small>':''):'<span class="mu">—</span>';
-  h+='<tr><td '+td+' style="width:22%"><b>'+esc(m.ad.replace(' (feed / meal)',''))+'</b>'+(m.h.dnot?'<br><small class="mu">'+esc(m.h.dnot)+'</small>':'')+'</td><td '+td+'>'+(L.map(fpOzetHucre).join('')||'<span class="mu">otomatik kaynak yok</span>')+'</td><td '+td+' style="text-align:right">'+rng+'</td></tr>'});
+  h+='<tr><td '+td+' style="width:22%"><b>'+esc(m.ad.replace(' (feed / meal)',''))+'</b>'+(m.h.dnot?'<br><small class="mu">'+esc(m.h.dnot)+'</small>':'')+'</td><td '+td+'>'+(fpOzetKis(L,'yd'+mi)||'<span class="mu">otomatik kaynak yok</span>')+'</td><td '+td+' style="text-align:right">'+rng+'</td></tr>'});
  h+='</table><p class="s mu" style="margin:2px 0 12px"><span style="color:var(--bad)">▲ artış</span> · <span style="color:var(--ok)">▼ düşüş</span>: son 1 haftaya göre (aylık kaynaklarda /ay). * güncel değil: kaynak bir süredir yeni fiyat vermiyor ya da fiyat haftalardır aynı (kaynak donmuş olabilir); Mersin hesabına katılmaz. Mersin = ihracat limanı (FOB) fiyatı + navlun + liman/sigorta (aşağıdan değiştirilebilir), bugünkü kurla; altında hesabın dayandığı FOB fiyatının tarihi yazar ("FOB 30.10"; aylık kaynakta "Ekim ort."): tarih eskiyse rakam da eskidir. Gümrük vergisi ve KDV hariç; FOB fiyatı olmayan hammaddede —. Kur '+f(kur,2)+fpKurNot(D)+'.</p>';
  return h}
+/* ===== Bölgeye göre görünüm (kullanıcı isteği 02.12.2026) =====
+   Sayfanın üstündeki seçici: "Hammaddeye göre" (eski görünüm, varsayılan) | "Bölgeye göre". Seçim ve açık bölge kartları fiyat-v1 kaydında ("gorunum", "bolgeAc") durur.
+   Yalnız üstteki iki özet tablonun yerine bölge kartları gelir; Dikkat kutusu, fiyat uyarılarım, hammadde ayrıntıları (grafik), kur, navlun ve alış fiyatları iki görünümde de aynıdır.
+   Fiyat, tarih ve % değişim özet tabloyla AYNI hesaptan gelir (fpBak → b.l, fpOk, b.mersin); ayrı hesap yok.
+   Bölge: seride "bolge" alanı varsa o (adı aşağıdaki sabit listeyle eşleşirse o karta; eşleşmezse yedek eşlemeye, o da tutmazsa kendi adıyla ayrı karta); alan yoksa yedek eşleme
+   (yurt içi: borsa adının başı → il; dünya: merkez adındaki ülke). Hiçbirine uymayan seri "Diğer" kartında görünür, kaybolmaz.
+   Dikkat: yurt içi "Karadeniz" (Samsun, Çorum…) ile dünya "Karadeniz havzası" (Rusya, Ukrayna) ayrı listelerdedir, karışmaz. */
+var YIB=["Çukurova / Akdeniz","Güneydoğu","İç Anadolu","Ege","Marmara / Trakya","Karadeniz","Doğu Anadolu"],YDB=["Karadeniz havzası","Avrupa","Kuzey Amerika","Güney Amerika","Asya-Pasifik"];
+var YIE=[[1,"Gaziantep Şanlıurfa Urfa Diyarbakır Mardin Adıyaman Batman Kilis Siirt"],[2,"Konya Polatlı Ankara Eskişehir Kayseri Aksaray Karaman Yozgat Kırşehir Nevşehir Niğde Sivas Kırıkkale Çankırı"],
+ [0,"Adana Mersin Tarsus Osmaniye Ceyhan Antalya Hatay İskenderun Kahramanmaraş Isparta Burdur"],[3,"İzmir Aydın Söke Denizli Manisa Uşak Muğla Afyon Kütahya"],
+ [4,"Bandırma Edirne Tekirdağ Lüleburgaz Bursa Balıkesir İstanbul Kırklareli Çanakkale Çorlu Karacabey Uzunköprü Babaeski Hayrabolu Kocaeli Sakarya"],[5,"Samsun Çorum Amasya Tokat Ordu Trabzon Sinop Kastamonu Bafra"],[6,"Erzurum Malatya Elazığ Van Erzincan Kars Ağrı Muş"]]
+ .map(function(e){return [e[0],e[1].split(' ').map(fpNorm)]});
+var YDE=[[0,/Karadeniz|Ukrayna|Rusya|Kazakistan/],[1,/Fransa|Almanya|Romanya|Bulgaristan|Macaristan|Polonya|İspanya|İtalya|Hollanda|Sırbistan|Avrupa|Rouen|MATIF|Euronext|(^|[^A-Za-zÇĞİÖŞÜçğıöşü])AB([^A-Za-zÇĞİÖŞÜçğıöşü]|$)/],
+ [2,/ABD|Chicago|Körfez|Kanada|USDA|StatCan|CBOT/],[3,/Brezilya|Arjantin|Paraguay|Uruguay|CEPEA|MAGYP|MATba|Paranagu/],[4,/Avustralya|Çin|Hindistan|Malezya|Endonezya|Tayland|Pakistan/]];
+/* dünya merkezlerinin kart içindeki sırası: önce güncel olanlar, sonra Türkiye'ye yakınlık (alfabetik değil) */
+var YDS=["Karadeniz","Rusya","Ukrayna","Kazakistan","Bulgaristan","Romanya","Sırbistan","Macaristan","İtalya","Polonya","Almanya","Fransa","Hollanda","İspanya","AB","Körfez","Chicago","ABD","Kanada","Brezilya","Arjantin","Paraguay","Çin","Hindistan","Avustralya"];
+function fpBolgeBul(x){var yi=x.yer==="yi",A=yi?YIB:YDB,n=fpNorm(x.bolge),i,j;
+ if(n){for(i=0;i<A.length;i++)if(fpNorm(A[i])===n)return A[i];if(n.length>=4)for(i=0;i<A.length;i++)if(fpNorm(A[i]).indexOf(n)>=0)return A[i]}
+ if(yi){var b=fpNorm(x.borsa);for(i=0;i<YIE.length;i++)for(j=0;j<YIE[i][1].length;j++)if(b.indexOf(YIE[i][1][j])===0)return YIB[YIE[i][0]]}
+ else{var e=String(x.etiket||'');for(i=0;i<YDE.length;i++)if(YDE[i][1].test(e))return YDB[YDE[i][0]]}
+ return n?String(x.bolge).trim().slice(0,40):'Diğer'}
+function fpBolgeHam(m,x){var a=m.h.ayir?m.h.ayir[m.h.k.indexOf(x.ad)]||x.ad:x.ad;return a.replace('Pamuk tohumu küspesi','Pamuk küspesi').replace(' (pamuk tohumu)','')+(x.tur?' '+x.tur:'')}
+/* dünya satırının ülkesi ve kalan ayrıntısı: "ABD Körfez FOB" → ABD + "Körfez FOB"; "Chicago vadeli" → ABD; bilinmeyen adda ilk sözcük ülke sayılır */
+var YDU=["Karadeniz","Rusya","Ukrayna","Kazakistan","Bulgaristan","Romanya","Sırbistan","Macaristan","İtalya","Polonya","Almanya","Fransa","Hollanda","İspanya","ABD","Kanada","Brezilya","Arjantin","Paraguay","Uruguay","Çin","Hindistan","Avustralya","Yeni Zelanda","Güney Afrika"];
+function fpUlke(x){var e=fpKisa(x.etiket).replace(/ (feed|meal)$/,'').trim(),u='',i;if(/^Chicago/.test(e))return {u:'ABD',d:'Chicago vadeli'};
+ for(i=0;i<YDU.length;i++)if(e.indexOf(YDU[i])===0){u=YDU[i];break}if(!u)u=e.split(/[\s(]/)[0]||e||'Diğer';
+ return {u:u,d:e.slice(u.length).replace(/^[\s,:–-]+/,'').replace(/^\(([^)]*)\)$/,'$1').replace(/^iç p\.$/,'iç piyasa')}}
+function fpBolgeSira(a){for(var i=0;i<YDS.length;i++)if(a.indexOf(YDS[i])>=0)return i;return 99}
+function fpBolgeler(M){var O={yi:[],yd:[]},ix={},al=function(yer,ad){var k=yer+'|'+ad;if(!ix[k]){ix[k]={yer:yer,ad:ad,key:k,G:[],n:0,son:''};O[yer].push(ix[k])}return ix[k]};
+ YIB.forEach(function(a){al('yi',a)});YDB.forEach(function(a){al('yd',a)});
+ M.forEach(function(m,i){m.L.forEach(function(x){if(!x.b)return;var yi=x.yer==="yi",B=al(yi?'yi':'yd',fpBolgeBul(x)),ul=yi?null:fpUlke(x),ga=yi?String(x.borsa):ul.u,g=null;
+   B.G.forEach(function(q){if(q.ad===ga)g=q});if(!g){g={ad:ga,R:[],son:'',taze:0};B.G.push(g)}
+   g.R.push({x:x,m:m,i:i,ad:fpBolgeHam(m,x),d:ul?ul.d:''});if(x.b.l[0]>g.son)g.son=x.b.l[0];if(!x.b.gecersiz)g.taze++;B.n++;if(x.b.l[0]>B.son)B.son=x.b.l[0]})});
+ ['yi','yd'].forEach(function(y){O[y]=O[y].filter(function(B){return B.ad!=='Diğer'}).concat(O[y].filter(function(B){return B.ad==='Diğer'}));
+  O[y].forEach(function(B){B.G.sort(y==='yi'?function(a,b){return b.R.length-a.R.length||a.ad.localeCompare(b.ad,'tr')}:function(a,b){return (a.taze?0:1)-(b.taze?0:1)||fpBolgeSira(a.ad)-fpBolgeSira(b.ad)||a.ad.localeCompare(b.ad,'tr')})})});
+ return O}
+window.fpBolgeler=fpBolgeler;window.fpBolgeBul=fpBolgeBul;
+/* görünüm seçimi ve açık kartlar: fiyat.html'deki save() yalnız navlun ve teklifi yazdığı için fpUyYaz ile birlikte korunur */
+function fpGorunum(){if(typeof S!=='object'||!S)return 'ham';if(S.gorunum!=='ham'&&S.gorunum!=='bolge'){var o=null;try{o=JSON.parse(localStorage.getItem('fiyat-v1')||'null')}catch(e){}
+  S.gorunum=o&&o.gorunum==='bolge'?'bolge':'ham';S.bolgeAc=o&&o.bolgeAc&&typeof o.bolgeAc==='object'&&!Array.isArray(o.bolgeAc)?o.bolgeAc:{}}
+ if(!S.bolgeAc||typeof S.bolgeAc!=='object')S.bolgeAc={};return S.gorunum}
+try{fpGorunum()}catch(e){}
+window.fpGorunum=fpGorunum;
+window.fpGorunumSec=function(g){fpGorunum();S.gorunum=g==='bolge'?'bolge':'ham';fpUyYaz();fpRender()};
+window.fpBolgeAc=function(k){fpGorunum();if(S.bolgeAc[k])delete S.bolgeAc[k];else S.bolgeAc[k]=1;fpUyYaz();fpRender();if(!S.bolgeAc[k])fpGor('[data-b="'+String(k).replace(/["\\]/g,'\\$&')+'"]')};
+window.fpBolgeTus=function(e,el){if(e&&e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.click()}};
+/* bölge kartındaki hammadde adına dokununca aşağıdaki mevcut hammadde ayrıntısı (grafik ve geçmiş) açılır; yeni grafik yok */
+window.fpHamGit=function(i){window._fpAc[i]=true;fpRender();fpGor('[data-ham="'+i+'"]')};
+function fpGorSec(){var g=fpGorunum();return '<div class="gsec" id="fpGorSec" role="group" aria-label="Fiyatları nasıl görmek istersiniz">'+[['ham','Hammaddeye göre'],['bolge','Bölgeye göre']].map(function(p){return '<button class="btn l kb'+(g===p[0]?' sec':'')+'" data-gor="'+p[0]+'" aria-pressed="'+(g===p[0])+'" onclick="fpGorunumSec(\''+p[0]+'\')">'+p[1]+'</button>'}).join('')+'</div>'}
+function fpBolgeKart(B,kur){var yi=B.yer==="yi",ac=!!S.bolgeAc[B.key],kb=esc(B.key);
+ if(!B.n)return '<div class="bk bos" data-bk="'+kb+'"><div class="bkb0"><b>'+esc(B.ad)+'</b><br><small>Bu bölgede henüz otomatik fiyat kaynağı yok.</small></div></div>';
+ var h='<div class="bk" data-bk="'+kb+'"><div class="hbb" data-b="'+kb+'" onclick="fpBolgeAc(this.dataset.b)" onkeydown="fpBolgeTus(event,this)" role="button" tabindex="0" aria-expanded="'+ac+'"><span class="hbt"><b>'+esc(B.ad)+'</b><br><small class="mu">'+B.G.length+(yi?' borsa':' ülke')+' · '+B.n+' fiyat · en güncel '+fpGA(B.son)+' · '+(ac?'▲ kapat':'▼ aç')+'</small></span>'+
+  '<button class="btn l kb pb" data-b="'+kb+'" onclick="event.stopPropagation();fpPaylas(\'b\',this.dataset.b)" aria-label="'+esc(B.ad)+' fiyatlarını paylaş">⤴ Paylaş</button></div>';
+ if(!ac)return h+'</div>';
+ var n=yi?4:5;h+='<table class="bt"><tr><th>Hammadde</th><th class="r">'+(yi?'TL/ton':'USD/ton')+'</th><th class="r">Değişim</th><th class="r">Tarih</th>'+(yi?'':'<th class="r">Mersin ≈</th>')+'</tr>';
+ B.G.forEach(function(g){h+='<tr class="bg"><td colspan="'+n+'"><b>'+esc(g.ad)+'</b></td></tr>';
+  g.R.forEach(function(r){var b=r.x.b,ok=fpOk(b),fy=(yi?f(b.l[1]*1000,0):f(b.l[1],1).replace(/,0$/,''))+(b.gecersiz?'*':'');
+   h+='<tr class="br" data-yer="'+r.x.yer+'"><td><span class="bl" role="button" tabindex="0" onclick="fpHamGit('+r.i+')" onkeydown="fpBolgeTus(event,this)">'+esc(r.ad)+'</span>'+(r.d?'<br><small class="mu">'+esc(r.d)+'</small>':'')+'</td><td class="pc"><b>'+fy+'</b></td><td class="pc" style="color:'+(ok?renk(b.deg.v):'var(--mu)')+'">'+(ok||'—')+'</td><td class="pc mu">'+fpTarih(b.l[0]).slice(0,5)+'</td>'+
+    (yi?'':'<td class="pc">'+(b.mersin!=null?'<b>'+f(b.mersin,0)+'</b><br><small class="mu">'+fpTl(b.mersin*kur)+' TL</small>':'<span class="mu">—</span>')+'</td>')+'</tr>'})});
+ return h+'</table></div>'}
+function fpBolgeOzet(M,D){var kur=fpKur(D,'9999'),zs=fpZaman(D)?' · '+fpZaman(D):'',O=fpBolgeler(M),k=function(B){return fpBolgeKart(B,kur)};
+ return '<h3 class="oh">Yurt içi · TL/ton'+zs+fpPayBtn('yi')+'</h3><p class="s" style="margin:2px 0 6px">Bölgeye dokunun: o bölgedeki borsalar ve fiyatlar açılır. Hammadde adına dokununca grafiği ve geçmişi açılır.</p>'+O.yi.map(k).join('')+
+  '<h3 class="oh" style="margin-top:16px">Yurt dışı · USD/ton'+zs+fpPayBtn('yd')+'</h3>'+O.yd.map(k).join('')+
+  '<p class="s mu" style="margin:6px 0 12px"><span style="color:var(--bad)">▲ artış</span> · <span style="color:var(--ok)">▼ düşüş</span>: son 1 haftaya göre (bir hafta önce fiyat yoksa önceki fiyata göre ve süresi yazar: /ay, /13 g). * güncel değil: son işlem 1 haftadan eski, kaynak yeni fiyat vermiyor ya da fiyat haftalardır aynı. ! fiyat bir işlemde %15\'ten çok oynadı: dikkatli okuyun. Mersin ≈ ihracat limanı (FOB) fiyatı + navlun + liman/sigorta (aşağıdan değiştirilebilir), tahmini USD/ton ve bugünkü kurla TL/ton; gümrük vergisi ve KDV hariç; FOB fiyatı olmayan ya da güncel olmayan satırda —. Kur '+f(kur,2)+fpKurNot(D)+'.</p>'}
 /* Paylaş (kullanıcı isteği 2026-11-14): yurt içi tablo, dünya tablosu ve her hammadde (grafiği dahil) beyaz zeminli resim (PNG) olarak
    telefonun paylaş menüsüyle (WhatsApp vb.) gönderilir; paylaş desteklenmez ya da reddedilirse resim indirilir. Kullanıcı kayıtları (alış fiyatı, teklif) girmez. */
 function fpKes(c,t,w){t=String(t);if(c.measureText(t).width<=w)return t;while(t.length>1&&c.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
@@ -186,8 +263,15 @@ function fpPayVeri(tur,i){var D=window.FPDATA;if(!D)throw new Error('fiyatlar he
    L.forEach(function(x,j){var b=x.b;R.push({ayir:j===0&&R.length>0,h:[j?null:{t:fpHamKisa(m.ad),b:1},{t:fpKisa(x.etiket)},{t:f(b.l[1],1).replace(/,0$/,'')+(b.gecersiz?'*':''),b:1},fpDegH(b),{t:fpTarih(b.l[0]).slice(0,5),c:'#5b6b60'},j?null:{t:mr,b:1}]})})});
   return {ad:'dunya-fiyatlar',baslik:'Dünya merkezleri · USD/ton',alt:'Güncelleme '+zs+' · kur '+f(kur,2),kol:[{t:'Hammadde',w:106},{t:'Merkez',w:132},{t:'USD/ton',w:58,sag:1},{t:'Değişim',w:98,sag:1},{t:'Tarih',w:42,sag:1},{t:'Mersin',w:72,sag:1}],satirlar:R,
    notlar:['Değişim: ▲ artış · ▼ düşüş, son 1 haftaya göre (/ay: aylık kaynak, 1 aya göre). * güncel değil (kaynak durdu ya da fiyat haftalardır aynı).','Mersin = ihracat limanı (FOB) + navlun + liman/sigorta, tahmini USD/ton; gümrük ve KDV hariç; FOB yoksa —.']}}
+ if(tur==='b'){var O=fpBolgeler(M),B=O.yi.concat(O.yd).filter(function(q){return q.key===i})[0];if(!B||!B.n)throw new Error('bu bölgede fiyat yok');var byi=B.yer==="yi";
+  B.G.forEach(function(g){g.R.forEach(function(r,j){var b=r.x.b,H=[byi?(j?null:{t:g.ad,b:1}):{t:fpKisa(r.x.etiket).replace(/ (feed|meal)$/,''),b:!j},{t:r.ad},{t:(byi?f(b.l[1]*1000,0):f(b.l[1],1).replace(/,0$/,''))+(b.gecersiz?'*':''),b:1},fpDegH(b),{t:fpTarih(b.l[0]).slice(0,5),c:'#5b6b60'}];
+    if(!byi)H.push({t:b.mersin!=null?f(b.mersin,0):'—',b:b.mersin!=null,c:b.mersin!=null?null:'#5b6b60'});R.push({ayir:j===0&&R.length>0,h:H})})});
+  return byi?{ad:fpDosya(B.ad)+'-fiyatlar',baslik:B.ad+' · yurt içi borsalar · TL/ton',alt:'Güncelleme '+zs+' · bölgede en güncel fiyat '+fpTarih(B.son),kol:[{t:'Borsa',w:120},{t:'Hammadde',w:144},{t:'Fiyat TL/ton',w:84,sag:1},{t:'Değişim',w:110,sag:1},{t:'Tarih',w:50,sag:1}],satirlar:R,
+    notlar:['Değişim: ▲ artış · ▼ düşüş, son 1 haftaya göre; bir hafta önce fiyat yoksa önceki fiyata göre ve süresi yazar (/ay: 1 ay, /5 g: 5 gün). * güncel değil. ! tek işlemde %15\'ten çok oynama (kalite farkı olabilir).','Borsa bülteni TL/kg × 1000.']}
+   :{ad:fpDosya(B.ad)+'-fiyatlar',baslik:B.ad+' · dünya fiyatları · USD/ton',alt:'Güncelleme '+zs+' · kur '+f(kur,2),kol:[{t:'Ülke / merkez',w:150},{t:'Hammadde',w:96},{t:'USD/ton',w:56,sag:1},{t:'Değişim',w:96,sag:1},{t:'Tarih',w:42,sag:1},{t:'Mersin',w:68,sag:1}],satirlar:R,
+    notlar:['Değişim: ▲ artış · ▼ düşüş, son 1 haftaya göre (/ay: aylık kaynak, 1 aya göre). * güncel değil (kaynak durdu ya da fiyat haftalardır aynı).','Mersin = ihracat limanı (FOB) + navlun + liman/sigorta, tahmini USD/ton; gümrük ve KDV hariç; FOB yoksa ya da fiyat güncel değilse —.']}}
  var m=M[i];if(!m)throw new Error('hammadde bulunamadı');var RK=fpRenkler(m);m.L.forEach(function(x,j){var yd=x.yer==="yd",b=x.b;if(!b)return;
-   R.push({ayir:j>0&&yd&&m.L[j-1].yer!=="yd",h:[{t:(yd?(b.gecersiz&&x.koken?'┈ ':'┅ '):'━ ')+fpKisa(x.etiket),c:RK[j]||'#8a8f8c'},{t:(yd?f(b.l[1],0)+' $/t':f(b.l[1]*1000,0)+' TL/ton')+(b.gecersiz?'*':''),b:1,c:'#16251c'},{t:fpTarih(b.l[0]).slice(0,5),c:'#5b6b60'}].concat([7,30,91].map(function(n){var v=fpChange(b.s,n);return v===null?{t:'—',c:'#5b6b60'}:fpDegH({deg:{v:v,e:''}})}))})});
+   R.push({ayir:j>0&&yd&&m.L[j-1].yer!=="yd",h:[{t:(!RK[j]&&fpCizAday(x)?'· ':yd?(b.gecersiz&&x.koken?'┈ ':'┅ '):'━ ')+fpKisa(x.etiket),c:RK[j]||'#8a8f8c'},{t:(yd?f(b.l[1],0)+' $/t':f(b.l[1]*1000,0)+' TL/ton')+(b.gecersiz?'*':''),b:1,c:'#16251c'},{t:fpTarih(b.l[0]).slice(0,5),c:'#5b6b60'}].concat([7,30,91].map(function(n){var v=fpChange(b.s,n);return v===null?{t:'—',c:'#5b6b60'}:fpDegH({deg:{v:v,e:''}})}))})});
  var gr=(fpGrafik(m,window._fpGun||91,D).match(/<svg[\s\S]*<\/svg>/)||[null])[0];
  return {ad:fpDosya(m.ad),baslik:m.ad+' fiyatları',alt:'Güncelleme '+zs+(m.h.ure?' · başlıca üreticiler: '+m.h.ure:''),kol:[{t:'Merkez',w:156},{t:'Son fiyat',w:90,sag:1},{t:'Tarih',w:44,sag:1},{t:'1 hafta',w:72,sag:1},{t:'1 ay',w:72,sag:1},{t:'3 ay',w:72,sag:1}],satirlar:R,
   grafik:gr,notlar:[gr?'Grafik son '+(window._fpGun||91)+' gün, TL/ton: düz çizgi yurt içi borsa, kesikli çizgi ithal malın tahmini Mersin teslim fiyatı (gümrük ve KDV hariç).'+(/stroke="#8a8f8c"/.test(gr)?' Gri noktalı çizgi: güncel olmayan kaynak.':''):'Grafik yok: bu hammaddede çizilecek yurt içi borsa ya da ithal (FOB) fiyatı yok.','Yüzdeler bugünkü fiyatın o tarihteki fiyata göre değişimi (▲ artış · ▼ düşüş). * güncel değil.'+(m.h.dnot?' Not: '+m.h.dnot+'.':'')]}}
@@ -204,7 +288,7 @@ window.fpAcTus=function(e,i){if(e&&e.target===e.currentTarget&&(e.key==='Enter'|
 function fpHamBlok(m,i,D){var ac=!!window._fpAc[i],kur=fpKur(D,'9999'),tk=fpTk().filter(function(t){return t&&t.h===m.ad}).length,h='<div class="hb"><div class="hbb" data-ham="'+i+'" onclick="fpAc('+i+')" onkeydown="fpAcTus(event,'+i+')" role="button" tabindex="0" aria-expanded="'+ac+'"><span class="hbt"><b>'+esc(m.ad)+'</b> <small class="mu">'+(ac?'▲ kapat':'▼ grafik ve geçmiş')+(tk?' · '+tk+' teklif':'')+'</small></span>'+fpPayBtn('h',i)+'</div>';
  if(!ac)return h+'</div>';
  h+='<p class="s mu" style="margin:0 0 4px">Başlıca üreticiler: '+esc(m.h.ure)+'. İhracatçılar: '+esc(m.h.ihr)+'.'+(m.h.dnot?' Not: '+esc(m.h.dnot)+'.':'')+'</p>'+fpGrafik(m,window._fpGun,D);
- var RK=fpRenkler(m);var sat=function(x){var b=x.b,yd=x.yer==="yd",j=m.L.indexOf(x),gri=yd&&x.koken&&b&&b.gecersiz,iz='<span style="color:'+(RK[j]||'var(--mu)')+'">'+(yd?(gri?'┈':'┅'):'━')+'</span> ';
+ var RK=fpRenkler(m);var sat=function(x){var b=x.b,yd=x.yer==="yd",j=m.L.indexOf(x),gri=yd&&x.koken&&b&&b.gecersiz,iz='<span style="color:'+(RK[j]||'var(--mu)')+'">'+(!RK[j]&&fpCizAday(x)?'·':yd?(gri?'┈':'┅'):'━')+'</span> ';
   if(!b)return '<tr><td class="ic mu">'+iz+esc(x.etiket)+'</td><td colspan="5" class="mu">son 4 ayda işlem yok</td></tr>';
   var n=[];if(!yd&&x.not)n.push('<small class="mu">'+esc(x.not)+'</small>');if(!yd&&b.eski)n.push('<small class="mu">son işlem '+fpTarih(b.l[0])+'</small>');
   if(b.dur)n.push('<small class="wa">⚠ kaynak '+b.dur+' gündür yeni fiyat vermiyor</small>'+ogN('Neden: kaynak yayımı durdu. → Ne yapmalı: bu satırı eski kabul edin; güncel teklif isteyin.'));
@@ -325,7 +409,7 @@ window.fpDikkat=function(D,uy,opt){opt=opt||{};var esik=opt.esik!=null&&isFinite
  return {M:M,P:P,satir:R,dikkat:I,baslik:baslik,kur:kur,kurD:kurD,kurYas:kurYas,son:M.son,ref:ref,eksik:eksik,sorun:sorun,disari:dis,disariAd:disAd,hareket:hf,yeniden:bas}};
 /* Kullanıcının bu telefondaki sınırları (fiyat-v1 kaydında "uyari"): fiyat.html'deki save() yalnız navlun ve teklifi yazdığı için uyarılar ayrıca korunur */
 function fpUyOku(){try{var o=JSON.parse(localStorage.getItem('fiyat-v1')||'null');return o&&Array.isArray(o.uyari)?o.uyari:[]}catch(e){return []}}
-function fpUyYaz(){try{var o=JSON.parse(localStorage.getItem('fiyat-v1')||'null')||{};o.uyari=fpUy();localStorage.setItem('fiyat-v1',JSON.stringify(o))}catch(e){}}
+function fpUyYaz(){try{var o=JSON.parse(localStorage.getItem('fiyat-v1')||'null')||{};o.uyari=fpUy();if(S.gorunum==='bolge')o.gorunum='bolge';else delete o.gorunum;if(S.bolgeAc&&Object.keys(S.bolgeAc).length)o.bolgeAc=S.bolgeAc;else delete o.bolgeAc;localStorage.setItem('fiyat-v1',JSON.stringify(o))}catch(e){}}
 function fpUy(){if(typeof S!=='object'||!S)return [];if(!Array.isArray(S.uyari))S.uyari=fpUyOku();return S.uyari}
 if(typeof window.save==='function'&&!window.save._uy){var _fpSave0=window.save;window.save=function(){var r=_fpSave0.apply(this,arguments);fpUyYaz();return r};window.save._uy=1}
 function fpUyTl(t){t=String(t==null?'':t).trim();if(!t)return null;var v=parseFloat(t.replace(/\./g,function(m,o,str){return /,/.test(str)?"":(/\.\d{3}$/.test(str)?"":".")}).replace(",","."));if(!isFinite(v))return NaN;return v<200?v*1000:v}/* 15.000 ya da 15000 TL/ton; 15,5 (TL/kg) de kabul edilir */
@@ -342,7 +426,8 @@ function fpUyBolum(A){var L=fpUy(),kur=A.kur,h='<details class="dt" id="fpUy" on
  L.forEach(function(e){var r=fpUyDeger(e,A.P,kur),v=r.v,hit=v!=null&&((e.alt!=null&&v<=e.alt)||(e.ust!=null&&v>=e.ust));
   h+='<div class="tf" style="padding:4px 0;border-top:1px solid var(--bd);font-size:13px"><div style="flex:1;min-width:0"><b>'+esc(e.urun)+'</b> · '+esc((UYB.filter(function(x){return x[0]===e.borsa})[0]||[0,e.borsa])[1])+'<br><small class="mu">'+(e.alt!=null?'alt '+f(e.alt,0):'')+(e.alt!=null&&e.ust!=null?' · ':'')+(e.ust!=null?'üst '+f(e.ust,0):'')+' TL/ton · şu an '+(v!=null?f(v,0)+(r.sup?' (şüpheli: '+esc(r.sup)+')':'')+(r.it&&r.fob?' ('+esc(r.fob)+')':''):r.borsaYok?'bu borsada bu hammaddenin fiyatı yok: uyarı çalışmaz':r.kaynakYok?'ithal (FOB) fiyat kaynağı yok: uyarı çalışmaz':r.yok||r.cok?'hammadde bulunamadı: uyarı çalışmaz':'fiyat yok')+'</small>'+(hit?' <small class="wa">⚠ sınır aşıldı</small>'+ogN('Neden: fiyat yazdığınız sınıra geldi. → Ne yapmalı: kararınızı verin; uyarı gereksizse Sil.'):'')+'</div><button class="btn l kb" onclick="fpUySil(\''+esc(e.id)+'\')" aria-label="Uyarıyı sil">Sil</button></div>'});
  var o=function(A2){return A2.map(function(x){return '<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>'}).join('')};
- h+='<div class="tform" style="margin-top:6px"><label>Hammadde <select id="fpUyU">'+o([["","seçin"]].concat(A.P.filter(function(p){return p.L.length}).map(function(p){return [p.ad,p.ad]})))+'</select></label><label>Hangi fiyat <select id="fpUyB">'+o(UYB)+'</select></label>'+
+ var UB=UYB.slice(0,-1),ubV=UB.map(function(x){return x[0]});A.M.forEach(function(m){m.L.forEach(function(x){if(x.yer==="yi"&&x.b&&x.borsa&&ubV.indexOf(x.borsa)<0){ubV.push(x.borsa);UB.push([x.borsa,x.borsa])}})});UB=UB.slice(0,5).concat(UB.slice(5).sort(function(a,b){return a[1].localeCompare(b[1],'tr')}),[UYB[UYB.length-1]]);
+ h+='<div class="tform" style="margin-top:6px"><label>Hammadde <select id="fpUyU">'+o([["","seçin"]].concat(A.P.filter(function(p){return p.L.length}).map(function(p){return [p.ad,p.ad]})))+'</select></label><label>Hangi fiyat <select id="fpUyB">'+o(UB)+'</select></label>'+
   '<div style="display:flex;gap:6px"><label style="flex:1">Altına inerse <input id="fpUyA" inputmode="decimal" placeholder="örnek 15.000"></label><label style="flex:1">Üstüne çıkarsa <input id="fpUyS" inputmode="decimal" placeholder="boş bırakılabilir"></label></div>'+
   (window._fpUyHata?'<div class="wa" role="alert">'+esc(window._fpUyHata)+'</div>':'')+'<button class="btn" style="margin:0" onclick="fpUyEkle()">Uyarı ekle</button></div></details>';
  return h}
@@ -388,7 +473,7 @@ window.fpRender=function(){var el=document.getElementById("fpBody");if(!el)retur
   if(window._fpYedek)h+='<div class="uy" id="fpCevrimdisi"><b>Çevrimdışı.</b> İnternete bağlanılamadı: telefonda kayıtlı son fiyatlar gösteriliyor (güncelleme '+esc(fpZaman(D,1))+'). Bağlantı gelince fiyatlar kendiliğinden yenilenir.'+ogN('Neden: internet yok. → Ne yapmalı: bağlantı gelince sayfayı yeniden açın; o zamana kadar rakamları eski kabul edin.')+'</div>';
   if(g>=3)h+='<div class="uy">⚠ Fiyatlar <b>'+g+' gündür güncellenmedi</b> (son güncelleme '+esc(fpZaman(D,1))+'). Gösterilen fiyatlar eski; alım kararından önce borsadan teyit edin.'+ogN('Neden: otomatik güncelleme çalışmadı ya da internet yok. → Ne yapmalı: sayfayı yeniden açın; düzelmezse "Hata bildir" ile haber verin.')+'</div>';
   var A=fpDikkat(D,fpUy());h+=fpDikkatSerit(A)+ogFpGenel()+ogFpDikkat();
-  h+=ogFpOzet()+ogFpIsaret()+ogFpPaylas()+fpOzet(M,D)+ogFpUyari()+fpUyBolum(A);
+  h+=ogFpOzet()+ogFpIsaret()+ogFpPaylas()+fpGorSec()+(fpGorunum()==='bolge'?fpBolgeOzet(M,D):fpOzet(M,D))+ogFpUyari()+fpUyBolum(A);
   h+='<h3 class="oh">Ayrıntılı tablo, geçmiş ve grafikler</h3><p class="s" style="margin:2px 0 6px">Hammaddenin adına dokunun: grafik, her merkezin 1 hafta–3 ay önceki fiyatı ve size gelen teklifler açılır. Yurt içi <b>TL/ton</b>, dünya <b>$/ton</b>.</p>'+ogFpYuzde()+ogFpGrafik()+ogFpTeklif()+'<div style="display:flex;gap:6px;margin:0 0 6px">'+[["1 ay",30],["2 ay",61],["3 ay",91]].map(function(p){return '<button class="btn l kb'+(window._fpGun===p[1]?' sec':'')+'" onclick="fpGun('+p[1]+')">Grafik '+p[0]+'</button>'}).join('')+'</div>';
   h+=M.map(function(m,i){return fpHamBlok(m,i,D)}).join('');
   var k=D.usdtry,kl=k&&k[k.length-1];if(kl)h+='<div class="ox"><table class="c" style="margin-top:8px"><tr><th>Kur</th><th class="r">Son</th>'+PER.map(function(p){return '<th class="r">'+p[0]+'</th>'}).join('')+'</tr><tr><td><b>USD/TL</b> '+spark(k)+'</td><td class="pc">'+f(kl[1],2)+'<br><small class="'+(fpKurYas(D)>UYE.kur?'wa':'mu')+'">'+fpTarih(String(kl[0])).slice(0,5)+'</small></td>'+PER.map(function(p){return pc(fpChange(k,p[1]))}).join('')+'</tr></table></div>';
