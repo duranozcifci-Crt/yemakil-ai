@@ -646,6 +646,77 @@ if(path.basename(FILE)==='yemakil.html'){
      ['Çukurova / Akdeniz','Güneydoğu','İç Anadolu','Ege','Karadeniz','Doğu Anadolu'].every(b=>yb(b).length>=1)&&J.yurtici.urunler.every(u=>u.ad&&u.borsa&&Array.isArray(u.seri)&&u.seri.length)&&J.urunler.every(u=>u.ad&&u.sembol&&Array.isArray(u.seri))&&
      !gy.urunler[0].gorulme&&gy.urunler[1].gorulme==='2026-12-02T10:00Z'&&!gy.yurtici.urunler[0].gorulme&&gy.yurtici.urunler[1].gorulme==='2026-12-02T10:00Z'&&['asama("TÜRİB"','taze("ab", 6)','taze("erzurum", 6)','BORSALAR.includes(u.borsa)'].every(x=>up.includes(x)),
      JSON.stringify([eksik.slice(0,6),[...borsaJ],YB.map(b=>yb(b).length)]));}
+   /* --- 03.12.2026: Mersin borsası, Köstence FOB'un Mersin teslim hesabına girmesi, bildirimde yakın bölge süzgeci, seyrek İzmir "Mısır Gluten" serisi.
+      Örnek veriler BUGÜNE GÖRE göreli tarihlidir (sabit tarih yok: eskime eşikleri zamanla aşılıp testi bozmasın). --- */
+   {const bg=new Date().toISOString().slice(0,10),simdi=Date.now(),gE=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10),
+     sr=(n,adim,son,f)=>Array.from({length:n},(_,i)=>[gE(son,-(n-1-i)*adim),f(i,n)]),KUR=50,usd=s=>s.map(([d,v])=>[d,v*KUR]),iki=(a,b)=>i=>i%2?a:b,
+     KO='Romanya Köstence FOB (AB Komisyonu)',KD='Karadeniz havzası',GN='İzmir borsasında "Mısır Gluten" adıyla tescil; seyrek işlem',
+     veri=aylikSon=>({guncel:new Date(simdi).toISOString(),kaynak:'test',not:'',usdtry:[[gE(bg,-300),KUR],[bg,KUR]],urunler:[
+       {ad:'Mısır',sembol:'FAO',merkez:'Ukrayna FOB (FAO)',bolge:KD,seri:usd(sr(14,7,gE(bg,-6),iki(200,201)))},
+       {ad:'Mısır',sembol:'AB',merkez:KO,bolge:KD,seri:usd(sr(14,7,gE(bg,-3),iki(240,241)))},
+       {ad:'Mısır',sembol:'AB',merkez:'Macaristan, çiftlik çıkışı (AB Komisyonu)',bolge:'Avrupa',seri:usd(sr(14,7,gE(bg,-3),iki(190,191)))},
+       {ad:'Buğday',sembol:'AB',merkez:'Romanya Köstence FOB ekmeklik (AB Komisyonu)',bolge:KD,seri:usd(sr(14,7,gE(bg,-3),iki(250,251)))},
+       {ad:'Arpa',sembol:'FAO',merkez:'Karadeniz FOB (FAO/IGC, aylık)',bolge:KD,seri:usd(sr(5,30,gE(bg,-aylikSon),i=>195+i))},
+       {ad:'Arpa',sembol:'AB',merkez:KO,bolge:KD,seri:usd(sr(14,7,gE(bg,-3),iki(230,231)))}],
+      yurtici:{urunler:[
+       {ad:'Mısır',borsa:'Konya',seri:sr(60,1,bg,iki(15,15.05))},
+       {ad:'Mısır',borsa:'Mersin',bolge:'Çukurova / Akdeniz',seri:sr(60,1,bg,iki(14.5,14.55))},
+       {ad:'Mısır',borsa:'İzmir',bolge:'Ege',seri:sr(60,1,bg,iki(13,13.05))},
+       {ad:'Mısır',borsa:'TÜRİB Marmara',bolge:'Marmara / Trakya',seri:sr(60,1,bg,iki(12.5,12.55))},
+       {ad:'Arpa',borsa:'Samsun',bolge:'Karadeniz',seri:sr(60,1,bg,iki(14,14.05))},
+       {ad:'Mısır gluten yemi (feed)',borsa:'İzmir',bolge:'Ege',seyrek:true,not:GN,seri:sr(4,20,bg,(i,n)=>i===n-1?15.4:14)},
+       {ad:'DDGS',borsa:'Gaziantep',bolge:'Güneydoğu',seri:sr(4,20,bg,(i,n)=>i===n-1?18.7:17)}]}}),
+     D=veri(70),Dt=veri(20),sat=(A,ad)=>A.satir.find(r=>r.ad===ad),hat=(A,ad,re)=>A.M.find(x=>x.ad===ad).L.find(x=>re.test(x.etiket)),bos=x=>JSON.parse(JSON.stringify(x));
+    /* İş 1: Mersin günlük bülteni */
+    const mh=(g,satirlar)=>'<input type="submit" onclick="Export(\''+g.slice(8,10)+'-'+g.slice(5,7)+'-'+g.slice(0,4)+'\')" value="PDF"><table><thead><tr><th colspan="4">Ürün Cinsi</th><th>En Az</th></tr></thead><tbody>'+satirlar.map(r=>'<tr class=" ">'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>',
+     MS=[['HUBUBAT','13,35 TL','46,07 TL','22,81 TL','599.440,00','','13.673.883,00 TL','','15'],['BUĞDAY','13,35 TL','14 TL','13,7 TL','430.660,00','','5.898.796,00 TL','','14'],
+      ['BUĞDAY KEPEĞİ','13,35 TL','14 TL','13,7 TL','430.660,00','Kg','5.898.796,00 TL','TACİR','14'],['BUĞDAY KEPEĞİ','10 TL','10 TL','10 TL','900.000,00','Kg','9.000.000,00 TL','İTHAL','1'],
+      ['BUĞDAY KEPEĞİ','11 TL','11 TL','11 TL','500.000,00','Kg','5.500.000,00 TL','T.G.T','1'],['BUĞDAY KEPEĞİ','30 TL','30 TL','30 TL','500,00','Kg','15.000,00 TL','TACİR','1'],
+      ['MISIR DÖKME','38,5 TL','38,5 TL','38,5 TL','25,00','Kg','962,50 TL','TACİR','1'],['MISIR DÖKME','13 TL','13,2 TL','13,11 TL','6.383.000,00','Kg','83.681.130,00 TL','TACİR','3'],
+      ['MISIR KOÇANLI','15,25 TL','15,25 TL','15,25 TL','1.320.000,00','Kg','20.130.000,00 TL','MÜSTAHSIL','2'],['SOYA K&#xDC;SPES&#x130; &#x130;THAL','26,26 TL','26,26 TL','26,26 TL','2.893.000,00','Kg','75.970.180,00 TL','TACİR','1'],
+      ['ARPA (NATÜREL)','12,75 TL','12,75 TL','12,75 TL','104.000,00','Kg','1.326.000,00 TL','KAMU','1'],['KOYUN (KOÇ)','14500 TL','14500 TL','14500 TL','100,00','Adet','1.450.000,00 TL','MÜSTAHSIL','2']],
+     mL=m.mersinSatirlar(mh(bg,MS),bg),mY=b=>m.YURTICI.filter(u=>u.borsa===b),mf=ad=>m.urunFiyati(mY('Mersin').find(u=>u.ad===ad),{Mersin:mL}),
+     mJ=[J,JA].map(X=>X.yurtici.urunler.filter(u=>u.borsa==='Mersin')),mk=mJ[0].find(u=>u.ad==='Buğday kepeği');
+    ok('Mersin borsası (03.12.2026): günlük bülten okunuyor (istenen günün yanıtı değilse boş; grup ve ara toplam satırları atlanır; "13,7 TL" ve "430.660,00" yazımı; ürün adındaki HTML kodları çözülür); yalnız tüccar/müstahsil satışı fiyata girer (gümrük beyanı "İTHAL", geç tescil "T.G.T", kamu satışı girmez); perakende/numune satışı (25 kg mısır 38,5 TL, 500 kg kepek) alınmaz; ithal küspenin tüccar satışı soya küspesi fiyatıdır; koçanlı mısır mısıra karışmaz; bölgesi Çukurova / Akdeniz; betik Mersin\'i her çalıştırmada okur; veri dosyalarında Mersin kepek geçmişi dolu ve Mersin serileri bölgeli',
+     mL.length===10&&!m.mersinSatirlar(mh(gE(bg,-1),MS),bg).length&&!m.mersinSatirlar('',bg).length&&mf('Buğday kepeği')===13.7&&mf('Mısır')===13.11&&mf('Soya küspesi')===26.26&&mf('Soya fasulyesi')===null&&
+     mY('Mersin').length>=3&&!mY('Mersin').some(u=>/Arpa|Yemlik buğday/.test(u.ad))&&m.borsaBolge({borsa:'Mersin'})==='Çukurova / Akdeniz'&&m.MERSIN_SATIS.test('TACİR')&&!m.MERSIN_SATIS.test('İTHAL')&&!m.MERSIN_SATIS.test('T.G.T')&&
+     /mersintb\.org\.tr\/SecilenTarih\//.test(up)&&/const YENI = \[[^\]]*"Mersin"/.test(up)&&mJ.every(L=>L.length>=3&&L.every(u=>u.bolge==='Çukurova / Akdeniz'&&u.seri.length>=3))&&!!mk&&mk.seri.length>=20&&!mk.seyrek&&!!J.yurtici.kontrolB.Mersin&&/Mersin/.test(J.yurtici.kaynak),
+     JSON.stringify([mL.length,mf('Buğday kepeği'),mf('Mısır'),mf('Soya küspesi'),mf('Soya fasulyesi'),mJ.map(L=>L.map(u=>u.ad+':'+u.seri.length)),J.yurtici.kontrolB.Mersin]));
+    /* İş 2: Köstence FOB Karadeniz kökenli olarak Mersin teslim hesabında */
+    const F=G.fiyatJs(),A2=F.fpDikkat(D,[],{simdi}),kM=hat(A2,'Mısır',/Köstence/),uM=hat(A2,'Mısır',/Ukrayna/),hM=hat(A2,'Mısır',/Macaristan/),kB=hat(A2,'Yemlik buğday',/Köstence/),kA=hat(A2,'Arpa',/Köstence/),fA=hat(A2,'Arpa',/Karadeniz FOB/),
+     iM=sat(A2,'Mısır').ithal,iB=sat(A2,'Yemlik buğday').ithal,iA=sat(A2,'Arpa').ithal,A2t=F.fpDikkat(Dt,[],{simdi}),fAt=hat(A2t,'Arpa',/Karadeniz FOB/),iAt=sat(A2t,'Arpa').ithal;
+    F.S.navlun={KD:35};const A2n=F.fpDikkat(D,[],{simdi}),kMn=hat(A2n,'Mısır',/Köstence/),uMn=hat(A2n,'Mısır',/Ukrayna/);F.S.navlun={};
+    const oz2=G.ozet(D,[],{simdi}),fjs=fs.readFileSync(path.join(dir,'fiyat.js'),'utf8'),yak=(a,b)=>Math.abs(a-b)<0.01;
+    const ui2=await E(([D])=>{var o={},eD=window.FPDATA,eAc=window._fpAc,nv=S.navlun,g=S.gorunum;S.navlun={};S.gorunum='ham';window.FPDATA=D;window._fpAc={0:true,6:true};window._fpDAc={nav:true};fpRender();var b=document.getElementById('fpBody');
+      o.fk=[].map.call(b.querySelectorAll('.fk'),function(x){return x.textContent});o.nav=[].map.call(b.querySelectorAll('label.nv'),function(x){return x.textContent}).join(' | ');o.metin=b.innerText;o.w=document.documentElement.scrollWidth;
+      S.navlun=nv;S.gorunum=g;window.FPDATA=eD;window._fpAc=eAc||{};window._fpDAc={};if(eD)fpRender();return o},[D]);
+    ok('Köstence FOB ithal hesabında (03.12.2026): Romanya Köstence FOB (mısır, arpa, ekmeklik buğday) Karadeniz kökenlidir; "tahmini Mersin teslim" = FOB + Karadeniz navlunu (varsayılan 20 $/t, kullanıcı değiştirince Ukrayna ile birlikte değişir) + liman; ekmeklik buğday FAO Karadeniz buğdayı gibi yemlik buğday satırında; AB\'nin FOB olmayan satırı (Macaristan çiftlik çıkışı) en ucuz olsa da hesaba girmez; aralığın dayandığı kaynakların adı ve tarihi bildirimde ve ekranda yazar; aynı kökende daha taze fiyat varken 3 haftadan çok geride kalan FAO aylık fiyatı aralığa katılmaz (satırı görünür), güncelse katılır; navlun kutusunda Romanya yazar; 390 px',
+     kM.koken==='KD'&&yak(kM.b.mersin,kM.b.l[1]+28)&&yak(uM.b.mersin,uM.b.l[1]+28)&&yak(kMn.b.mersin,kMn.b.l[1]+43)&&yak(uMn.b.mersin,uMn.b.l[1]+43)&&hM.koken===null&&hM.b.mersin===null&&kB.koken==='KD'&&kB.b.mersin>0&&kA.koken==='KD'&&
+     yak(iM.usd,uM.b.mersin)&&yak(iM.mx,kM.b.mersin*KUR)&&iM.kay==='Ukrayna FOB / Romanya Köstence FOB'&&/^FOB \d\d\.\d\d \/ \d\d\.\d\d$/.test(iM.et)&&iB&&/Köstence FOB ekmeklik/.test(iB.kay)&&
+     fA.b.geride===1&&fA.b.mersin>0&&!kA.b.geride&&iA.kay==='Romanya Köstence FOB'&&yak(iA.usd,kA.b.mersin)&&!fAt.b.geride&&yak(iAt.usd,fAt.b.mersin)&&iAt.kay==='Karadeniz FOB / Romanya Köstence FOB'&&
+     /\| Mısır \|[^\n]*\| FOB \d\d\.\d\d \/ \d\d\.\d\d \|/.test(oz2)&&/İthal hesabının FOB kaynağı: Mısır – Ukrayna FOB \/ Romanya Köstence FOB; Arpa – Romanya Köstence FOB; Yem\. buğday – Romanya Köstence FOB ekmeklik\./.test(oz2)&&/Köstence FOB\/\.test\(m\)\)return 'KD'/.test(fjs)&&
+     ui2.fk.some(t=>t==='Ukrayna FOB / Romanya Köstence FOB')&&ui2.fk.some(t=>t==='Romanya Köstence FOB')&&/Karadeniz \(Rusya, Ukrayna, Romanya\) → Mersin/.test(ui2.nav)&&/Romanya Köstence FOB \(AB Komisyonu\)/.test(ui2.metin)&&/Mersin teslim ≈ 268 \$\/t/.test(ui2.metin)&&ui2.w<=390,
+     JSON.stringify([kM.koken,kM.b.mersin,kMn.b.mersin,hM.koken,iM,iA,iAt&&iAt.kay,fA.b.geride,ui2.fk,ui2.nav.slice(0,80),ui2.w]));
+    /* İş 3: sabah bildiriminde "en ucuz borsa" yalnız Mersin'e yakın bölgelerden */
+    const uy3=[{urun:'Mısır',borsa:'en ucuz',alt:13000},{urun:'Mısır',borsa:'İzmir',alt:13500}],Ay=G.analiz(D,uy3,{simdi,yakin:G.YAKIN_BOLGE}),Ah=G.analiz(D,uy3,{simdi}),oz3=G.ozet(D,uy3,{simdi}),ozH=G.ozet(D,uy3,{simdi,yakin:[]}),
+     gsrc=fs.readFileSync(path.join(dir,'tools','gunluk_ozet.mjs'),'utf8'),es=A=>A.dikkat.filter(x=>x.t==='esik').map(x=>x.m).join(' | '),
+     sayfa3=await E(([D,uy,simdi])=>{var A=fpDikkat(D,uy,{simdi:simdi}),r=A.satir.filter(function(x){return x.ad==='Mısır'})[0];return [r.ucuz&&r.ucuz.et,A.dikkat.filter(function(x){return x.t==='esik'}).length]},[D,uy3,simdi]);
+    ok('Bildirimde yakın bölge (03.12.2026): sabah bildirimindeki "en ucuz borsa" yalnız Mersin\'e yakın bölgelerden (Çukurova / Akdeniz, Güneydoğu, İç Anadolu) seçilir — Marmara (12.500) ve Ege (13.000) daha ucuz olsa da en ucuz Mersin 14.500; "en ucuz" sınırı da yakın bölgeye bakar, adıyla yazılan borsa (İzmir) sınırı çalışmaya devam eder; yalnız uzak borsada fiyatı olan arpa "fiyat yok" denmeden Not\'ta "uzakta Samsun" diye yazar; liste kodda tek sabit (gunluk_ozet.mjs YAKIN_BOLGE) ve bölge adları betikteki adlarla aynı; Fiyatlar sayfasındaki Dikkat kutusu değişmedi (bütün borsalar)',
+     JSON.stringify(G.YAKIN_BOLGE)==='["Çukurova / Akdeniz","Güneydoğu","İç Anadolu"]'&&G.YAKIN_BOLGE.every(b=>m.BOLGELER.includes(b))&&(gsrc.match(/"Çukurova \/ Akdeniz"/g)||[]).length===1&&
+     sat(Ay,'Mısır').ucuz.et==='Mersin'&&yak(sat(Ay,'Mısır').ucuz.tl,D.yurtici.urunler[1].seri[59][1]*1000)&&sat(Ah,'Mısır').ucuz.et==='TÜRİB Marmara'&&sat(Ay,'Arpa').ucuz===null&&sat(Ay,'Arpa').uzak.et==='Samsun'&&sat(Ah,'Arpa').ucuz.et==='Samsun'&&!sat(Ah,'Arpa').uzak&&
+     !/en ucuz borsa/.test(es(Ay))&&/Mısır İzmir 13\.\d{3} TL\/ton: sınırınızın \(13\.500\) altına indi/.test(es(Ay))&&/en ucuz borsa \(TÜRİB Marmara\) 12\.5\d\d TL\/ton: sınırınızın \(13\.000\) altına indi/.test(es(Ah))&&
+     /\| Mısır \| 14\.5\d\d Mersin \|/.test(oz3)&&!/\| Mısır \|[^\n]*(Marmara|İzmir)/.test(oz3)&&/\| Arpa \| — \|[^\n]*yakın bölgede güncel fiyat yok \(uzakta Samsun 14\.0\d\d, \d\d\.\d\d\)/.test(oz3)&&/Mersin'e yakın bölgelerdeki \(Çukurova\/Akdeniz, Güneydoğu, İç Anadolu\) borsalarda/.test(oz3)&&
+     /\| Mısır \| 12\.5\d\d TÜRİB Marmara \|/.test(ozH)&&/bütün borsalarda/.test(ozH)&&sayfa3[0]==='TÜRİB Marmara'&&sayfa3[1]===2,
+     JSON.stringify([sat(Ay,'Mısır').ucuz&&sat(Ay,'Mısır').ucuz.et,sat(Ah,'Mısır').ucuz.et,sat(Ay,'Arpa').uzak,es(Ay),es(Ah),sayfa3,oz3.split('\n').filter(l=>/^\| (Mısır|Arpa) /.test(l))]));
+    /* İş 4: İzmir "Mısır Gluten" — seyrek seri */
+    const gU=m.YURTICI.find(u=>u.borsa==='İzmir'&&/gluten/i.test(u.ad)),gT=m.tescilSatirlar(' TARİH : '+bg.slice(8,10)+'.'+bg.slice(5,7)+'.'+bg.slice(0,4)+'\n Mısır Gluten                   4         13,23      14,06     13,48   1.763.200,00   Kg        23.766.646,14       HŞ\n Mısır Yemlik                   2         15,00      15,20     15,10   200.000,00   Kg        3.020.000,00       HŞ\n'),
+     gJ=[J,JA].map(X=>X.yurtici.urunler.filter(u=>u.borsa==='İzmir'&&/gluten/i.test(u.ad))),sp=A=>A.dikkat.filter(x=>x.t==='supheli').map(x=>x.m).join(' '),Dn=bos(D);Dn.yurtici.urunler.forEach(u=>{delete u.seyrek});
+    const An=F.fpDikkat(Dn,[],{simdi}),bosS=[J,JA].flatMap(X=>X.yurtici.urunler.filter(u=>!Array.isArray(u.seri)||!u.seri.length).map(u=>u.ad+'|'+u.borsa));
+    ok('İzmir "Mısır Gluten" (03.12.2026): mısır gluten yemi satırına yazılır (fiyatı gluten yemi düzeyinde), notunda bültendeki adı ve "seyrek işlem" yazar ve ayrıntıda görünür; seyrek işaretli seri haftalar arayla gelen fiyatıyla "Şüpheli" uyarısı üretmez (işaret olmasa üretirdi; seyrek olmayan az işlemli DDGS üretmeye devam eder); betik işareti ve notu dosyaya yazar; veri dosyalarında seri dolu, işaretli; hiçbir yurt içi seri boş değil (boş pamuk küspesi serisi gibi)',
+     !!gU&&gU.ad==='Mısır gluten yemi (feed)'&&gU.seyrek===true&&/"Mısır Gluten" adıyla tescil/.test(gU.not)&&/seyrek işlem/.test(gU.not)&&gT.tarih===bg&&m.urunFiyati(gU,{'İzmir':gT.satirlar})===13.48&&/u\.seyrek \? \{ seyrek: true \}/.test(up)&&
+     !/İzmir/.test(sp(A2))&&/DDGS Gaziantep \+10,0%/.test(sp(A2))&&/Gluten yemi İzmir \+10,0%/.test(sp(An))&&/İzmir borsasında "Mısır Gluten" adıyla tescil; seyrek işlem/.test(ui2.metin)&&
+     gJ.every(L=>L.length===1&&L[0].ad==='Mısır gluten yemi (feed)'&&L[0].seyrek===true&&L[0].bolge==='Ege'&&/Mısır Gluten/.test(L[0].not||'')&&L[0].seri.length>=3&&L[0].seri.every(q=>q[1]>8&&q[1]<25))&&!bosS.length,
+     JSON.stringify([gU&&[gU.ad,gU.seyrek],gT.tarih,sp(A2).slice(0,160),sp(An).slice(0,160),gJ.map(L=>L.map(u=>[u.ad,u.seyrek,u.seri.length])),bosS]));}
    /* --- Y2: Gaziantep'te ithalat beyanı (İTHAL, İTHGT) ortalamaya girmez --- */
    {const R=(ad,ort,miktar,sekil)=>({ad,ort,miktar,birim:'KG',sekil}),u=m.YURTICI.find(x=>x.ad==='Soya fasulyesi'&&x.borsa==='Gaziantep'),ay=m.YURTICI.find(x=>x.ad==='Ayçiçeği küspesi'&&x.borsa==='Gaziantep');
     const v1=m.urunFiyati(u,{Gaziantep:[R('SOYA FASULYESİ GDOLU - İTHAL',29.546,159060,'HTS'),R('SOYA FASULYESİ(İTH)',22.291,24263320,'İTHGT')]}),/* 20.11.2026 bülteni */
@@ -946,7 +1017,7 @@ if(path.basename(FILE)==='yemakil.html'){
    await q.close()}
   /* ===== Bölgeye göre görünüm (kullanıcı isteği 02.12.2026) — fiyat arayüzü. Örnek veri bugüne göreli tarihlerle (sabit tarih zamanla "eski" sayılırdı). ===== */
   if(/window\.fpBolgeler=/.test(html)){const q=await b.newPage({viewport:{width:390,height:844}});const e=[];q.on('pageerror',x=>e.push(x.message));await q.route(/raw\.githubusercontent|fonts\.g/,r=>r.abort());
-   await q.addInitScript(()=>{try{if(!sessionStorage.getItem('bt')){localStorage.clear();sessionStorage.setItem('bt','1')}}catch(e){}});await q.goto('file://'+FILE);await q.waitForTimeout(500);
+   /* v236: temizlik başlangıç betiğiyle değil bir kez elle — file:// sayfada sessionStorage işareti yeniden açılışta ara sıra kayboluyor, kayıt siliniyordu */await q.goto('file://'+FILE);await q.evaluate(()=>{try{localStorage.clear()}catch(e){}});await q.goto('file://'+FILE);await q.waitForTimeout(500);
    const bg=await q.evaluate(async()=>{var o={},W=ms=>new Promise(r=>setTimeout(r,ms)),B=document.getElementById('fpBody'),Q=s=>[].slice.call(B.querySelectorAll(s)),gun=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),mk=(n,f0,ad)=>{var a=[];for(var i=n-1;i>=0;i-=(ad||1))a.push([gun(i),+f0(n-1-i).toFixed(3)]);return a};
     /* 14 borsa: bolge alanı olan (İzmir→Ege), olmayan (yedek eşleme: Samsun→Karadeniz, Söke→Ege…), adı kısmi yazılan (Fethiye "Akdeniz"), hiç bilinmeyen (Yenişehir TB→Diğer) */
     var BR=[['Adana',''],['Mersin','Çukurova / Akdeniz'],['Fethiye','Akdeniz'],['Gaziantep',''],['Şanlıurfa',''],['Konya',''],['Polatlı',''],['İzmir','Ege'],['Söke',''],['Bandırma',''],['Edirne','Marmara / Trakya'],['Samsun',''],['Erzurum',''],['Yenişehir TB','']],Y=[];
@@ -986,7 +1057,7 @@ if(path.basename(FILE)==='yemakil.html'){
     var Bo=fpBolgeler(fpDikkat(window.FPDATA,[]).M);o.kdeniz=[Bo.yi.filter(x=>x.ad==='Karadeniz')[0].n,Bo.yd.filter(x=>x.ad==='Karadeniz havzası')[0].n];
     window.FPDATA=V;hepAc();return o});
    await q.setViewportSize({width:360,height:780});await q.waitForTimeout(150);const b360=await q.evaluate(()=>[document.documentElement.scrollWidth,[].filter.call(document.querySelectorAll('.bk,.bk table'),x=>x.getBoundingClientRect().right>innerWidth+0.5).length]);
-   await q.reload();await q.waitForTimeout(400);const bh=await q.evaluate(()=>{var o=[fpGorunum(),Object.keys(S.bolgeAc||{}).length>0];fpGorunumSec('ham');o.push(JSON.parse(localStorage.getItem('fiyat-v1')||'{}').gorunum===undefined,fpGorunum());return o});
+   await q.reload();await q.waitForFunction(()=>typeof S==='object'&&S&&typeof fpGorunum==='function'&&document.getElementById('fpBody')&&document.getElementById('fpBody').children.length>0,null,{timeout:15000}).catch(()=>{});await q.waitForTimeout(400);/* sabit 400 ms yük altında yetmiyordu (v236) */const bh=await q.evaluate(()=>{var o=[fpGorunum(),Object.keys(S.bolgeAc||{}).length>0];fpGorunumSec('ham');o.push(JSON.parse(localStorage.getItem('fiyat-v1')||'{}').gorunum===undefined,fpGorunum());return o});
    const YI=['Çukurova / Akdeniz','Güneydoğu','İç Anadolu','Ege','Marmara / Trakya','Karadeniz','Doğu Anadolu','Diğer'].map(x=>'yi|'+x),YD=['Karadeniz havzası','Avrupa','Kuzey Amerika','Güney Amerika','Asya-Pasifik','Orta Doğu','Diğer'].map(x=>'yd|'+x);
    ok('Bölgeye göre görünüm (02.12.2026): üstte iki düğmeli seçici (Hammaddeye göre varsayılan ve eski iki özet tabloyla aynen | Bölgeye göre); seçim fiyat-v1\'de hatırlanıyor (sayfanın save() ve uyarı kaydı sonrası da duruyor, sayfa yeniden açılınca bölge görünümü; hammaddeye dönünce kayıttan siliniyor)',
     bg.sec0[0]==='Hammaddeye göre:true|Bölgeye göre:false'&&bg.sec0[1]==='ham'&&bg.sec0[2]===2&&bg.sec0[3]===0&&bg.sec0[4]&&bg.sec1[0]==='Hammaddeye göre:false|Bölgeye göre:true'&&bg.sec1[1]==='bolge'&&bg.sec1[2]===0&&bg.sec1[3]==='bolge'&&bg.sec1[4]===1&&bg.sec1[5]==='bolge'&&bg.sec1[6]===1&&bh[0]==='bolge'&&bh[1]&&bh[2]&&bh[3]==='ham',JSON.stringify([bg.sec0,bg.sec1,bh]));
