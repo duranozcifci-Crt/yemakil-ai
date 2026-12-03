@@ -61,6 +61,10 @@ export function oncekiBildirim(simdi, b) {
 // Pencere bir önceki bildirimden 20 dakika önce başlar: tam bildirim saatinde yazılan fiyat iki bildirimin arasında kaybolmasın (nadiren iki kez yazılır).
 export const pencereBasi = (simdi, b) => oncekiBildirim(simdi, b) - 20 * 60e3;
 
+// "En ucuz borsa" yalnız Mersin'e yakın bölgelerdeki borsalardan seçilir (kullanıcı kararı 03.12.2026): uzak bölgelerin (Karadeniz, Doğu Anadolu, Ege,
+// Marmara / Trakya) fiyatı nakliyesiyle Mersin'de işe yaramaz. Liste TEK yerde burada durur; bölge adları fiyat_guncelle.mjs BOLGELER ile aynı yazılır.
+// Yalnız sabah bildirimini etkiler: Fiyatlar sayfası bütün borsaları göstermeye devam eder. opt.yakin ile değiştirilebilir (boş liste = bütün borsalar).
+export const YAKIN_BOLGE = ["Çukurova / Akdeniz", "Güneydoğu", "İç Anadolu"];
 let FJ = null;
 export function analiz(D, uy = [], opt = {}) { FJ = FJ || fiyatJs(); return FJ.fpDikkat(D, uy, opt); }
 
@@ -85,7 +89,7 @@ export function ozet(D, uy = [], opt = {}) {
   const vs = veriSorunu(D);
   if (vs) return VERI_YOK(vs);
   const simdi = opt.simdi != null ? +opt.simdi : Date.now();
-  const o2 = { ...opt, simdi, yeniden: opt.yeniden != null ? +opt.yeniden : pencereBasi(simdi, opt.bildirim) };
+  const o2 = { ...opt, simdi, yakin: Array.isArray(opt.yakin) ? opt.yakin : YAKIN_BOLGE, yeniden: opt.yeniden != null ? +opt.yeniden : pencereBasi(simdi, opt.bildirim) };
   const A = analiz(D, uy, o2), K = D.usdtry || [];
   const satir = [];
   satir.push(A.baslik);
@@ -104,8 +108,8 @@ export function ozet(D, uy = [], opt = {}) {
   const yok = [];
   for (const r of A.satir) {
     // borsa ve ithal (FOB) kaynağı hiç tanımlı olmayan hammadde (pamuk tohumu küspesi; denetim O3) her sabah "fiyatı olmayan" diye yazılmaz
-    if (!r.ucuz && !r.eski && !r.ithal && r.kaynak === false) continue;
-    if (!r.ucuz && !r.eski && !r.ithal) { yok.push(r.kisa + (r.diger ? ` (yalnız ${r.diger})` : "")); continue; }
+    if (!r.ucuz && !r.eski && !r.ithal && !r.uzak && r.kaynak === false) continue;
+    if (!r.ucuz && !r.eski && !r.ithal && !r.uzak) { yok.push(r.kisa + (r.diger ? ` (yalnız ${r.diger})` : "")); continue; }
     const not = [];
     let bor = "—", hf = "";
     if (r.ucuz) {
@@ -117,13 +121,18 @@ export function ozet(D, uy = [], opt = {}) {
       else if (r.ucuz.az) not.push("az işlem");
       if (r.ucuz.ayni) not.push(`fiyat ${r.ucuz.ayni} gündür aynı (kote fiyat olabilir)`);
     } else if (r.eski) { bor = `${tr(r.eski.tl)}* ${r.eski.et}`; not.push("son işlem " + gun(r.eski.d)); }
+    // yakın bölgelerde güncel fiyat yok ama uzak bir borsada var: "en ucuz" sayılmaz, yalnız bilgi olarak Not'ta yazar
+    if (!r.ucuz && r.uzak) not.push(`yakın bölgede güncel fiyat yok (uzakta ${r.uzak.et} ${tr(r.uzak.tl)}, ${gun(r.uzak.d)})`);
     const it = r.ithal ? tl(r.ithal.mn) + (r.ithal.mx - r.ithal.mn >= 100 ? "–" + tl(r.ithal.mx) : "") : "—";
     if (r.ithal) not.push(r.ithal.et + (r.ithal.yalnizAylik ? " (yalnız aylık ortalama; haftalık kaynaklar eski)" : ""));
     satir.push(`| ${r.kisa} | ${bor} | ${hf} | ${it} | ${not.join(", ")} |`);
   }
   satir.push("");
-  satir.push(`Uyarı eşiği: bir öncekine göre ±%${tr(opt.esik || FJ.UYE_YUZDE || 2, 1).replace(/,0$/, "")}. Borsa: güncel ve düzgün fiyatların en ucuzu; 1 hf = son 1 haftaya göre. İthal = FOB + navlun + liman, bugünkü kurla; gümrük ve KDV hariç. Borsa fiyatının yanında tarih varsa (örnek "Gaziantep, 20.11") fiyat o günündür; yoksa son borsa günündendir. Not'taki "FOB 30.10" ithal hesabının dayandığı FOB fiyatının tarihidir ("Ekim ort." = aylık ortalama): tarih eskiyse ithal rakamı da eskidir.`);
+  satir.push(`Uyarı eşiği: bir öncekine göre ±%${tr(opt.esik || FJ.UYE_YUZDE || 2, 1).replace(/,0$/, "")}. Borsa: ${o2.yakin.length ? "Mersin'e yakın bölgelerdeki (" + o2.yakin.map((b) => b.replace(" / ", "/")).join(", ") + ") borsalarda" : "bütün borsalarda"} güncel ve düzgün fiyatların en ucuzu; 1 hf = son 1 haftaya göre. İthal = FOB + navlun + liman, bugünkü kurla; gümrük ve KDV hariç. Borsa fiyatının yanında tarih varsa (örnek "Gaziantep, 20.11") fiyat o günündür; yoksa son borsa günündendir. Not'taki "FOB 30.10" ithal hesabının dayandığı FOB fiyatının tarihidir ("Ekim ort." = aylık ortalama): tarih eskiyse ithal rakamı da eskidir.`);
   const ek = [];
+  // ithal rakamının dayandığı FOB kaynağının adı (aralıksa en ucuz / en pahalı; tarihleri tabloda Not sütununda aynı sırayla). Tabloyu daraltmamak için altta tek satır.
+  const kay = A.satir.filter((r) => r.ithal && r.ithal.kay).map((r) => r.kisa.replace(/\.$/, "") + " – " + r.ithal.kay);
+  if (kay.length) ek.push("İthal hesabının FOB kaynağı: " + kay.join("; ") + ".");
   if (A.disariAd.length) ek.push("Güncel olmadığı için ithal hesabına katılmayan: " + A.disariAd.join("; ") + ".");
   if (yok.length) ek.push("Fiyatı olmayan: " + yok.join(", ") + " — borsada işlem ve ithal (FOB) fiyatı yok.");
   if (uy.length) ek.push(`Sizin fiyat sınırlarınız: ${uy.length}${A.sorun.length ? ` (${A.sorun.length} tanesi çalışmıyor, yukarıda)` : ""}.`);

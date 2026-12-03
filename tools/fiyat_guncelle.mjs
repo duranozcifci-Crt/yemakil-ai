@@ -81,10 +81,22 @@ export const YURTICI = [
   { ad: "Yemlik buğday", borsa: "İzmir", re: /^BUĞDAY YEMLİK$/ },
   { ad: "Soya fasulyesi", borsa: "İzmir", re: /^SOYA FAS[UÜ]LYESİ$/ },
   { ad: "Soya küspesi", borsa: "İzmir", re: /^SOYA KÜSPESİ$/ },
-  // (İzmir "Mısır Gluten" ve "Pamuk Çekirdeği Küspesi" eklenmedi: 3 ayda 61 bültenin yalnız 3–4'ünde işlem var; ayrıca "Mısır Gluten" yem mi un mu belli değil.)
+  // İzmir "Mısır Gluten" (kullanıcı kararı 03.12.2026): 3 ayda 61 bültenin yalnız 3–4'ünde işlem var ve bülten yem mi un mu yazmıyor; fiyatı (13–18 TL/kg) Gaziantep
+  // gluten yemi düzeyinde (gluten unu 26–32 TL/kg) olduğu için "gluten yemi (feed)" satırına yazılır. seyrek: sayfa ve bildirim bu seriyi "eskidi/şüpheli" diye uyarmaz, notu gösterir.
+  // ("Pamuk Çekirdeği Küspesi" eklenmedi: aynı seyreklikte ve boş/tek noktalı seri istenmiyor.)
+  { ad: "Mısır gluten yemi (feed)", borsa: "İzmir", re: /^MISIR GLUTEN$/, seyrek: true, not: "İzmir borsasında \"Mısır Gluten\" adıyla tescil (yem mi un mu yazmıyor; fiyatı gluten yemi düzeyinde); seyrek işlem" },
   { ad: "Ayçiçeği küspesi", borsa: "İzmir", re: /^AYÇİÇEK TOHUMU KÜSPESİ$/ },
   { ad: "Çiğit (pamuk tohumu)", borsa: "İzmir", re: /^PAMUK ÇEKİRDEĞİ YAĞLIK (ALICI|SATICI) DEPO$/ },
   { ad: "Buğday kepeği", borsa: "İzmir", re: /^BUĞDAY KEPEĞİ \(DÖKME\)$/ },
+  // Mersin Ticaret Borsası günlük bülteni (03.12.2026; kullanıcının kendi bölgesi). Yalnız tüccar/müstahsil satışı ve enAz kg üstü işlemler (perakende ve numune satışları
+  // fiyatı bozuyor: 25 kg'lık "mısır" 38 TL). Kepek dışındakiler ayda birkaç kez, büyük partilerle (liman malı) işlem görür: seyrek. İthal adlı satırlar ithal malın
+  // Mersin'deki tüccar satışıdır (gümrük beyanı değil; beyan satış şekli "İTHAL" olan satırdır ve alınmaz). Arpa ve yemlik buğday eklenmedi: 3 ayda 2–3 küçük işlem,
+  // "buğday kırığı/hasarlı" 4–15 TL arası (farklı mallar).
+  { ad: "Buğday kepeği", borsa: "Mersin", re: /^BUĞDAY KEPEĞİ$/, enAz: 20000 },
+  { ad: "Mısır", borsa: "Mersin", re: /^MISIR (DÖKME|YEMLİK( \(İTHAL\))?)$/, enAz: 50000, seyrek: true, not: "dökme + yemlik, 50 ton üstü işlemler; seyrek işlem" },
+  { ad: "Soya küspesi", borsa: "Mersin", re: /^SOYA KÜSPESİ( İTHAL)?$/, enAz: 20000, seyrek: true, not: "ithal küspenin tüccar satışı; seyrek işlem" },
+  { ad: "Soya fasulyesi", borsa: "Mersin", re: /^FASULYE \(?SOYA\)?( \(İTHAL\))?$/, enAz: 20000, seyrek: true, not: "ithal soyanın tüccar satışı; seyrek işlem" },
+  // (Mersin ayçiçeği küspesi de eklenmedi: 3 ayda 20 ton üstü yalnız 2 işlem.)
   // Karaman ve Samsun ticaret borsaları günlük bülteni (aynı TOBB biçimi, metin PDF)
   { ad: "Mısır", borsa: "Karaman", re: /^MISIR SARI$/ },
   { ad: "Arpa", borsa: "Karaman", re: /^ARPA (BEYAZ|YEMLİK)/ },
@@ -106,7 +118,7 @@ export const YURTICI = [
 ];
 // Borsa → bölge (Fiyatlar sayfası bölge bölge gösterir). Bölge adları sabittir; arayüz bu adları kullanır.
 export const BOLGELER = ["Çukurova / Akdeniz", "Güneydoğu", "İç Anadolu", "Ege", "Marmara / Trakya", "Karadeniz", "Doğu Anadolu"];
-export const BORSA_BOLGE = { Gaziantep: "Güneydoğu", Konya: "İç Anadolu", "Polatlı": "İç Anadolu", Adana: "Çukurova / Akdeniz", "İzmir": "Ege", Karaman: "İç Anadolu", Samsun: "Karadeniz", "Çorum": "Karadeniz", Erzurum: "Doğu Anadolu" };
+export const BORSA_BOLGE = { Gaziantep: "Güneydoğu", Konya: "İç Anadolu", "Polatlı": "İç Anadolu", Adana: "Çukurova / Akdeniz", Mersin: "Çukurova / Akdeniz", "İzmir": "Ege", Karaman: "İç Anadolu", Samsun: "Karadeniz", "Çorum": "Karadeniz", Erzurum: "Doğu Anadolu" };
 export const borsaBolge = (u) => u.turib || BORSA_BOLGE[u.borsa] || (BOLGELER.find((b) => u.borsa === "TÜRİB " + b.split(" / ")[0]) || "");
 // TÜRİB: lisanslı deponun ili → bölge
 export const TURIB_IL = Object.fromEntries(Object.entries({
@@ -201,6 +213,20 @@ export function corumSatirlar(j, gun) {
   if (!d || String(d.tarih || "").slice(0, 10) !== gun) return [];
   return (d.urunler || []).map((x) => ({ ad: trBuyuk(x.urunAdi), ort: Math.round(+x.ortalamaKgFiyat * 1000) / 1000, miktar: +x.toplamTonaj, birim: "KG", sekil: "" })).filter((x) => x.ort > 0 && x.miktar > 0);
 }
+// Mersin Ticaret Borsası günlük bülteni: POST /SecilenTarih/GG-AA-YYYY → HTML tablo parçası. İstenen gün yanıttaki PDF düğmesinde yazar (Export('01-12-2026'));
+// başka günün yanıtı alınmaz. Sütunlar: Ürün Cinsi | En Az | En Çok | Ortalama | Miktar | Birim | Tutar | Satış Şekli | Adet. Grup ve ara toplam satırlarında birim boştur (atlanır).
+export function mersinSatirlar(html, gun) {
+  const H = String(html || ""), tm = H.match(/Export\('(\d{2})-(\d{2})-(\d{4})'\)/);
+  if (!tm || `${tm[3]}-${tm[2]}-${tm[1]}` !== gun) return [];
+  const out = [];
+  for (const tr of H.match(/<tr[\s\S]*?<\/tr>/g) || []) {
+    const td = (tr.match(/<td[\s\S]*?<\/td>/g) || []).map((x) => metin(varlikCoz(x)));
+    if (td.length < 9 || !td[5]) continue;
+    const ort = sayi(td[3].replace(/\s*TL$/i, "")), miktar = sayi(td[4]);
+    if (ort > 0 && miktar > 0) out.push({ ad: trBuyuk(td[0]), ort, miktar, birim: trBuyuk(td[5]), sekil: trBuyuk(td[7]) });
+  }
+  return out;
+}
 // TÜRİB günlük bülteni (HTML): "NORMAL SEANS" sekmesindeki tablo (id="nav-home"). Sütunlar: Tarih | ISIN | Enstrüman Sınıfı | Önceki Kapanış | En Düşük | En Yüksek |
 // Ağırlıklı Ortalama Fiyat | Kapanış | İşlem Adedi | İşlem Miktarı [KG] | Hacim | Lisanslı depo | İl | İlçe | İşlem Kodu. Sütun yeri başlıktan bulunur; başka günün satırı alınmaz.
 export function turibSatirlar(html, gun) {
@@ -260,6 +286,8 @@ export function ayikla(satirlar) {
 }
 // Günün piyasa satışı olmayan satış şekilleri: ithalat/ihracat beyanı (İA, İTHAL…), fabrika/sanayici kendi malı (F.F, S.S), vadeli/alivre (V, AVSA, ALVT),
 // geç tescil (…GT: eski tarihli satışın sonradan kaydı), TMO satışı (destekli fiyat)
+// Mersin'de satış şekli açık yazılır: yalnız tüccar ve müstahsil satışı piyasa fiyatıdır (İTHAL = gümrük beyanı, KAMU = kamu satışı, T.G.T / M.G.T / İ.G.T = geç tescil)
+export const MERSIN_SATIS = /^(TACİR|MÜSTAHSIL|MÜSTAHSİL)$/;
 export const SATIS_DEGIL = /^(İA|F\.F|S\.S|GFU|V|AVSA|ALVT)$|GT$|TMO|İTH|İHR/;
 export function urunFiyati(u, K) {
   if (u.turib) {
@@ -268,6 +296,7 @@ export function urunFiyati(u, K) {
   }
   const L = K && K[u.borsa];
   if (!L) return null;
+  if (u.borsa === "Mersin") return ortalama(ayikla(L.filter((x) => u.re.test(x.ad) && MERSIN_SATIS.test(x.sekil || "") && /^KG$/i.test(x.birim || "") && x.miktar >= (u.enAz || 0))));
   if (u.borsa === "İzmir" || u.borsa === "Karaman" || u.borsa === "Samsun" || u.borsa === "Çorum")
     return ortalama(ayikla(L.filter((x) => u.re.test(x.ad) && !/İTHAL/.test(x.ad) && !SATIS_DEGIL.test(x.sekil || "") && /^KG$/i.test(x.birim || "") && (!u.ust || x.ort <= u.ust))));
   // Satış şekli "İTH…" (İTHAL = ithalat gümrük beyanı, İTHGT = aynısının geç tescili) borsadaki satış değildir (denetim 27.11.2026, Y2:
@@ -861,13 +890,13 @@ for (const u of GA) {
 // Yurt içi: eksik günleri tamamla. Her borsa için ayrı son kontrol günü; yeni eklenen borsa geriye 120 gün doldurulur.
 const yEski = (eski && eski.yurtici) || null, anahtar = (u) => u.ad + "|" + u.borsa + (u.tur ? "|" + u.tur : "");
 const BORSALAR = ["Gaziantep", "Konya", "Polatlı", "Adana"];
-// Bölge genişletmesi (02.12.2026): İzmir, Karaman, Samsun, Çorum (günlük bülten), Erzurum (ürün geçmişi) ve TÜRİB ana döngünün dışında, kendi bölümlerinde okunur (aşağıda).
-const YENI = ["İzmir", "Karaman", "Samsun", "Çorum"], ILK_GUN = 95;
-const yi = { kaynak: "Gaziantep, Konya, Polatlı, Adana, İzmir, Karaman, Samsun, Çorum ve Erzurum ticaret borsalarının günlük bültenleri ile TÜRİB (lisanslı depo ürün senedi) günlük bülteni (miktar ağırlıklı ortalama; Adana en düşük–en yüksek ortası)", not: "Borsada tescil edilen gerçek satışların ortalamasıdır; kalite, nem ve nakliye farkı içerir. Az işlem gören ürünlerde fiyat günden güne sıçrayabilir.", birim: "TL/kg",
+// Bölge genişletmesi (02.12.2026; Mersin 03.12.2026): İzmir, Karaman, Samsun, Çorum, Mersin (günlük bülten), Erzurum (ürün geçmişi) ve TÜRİB ana döngünün dışında, kendi bölümlerinde okunur (aşağıda).
+const YENI = ["İzmir", "Karaman", "Samsun", "Çorum", "Mersin"], ILK_GUN = 95;
+const yi = { kaynak: "Gaziantep, Konya, Polatlı, Adana, Mersin, İzmir, Karaman, Samsun, Çorum ve Erzurum ticaret borsalarının günlük bültenleri ile TÜRİB (lisanslı depo ürün senedi) günlük bülteni (miktar ağırlıklı ortalama; Adana en düşük–en yüksek ortası)", not: "Borsada tescil edilen gerçek satışların ortalamasıdır; kalite, nem ve nakliye farkı içerir. Az işlem gören ürünlerde fiyat günden güne sıçrayabilir.", birim: "TL/kg",
   kontrolB: Object.assign({}, (yEski && yEski.kontrolB) || {}),
   // tarandi: geriye 120 gün taraması yapılmış seriler (yeni eklenen ya da arama kalıbı değişen seri bir kez geriye doldurulur)
   tarandi: Object.assign({}, (yEski && yEski.tarandi) || Object.fromEntries(((yEski && yEski.urunler) || []).filter((x) => x.seri && x.seri.length).map((x) => [anahtar(x), (yEski.kontrolB && yEski.kontrolB[x.borsa]) || ""]))),
-  urunler: YURTICI.map((u) => { const o = yEski && Array.isArray(yEski.urunler) && yEski.urunler.find((x) => anahtar(x) === anahtar(u)); return { ad: u.ad, borsa: u.borsa, bolge: borsaBolge(u), ...(u.tur ? { tur: u.tur } : {}), ...(u.not ? { not: u.not } : {}), seri: ((o && o.seri) || []).slice() }; }) };
+  urunler: YURTICI.map((u) => { const o = yEski && Array.isArray(yEski.urunler) && yEski.urunler.find((x) => anahtar(x) === anahtar(u)); return { ad: u.ad, borsa: u.borsa, bolge: borsaBolge(u), ...(u.tur ? { tur: u.tur } : {}), ...(u.not ? { not: u.not } : {}), ...(u.seyrek ? { seyrek: true } : {}), seri: ((o && o.seri) || []).slice() }; }) };
 // Eski hatalı noktalar (İTHGT beyanı) bir kez düzeltilir; artık tanımlı olmayan serilerin (pamuk küspesi) tarama kaydı silinir
 { const dz = borsaDuzelt(yi.urunler); if (dz.length) console.log("Borsa geçmişi düzeltildi:", dz.join("; ")); }
 for (const k of Object.keys(yi.tarandi)) if (!YURTICI.some((u) => anahtar(u) === k)) delete yi.tarandi[k];
@@ -876,7 +905,7 @@ const gunEkle = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x
 const basla = {}; BORSALAR.forEach((b) => { basla[b] = yi.kontrolB[b] ? gunEkle(yi.kontrolB[b], -5) : gunEkle(bugun, -120); });
 const geriDoldur = new Set(YURTICI.filter((u) => BORSALAR.includes(u.borsa) && !(anahtar(u) in yi.tarandi)).map((u) => u.borsa));
 geriDoldur.forEach((b) => { basla[b] = gunEkle(bugun, -120); console.log(b, ": yeni/değişen seri, geriye 120 gün taranıyor"); });
-const say = { Gaziantep: 0, Konya: 0, Polatlı: 0, Adana: 0, "İzmir": 0, Karaman: 0, Samsun: 0, "Çorum": 0, Erzurum: 0, "TÜRİB": 0, hata: 0 };
+const say = { Gaziantep: 0, Konya: 0, Polatlı: 0, Adana: 0, "İzmir": 0, Karaman: 0, Samsun: 0, "Çorum": 0, Mersin: 0, Erzurum: 0, "TÜRİB": 0, hata: 0 };
 const hataYaz = (b, gun, e) => { if (vazgec(e)) return; say.hata++; if (say.hata <= 10) console.error(b, gun, e.message); };
 async function adanaGetir(gun) {
   const [y, m, d] = gun.split("-"), ad = `${d}${m}${y}.pdf`, sonraki = gunEkle(gun, 5).slice(0, 7).split("-");
@@ -977,6 +1006,13 @@ const pdfMetin = (buf, ad) => {
     "İzmir": (gun) => (liste["İzmir"] && liste["İzmir"].has(gun) ? pdfOku("https://itb.org.tr" + encodeURI(liste["İzmir"].get(gun)), tescilSatirlar, gun, "izmir") : null),
     Karaman: (gun) => { const [y, m, d] = gun.split("-"); return pdfOku(`https://www.karamantb.org.tr/yuklemeler/bultenler/${d}-${m}-${y}.pdf`, tobbSatirlar, gun, "karaman"); },
     Samsun: (gun) => (liste.Samsun && liste.Samsun.has(gun) ? pdfOku(liste.Samsun.get(gun), tobbSatirlar, gun, "samsun") : null),
+    Mersin: async (gun) => {
+      const [y, m, d] = gun.split("-"), A = `https://mersintb.org.tr/SecilenTarih/${d}-${m}-${y}`;
+      const r = await fetch(A, { method: "POST", headers: { ...UA, Accept: "text/html", "X-Requested-With": "XMLHttpRequest" }, signal: AbortSignal.timeout(istekSuresi(A)) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const L = mersinSatirlar(await r.text(), gun);
+      return L.length ? L : null;
+    },
     "Çorum": async (gun) => { const L = corumSatirlar(await getir("https://www.corumtb.org.tr/Bulten/Tarih?tarih=" + gun, true), gun); return L.length ? L : null; },
   };
   let bitti = true;
