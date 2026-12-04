@@ -11,6 +11,10 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 const OUT = process.env.FIYAT_OUT || process.argv[2] || "fiyatlar.json";
 const ARSIV = process.env.FIYAT_ARSIV || path.join(path.dirname(OUT), "fiyat-arsiv.json");
+// TÜRİB "düşük vasıflı buğday" (denetim 03.12.2026, 7): bültende aynı gün birçok ilde, yuvarlak büyük partilerle (200–1.000 ton) ve hep aynı fiyattan (en düşük = en yüksek)
+// yapılan satışlar var (örnek 16,75 TL: Diyarbakır, Tekirdağ, Samsun, Denizli aynı gün); serbest işlemler (Yozgat, Sivas, Konya) 14,5–16 TL. Gerçek işlemdir ama piyasa fiyatı
+// değil, sabit fiyatlı kurum satışı görünümünde. Satırlar ayrılamadığı için seri silinmez; notunda yazar ve sayfa "çoğu gün aynı fiyat" diye işaretleyip en ucuz seçimine almaz (fiyat.js fpSabit).
+const TURIB_YB_NOT = "lisanslı depo (ELÜS), düşük vasıflı buğday; aynı sabit fiyattan yapılan büyük parti satışlarını da içerir (serbest piyasa fiyatı olmayabilir)";
 const URUNLER = [
   { ad: "Mısır", sembol: "ZC=F", carpan: 0.39368, birim: "sent/bushel → USD/ton (25,40 kg/bushel)" },
   { ad: "Buğday", sembol: "ZW=F", carpan: 0.36744, birim: "sent/bushel → USD/ton (27,22 kg/bushel)" },
@@ -85,7 +89,8 @@ export const YURTICI = [
   // gluten yemi düzeyinde (gluten unu 26–32 TL/kg) olduğu için "gluten yemi (feed)" satırına yazılır. seyrek: sayfa ve bildirim bu seriyi "eskidi/şüpheli" diye uyarmaz, notu gösterir.
   // ("Pamuk Çekirdeği Küspesi" eklenmedi: aynı seyreklikte ve boş/tek noktalı seri istenmiyor.)
   { ad: "Mısır gluten yemi (feed)", borsa: "İzmir", re: /^MISIR GLUTEN$/, seyrek: true, not: "İzmir borsasında \"Mısır Gluten\" adıyla tescil (yem mi un mu yazmıyor; fiyatı gluten yemi düzeyinde); seyrek işlem" },
-  { ad: "Ayçiçeği küspesi", borsa: "İzmir", re: /^AYÇİÇEK TOHUMU KÜSPESİ$/ },
+  // (denetim 03.12.2026, 14: aynı gün aynı adla 11,80–17,35 TL arası işlemler var; düşük ve yüksek proteinli küspe ayrılmıyor, ortalama karışıma göre 12–20 arası oynuyor. Okuma doğru; notu yazılır.)
+  { ad: "Ayçiçeği küspesi", borsa: "İzmir", re: /^AYÇİÇEK TOHUMU KÜSPESİ$/, not: "düşük ve yüksek proteinli küspe aynı adla tescil ediliyor; ortalama karışıma göre oynar" },
   { ad: "Çiğit (pamuk tohumu)", borsa: "İzmir", re: /^PAMUK ÇEKİRDEĞİ YAĞLIK (ALICI|SATICI) DEPO$/ },
   { ad: "Buğday kepeği", borsa: "İzmir", re: /^BUĞDAY KEPEĞİ \(DÖKME\)$/ },
   // Mersin Ticaret Borsası günlük bülteni (03.12.2026; kullanıcının kendi bölgesi). Yalnız tüccar/müstahsil satışı ve enAz kg üstü işlemler (perakende ve numune satışları
@@ -114,7 +119,7 @@ export const YURTICI = [
   // TÜRİB (Türkiye Ürün İhtisas Borsası) günlük bülteni: lisanslı depo ürün senedi (ELÜS) işlemleri, deponun bulunduğu ile göre bölgelenir.
   // Seri yalnız o bölgede işlem olduysa oluşur (bosAtla); "TÜRİB <bölge>" adıyla, aynı bölgedeki ticaret borsasının yanında ikinci kaynak.
   ...["Mısır", "Arpa", "Yemlik buğday", "Soya fasulyesi"].flatMap((ad) => ["Çukurova / Akdeniz", "Güneydoğu", "İç Anadolu", "Ege", "Marmara / Trakya", "Karadeniz", "Doğu Anadolu"].map((b) => (
-    { ad, borsa: "TÜRİB " + b.split(" / ")[0], turib: b, bosAtla: true, not: ad === "Yemlik buğday" ? "lisanslı depo (ELÜS), düşük vasıflı buğday" : "lisanslı depo (ELÜS)" }))),
+    { ad, borsa: "TÜRİB " + b.split(" / ")[0], turib: b, bosAtla: true, not: ad === "Yemlik buğday" ? TURIB_YB_NOT : "lisanslı depo (ELÜS)" }))),
 ];
 // Borsa → bölge (Fiyatlar sayfası bölge bölge gösterir). Bölge adları sabittir; arayüz bu adları kullanır.
 export const BOLGELER = ["Çukurova / Akdeniz", "Güneydoğu", "İç Anadolu", "Ege", "Marmara / Trakya", "Karadeniz", "Doğu Anadolu"];
@@ -134,11 +139,12 @@ export const TURIB_URUN = [["Mısır", /^MISIR \d\.SINIF$/], ["Arpa", /^ARPA \d\
 const sayi = (x) => parseFloat(String(x ?? "").replace(/\./g, "").replace(",", "."));
 const bekle = (ms) => new Promise((s) => setTimeout(s, ms));
 // İstek: süre sınırlı (ISTEK_SN ve aşamanın kalan süresi); HTTP hatasında 3, zaman aşımı/bağlantı hatasında 2 deneme, sonra sunucu "yanıt vermiyor" sayılır
-async function getir(url, json) {
+// init: POST gibi ek istek ayarları (Mersin; denetim 03.12.2026, 13: Mersin okuyucusu çıplak fetch kullanıyordu, yeniden denemesi ve "yanıt vermiyor" atlaması yoktu)
+async function getir(url, json, init) {
   for (let i = 0; ; i++) {
     const ms = istekSuresi(url);
     try {
-      const r = await fetch(url, { headers: { ...UA, Accept: json ? "application/json" : "text/html" }, signal: AbortSignal.timeout(ms) });
+      const r = await fetch(url, { ...(init || {}), headers: { ...UA, Accept: json ? "application/json" : "text/html", ...((init && init.headers) || {}) }, signal: AbortSignal.timeout(ms) });
       if (!r.ok) throw new Error("HTTP " + r.status);
       return json ? await r.json() : await r.text();
     } catch (e) {
@@ -289,23 +295,113 @@ export function ayikla(satirlar) {
 // Mersin'de satış şekli açık yazılır: yalnız tüccar ve müstahsil satışı piyasa fiyatıdır (İTHAL = gümrük beyanı, KAMU = kamu satışı, T.G.T / M.G.T / İ.G.T = geç tescil)
 export const MERSIN_SATIS = /^(TACİR|MÜSTAHSIL|MÜSTAHSİL)$/;
 export const SATIS_DEGIL = /^(İA|F\.F|S\.S|GFU|V|AVSA|ALVT)$|GT$|TMO|İTH|İHR/;
-export function urunFiyati(u, K) {
+// Ortalamaya giren satırlar ([{ort, miktar}]); o borsanın verisi yoksa null. (Adana'da satır değil hazır en düşük–en yüksek ortası vardır: urunFiyati'nda.)
+export function urunSatirlari(u, K) {
   if (u.turib) {
     const T = K && K["TÜRİB"], re = (TURIB_URUN.find(([ad]) => ad === u.ad) || [])[1];
-    return T && re ? ortalama(ayikla(T.filter((x) => re.test(x.ad) && TURIB_IL[x.il] === u.turib))) : null;
+    return T && re ? ayikla(T.filter((x) => re.test(x.ad) && TURIB_IL[x.il] === u.turib)) : null;
   }
   const L = K && K[u.borsa];
   if (!L) return null;
-  if (u.borsa === "Mersin") return ortalama(ayikla(L.filter((x) => u.re.test(x.ad) && MERSIN_SATIS.test(x.sekil || "") && /^KG$/i.test(x.birim || "") && x.miktar >= (u.enAz || 0))));
+  if (u.borsa === "Mersin") return ayikla(L.filter((x) => u.re.test(x.ad) && MERSIN_SATIS.test(x.sekil || "") && /^KG$/i.test(x.birim || "") && x.miktar >= (u.enAz || 0)));
   if (u.borsa === "İzmir" || u.borsa === "Karaman" || u.borsa === "Samsun" || u.borsa === "Çorum")
-    return ortalama(ayikla(L.filter((x) => u.re.test(x.ad) && !/İTHAL/.test(x.ad) && !SATIS_DEGIL.test(x.sekil || "") && /^KG$/i.test(x.birim || "") && (!u.ust || x.ort <= u.ust))));
+    return ayikla(L.filter((x) => u.re.test(x.ad) && !/İTHAL/.test(x.ad) && !SATIS_DEGIL.test(x.sekil || "") && /^KG$/i.test(x.birim || "") && (!u.ust || x.ort <= u.ust)));
   // Satış şekli "İTH…" (İTHAL = ithalat gümrük beyanı, İTHGT = aynısının geç tescili) borsadaki satış değildir (denetim 27.11.2026, Y2:
   // 24 bin tonluk tek İTHGT beyanı 159 tonluk gerçek satışı ezdi, soya 29,546 yerine 22,338 göründü).
-  if (u.borsa === "Gaziantep") return ortalama(L.filter((x) => u.re.test(x.ad) && !/^İTH/.test(String(x.sekil || "").toLocaleUpperCase("tr-TR")) && (!x.birim || /KG/i.test(x.birim))));
-  if (u.borsa === "Konya") return ortalama(L.filter((x) => u.gruplar.includes(x.GrupAdi)).map((x) => ({ ort: sayi(x.OrtFiyat), miktar: sayi(x.Miktar) })));
-  if (u.borsa === "Polatlı") return ortalama(L.filter((x) => (u.kod ? u.kod.test(x.kod) : u.isim.test(x.ad))));
-  if (u.borsa === "Adana") { const x = L.find((r) => u.satir.test(r.ad)); return x ? x.ort : null; }
+  if (u.borsa === "Gaziantep") return L.filter((x) => u.re.test(x.ad) && !/^İTH/.test(String(x.sekil || "").toLocaleUpperCase("tr-TR")) && (!x.birim || /KG/i.test(x.birim)));
+  if (u.borsa === "Konya") return L.filter((x) => u.gruplar.includes(x.GrupAdi)).map((x) => ({ ort: sayi(x.OrtFiyat), miktar: sayi(x.Miktar) }));
+  if (u.borsa === "Polatlı") return L.filter((x) => (u.kod ? u.kod.test(x.kod) : u.isim.test(x.ad)));
   return null;
+}
+export function urunFiyati(u, K) {
+  if (!u.turib && u.borsa === "Adana") { const L = K && K.Adana, x = L ? L.find((r) => u.satir.test(r.ad)) : null; return x ? x.ort : null; }
+  const L = urunSatirlari(u, K);
+  return L ? ortalama(L) : null;
+}
+// Günün işlem miktarı (ton, bir ondalık): yalnız birimi kg olduğu bültende açıkça yazan kaynaklarda (Mersin, İzmir, Karaman, Samsun, Çorum, TÜRİB; Gaziantep'te birim KG ise).
+// Seride "mik": [gün, ton] olarak yalnız SON günün miktarı durur. Sayfa bununla büyük partili (100 ton ve üstü; fiyat.js MIKB) gerçek fiyatı "tek işlemde sıçrama" diye
+// şüpheli saymaz (denetim 03.12.2026, 15: Mersin kepek 13,70 TL 430 tonluk gerçek satıştı, "sıçrama" işareti aldı). Konya, Polatlı, Adana ve Erzurum'da yazılmaz (null).
+export const MIK_KAYNAK = /^(Mersin|İzmir|Karaman|Samsun|Çorum|Gaziantep)$/;
+export function urunMiktari(u, K) {
+  if (!u.turib && !MIK_KAYNAK.test(u.borsa)) return null;
+  const L = urunSatirlari(u, K);
+  if (!L) return null;
+  let m = 0;
+  for (const x of L) { if (!(x.ort > 0) || !(x.miktar > 0)) continue; if (u.borsa === "Gaziantep" && !/^KG$/i.test(String(x.birim || "").trim())) return null; m += x.miktar; }
+  return m > 0 ? Math.round(m / 100) / 10 : null;
+}
+// Bir günün fiyatını (ve varsa miktarını) seriye yazar: aynı günün eski kaydı değişir, seri sıralı kalır. v == null ise dokunmaz (boş/başka günün bülteni önceki fiyatı silmez; denetim O7).
+export function seriyeYaz(S, gun, v, mik, enEski) {
+  if (v == null) return false;
+  const s = S.seri.filter(([dd]) => dd !== gun);
+  s.push([gun, v]);
+  s.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  S.seri = enEski ? s.filter(([dd]) => dd >= enEski) : s;
+  const son = S.seri.length ? S.seri[S.seri.length - 1][0] : "";
+  if (son === gun) { if (mik != null) S.mik = [gun, mik]; else delete S.mik; } else if (S.mik && S.mik[0] !== son) delete S.mik;
+  return true;
+}
+export const gunEkle = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const isGunu = (g) => { const w = new Date(g + "T00:00:00Z").getUTCDay(); return w > 0 && w < 6; };
+// TÜRİB günlük tarama (denetim 03.12.2026, 1, 4 ve 13). Eski döngü her çalıştırmada "son işlem günü − 1"den başlıyor, işlemsiz (tatil) günde ilerlemiyordu: çalıştırma başına
+// 3 gün sığdığı için tek bir iş günü tatili (ilk: 1 Ocak 2027) seriyi kalıcı durduruyordu; 503 alınan güne de bir daha dönülmüyordu. Şimdi durum yurtici.turib'de tutulur:
+//   bakilan = kesinleşmiş son gün. O güne kadarki her iş günü ya okundu, ya yayımlanmış boş bültendi (tatil / işlem yok), ya da hata alıp "eksik" listesine yazıldı. Boş günde de ilerler.
+//   eksik   = hata alınan (HTTP 503, zaman aşımı, bozuk sayfa) geçmiş günler. Sonraki çalıştırmalarda en yenisinden başlayarak çalıştırma başına en çok TURIB_EKSIK_DENE gün
+//             yeniden denenir (o.eksikDene; çağıran 3 saatte bir açar), okununca listeden düşer; TURIB_GERI günden eskisi bırakılır.
+// Her çalıştırma bakilan'dan sonraki iş günlerini sırayla okur. Bugünün günü kesinleşmez (seans sürüyor olabilir): ertesi gün bir kez daha okunup kesinleşir; yani dün her
+// çalıştırmada değil, günde bir kez yeniden okunur. Bugünün henüz yayımlanmamış sayfası (tablo yok → null) hata sayılmaz: günlüğe yazılmaz, hata sınırını harcamaz.
+// Bir çalıştırmada TURIB_HATA hata olursa (site kapalı) kalan günler sonraki çalıştırmaya kalır. d = {kontrol (son işlem günü), bakilan, eksik}; yerinde güncellenir.
+// o = {bugun, ilkGun, getir(gun) → satırlar | null, yaz(satırlar, gun), kalan() → aşamanın kalan süresi (ms), bekle(ms), vazgec(e), log(metin), eksikDene}
+export const TURIB_GERI = 45, TURIB_EKSIK_DENE = 2, TURIB_HATA = 2, TURIB_ARA = 5500, TURIB_PAY = 12000;
+export async function turibTara(d, o) {
+  const G = /^\d{4}-\d{2}-\d{2}$/, sinir = gunEkle(o.bugun, -TURIB_GERI), log = o.log || (() => {}), E0 = (Array.isArray(d.eksik) ? d.eksik : []).filter((g) => G.test(String(g)));
+  const birak = E0.filter((g) => g < sinir);
+  if (birak.length) log("TÜRİB: " + TURIB_GERI + " günden eski eksik günler bırakıldı: " + birak.join(", "));
+  d.eksik = [...new Set(E0.filter((g) => g >= sinir && g < o.bugun))].sort();
+  const bas = G.test(String(d.bakilan || "")) ? gunEkle(d.bakilan, 1) : G.test(String(d.kontrol || "")) ? d.kontrol : gunEkle(o.bugun, -o.ilkGun), isler = [];
+  for (let g = bas; g <= o.bugun; g = gunEkle(g, 1)) if (isGunu(g)) isler.push([g, "yeni"]);
+  if (o.eksikDene !== false) d.eksik.filter((g) => g < bas).reverse().slice(0, TURIB_EKSIK_DENE).forEach((g) => isler.push([g, "eksik"]));
+  const R = { okunan: 0, bos: 0, hata: 0, istek: 0, eksikDenendi: 0, bitti: true, kalan: "" };
+  let ilerle = true;
+  for (const [gun, tur] of isler) {
+    if (o.kalan() < TURIB_PAY + (R.istek ? TURIB_ARA : 0)) { R.bitti = false; R.kalan = gun; break; }
+    if (R.istek) await o.bekle(TURIB_ARA);
+    R.istek++;
+    if (tur === "eksik") R.eksikDenendi++;
+    let kesin = false;
+    try {
+      const T = await o.getir(gun);
+      if (T === null && gun < o.bugun) throw new Error("sayfa beklenen biçimde değil");
+      if (T !== null) {
+        if (T.length) { o.yaz(T, gun); R.okunan++; if (!(String(d.kontrol || "") >= gun)) d.kontrol = gun; } else R.bos++;
+        d.eksik = d.eksik.filter((g) => g !== gun);
+        kesin = gun < o.bugun;
+      }
+    } catch (e) {
+      if (o.vazgec && o.vazgec(e)) { R.bitti = false; R.kalan = gun; break; }
+      R.hata++;
+      log("TÜRİB " + gun + " " + (e && e.message) + (gun < o.bugun ? " (eksik günler listesinde; sonraki çalıştırmalarda yeniden denenecek)" : ""));
+      if (gun < o.bugun) { if (!d.eksik.includes(gun)) { d.eksik.push(gun); d.eksik.sort(); } kesin = true; }
+    }
+    if (tur === "yeni") { if (kesin && ilerle) d.bakilan = gun; else ilerle = false; }
+    if (R.hata >= TURIB_HATA) { const i = isler.findIndex((x) => x[0] === gun && x[1] === tur); if (i < isler.length - 1) { R.bitti = false; R.kalan = isler[i + 1][0]; } break; }
+  }
+  return R;
+}
+// Bozuk nokta dosyaya yazılmaz (denetim 03.12.2026, 12): tarihi okunmayan, sayı olmayan, sıfır/eksi ya da ileri tarihli (yarından sonrası) noktalar atılır.
+// Bugünkü okuyucular bunları üretmiyor; bir kaynak biçim değiştirirse sayfada "NaN" ya da "▼100%" görünmesin diye son kapı. veriTemizle → atılan nokta sayısı
+export function seriGecerli(L, enGec) {
+  return Array.isArray(L) ? L.filter((p) => Array.isArray(p) && /^\d{4}-\d{2}-\d{2}$/.test(String(p[0])) && typeof p[1] === "number" && isFinite(p[1]) && p[1] > 0 && p[0] <= enGec) : L;
+}
+export function veriTemizle(v, bugunG) {
+  const enGec = gunEkle(bugunG, 1);
+  let n = 0;
+  const t = (o, k) => { if (o && Array.isArray(o[k])) { const y = seriGecerli(o[k], enGec); n += o[k].length - y.length; o[k] = y; } };
+  t(v, "usdtry");
+  for (const u of v.urunler || []) t(u, "seri");
+  for (const u of (v.yurtici && v.yurtici.urunler) || []) t(u, "seri");
+  if (v.motorin) t(v.motorin, "seri");
+  return n;
 }
 // Aynı tarihe iki kayıt (kontrol 18.11.2026): Yahoo gece seansının anlık fiyatını bir önceki günün tarihiyle ikinci kez veriyor
 // ([18.11 kapanış], [18.11 gece seansı]). İkincisi ertesi günün henüz bitmemiş fiyatıdır; ilki (kapanış) tutulur, yoksa "günlük +%2,6" diye sahte hareket çıkıyordu.
@@ -678,6 +774,10 @@ export function dunyaBolge(u) {
   if (/^Fransa/.test(m) || u.sembol === "AB") return "Avrupa";
   return "";
 }
+// Sayfanın altındaki "Kaynak" yazıları (denetim 03.12.2026, 8): betik her çalıştırmada bu metinleri dosyaya yeniden yazar; elle düzeltme kalıcı olmaz.
+// Yeni kaynak eklenince buraya da yazılır (öz-denetim: her borsa ve her dünya kaynağı metinde geçmeli).
+export const DUNYA_KAYNAK = "CBOT vadeli (Yahoo Finance), FAO GIEWS (ihracat FOB fiyatları), AB Komisyonu tarım-gıda veri portalı (Avrupa, haftalık; € → $ kuru Kanada Merkez Bankası), CEPEA (Brezilya), Arjantin tarım bakanlığı (FOB) ve USDA AMS haftalık yem raporları × USD/TRY (Yahoo Finance)";
+export const YURTICI_KAYNAK = "Gaziantep, Konya, Polatlı, Adana, Mersin, İzmir, Karaman, Samsun, Çorum ve Erzurum ticaret borsalarının günlük bültenleri ile TÜRİB (lisanslı depo ürün senedi) günlük bülteni (miktar ağırlıklı ortalama; Adana en düşük–en yüksek ortası)";
 // Önceki veri: uzun geçmiş arşivden (yoksa sayfa dosyasından)
 const oku = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
 const eski = oku(ARSIV) || oku(OUT);
@@ -689,7 +789,7 @@ let kur;
 try { kur = await seri("TRY=X"); } catch (e) { console.error("USD/TRY çekilemedi:", e.message); kur = (eski && eski.usdtry) || null; }
 if (!kur) { console.error("Kur yok; dosya değiştirilmedi."); process.exit(1); }
 const kurAt = (d) => { let v = null; for (const [t, x] of kur) { if (t <= d) v = x; else break; } return v ?? kur[0][1]; };
-const sonuc = { guncel: new Date().toISOString(), kaynak: "CBOT vadeli (Yahoo Finance), FAO GIEWS, CEPEA (Brezilya), Arjantin tarım bakanlığı (FOB) ve USDA AMS haftalık yem raporları × USD/TRY", not: "Uluslararası referans fiyattır; Türkiye fiyatı değildir. Navlun, gümrük, vergi ve kalite farkı içermez; yönü ve değişim hızı için kullanın.", usdtry: kur.map(([d, v]) => [d, Math.round(v * 10000) / 10000]), urunler: [], cekim: { ...cekimEski } };
+const sonuc = { guncel: new Date().toISOString(), kaynak: DUNYA_KAYNAK, not: "Uluslararası referans fiyattır; Türkiye fiyatı değildir. Navlun, gümrük, vergi ve kalite farkı içermez; yönü ve değişim hızı için kullanın.", usdtry: kur.map(([d, v]) => [d, Math.round(v * 10000) / 10000]), urunler: [], cekim: { ...cekimEski } };
 let basarili = 0;
 // Chicago: yalnız bitmiş gün yazılır, kesinleşmiş rakam %2'den çok oynarsa yazılmaz (yahooSeri, chicagoBirlestir). "gorulme" damgası (gorulmeIsle)
 // serinin son tarihi ilerleyince vurulduğu için artık rakam kesinleşince vurulur. geriAlinan: eski betiğin yazdığı geçici son gün seriden çıkarsa
@@ -892,16 +992,17 @@ const yEski = (eski && eski.yurtici) || null, anahtar = (u) => u.ad + "|" + u.bo
 const BORSALAR = ["Gaziantep", "Konya", "Polatlı", "Adana"];
 // Bölge genişletmesi (02.12.2026; Mersin 03.12.2026): İzmir, Karaman, Samsun, Çorum, Mersin (günlük bülten), Erzurum (ürün geçmişi) ve TÜRİB ana döngünün dışında, kendi bölümlerinde okunur (aşağıda).
 const YENI = ["İzmir", "Karaman", "Samsun", "Çorum", "Mersin"], ILK_GUN = 95;
-const yi = { kaynak: "Gaziantep, Konya, Polatlı, Adana, Mersin, İzmir, Karaman, Samsun, Çorum ve Erzurum ticaret borsalarının günlük bültenleri ile TÜRİB (lisanslı depo ürün senedi) günlük bülteni (miktar ağırlıklı ortalama; Adana en düşük–en yüksek ortası)", not: "Borsada tescil edilen gerçek satışların ortalamasıdır; kalite, nem ve nakliye farkı içerir. Az işlem gören ürünlerde fiyat günden güne sıçrayabilir.", birim: "TL/kg",
+const yi = { kaynak: YURTICI_KAYNAK, not: "Borsada tescil edilen gerçek satışların ortalamasıdır; kalite, nem ve nakliye farkı içerir. Az işlem gören ürünlerde fiyat günden güne sıçrayabilir.", birim: "TL/kg",
   kontrolB: Object.assign({}, (yEski && yEski.kontrolB) || {}),
   // tarandi: geriye 120 gün taraması yapılmış seriler (yeni eklenen ya da arama kalıbı değişen seri bir kez geriye doldurulur)
   tarandi: Object.assign({}, (yEski && yEski.tarandi) || Object.fromEntries(((yEski && yEski.urunler) || []).filter((x) => x.seri && x.seri.length).map((x) => [anahtar(x), (yEski.kontrolB && yEski.kontrolB[x.borsa]) || ""]))),
-  urunler: YURTICI.map((u) => { const o = yEski && Array.isArray(yEski.urunler) && yEski.urunler.find((x) => anahtar(x) === anahtar(u)); return { ad: u.ad, borsa: u.borsa, bolge: borsaBolge(u), ...(u.tur ? { tur: u.tur } : {}), ...(u.not ? { not: u.not } : {}), ...(u.seyrek ? { seyrek: true } : {}), seri: ((o && o.seri) || []).slice() }; }) };
+  urunler: YURTICI.map((u) => { const o = yEski && Array.isArray(yEski.urunler) && yEski.urunler.find((x) => anahtar(x) === anahtar(u)); return { ad: u.ad, borsa: u.borsa, bolge: borsaBolge(u), ...(u.tur ? { tur: u.tur } : {}), ...(u.not ? { not: u.not } : {}), ...(u.seyrek ? { seyrek: true } : {}), seri: ((o && o.seri) || []).slice(), ...(o && Array.isArray(o.mik) ? { mik: o.mik } : {}) }; }),
+  // TÜRİB tarama durumu (turibTara): son işlem günü kontrolB["TÜRİB"]'de durmaya devam eder
+  turib: { bakilan: (yEski && yEski.turib && yEski.turib.bakilan) || "", eksik: ((yEski && yEski.turib && yEski.turib.eksik) || []).slice() } };
 // Eski hatalı noktalar (İTHGT beyanı) bir kez düzeltilir; artık tanımlı olmayan serilerin (pamuk küspesi) tarama kaydı silinir
 { const dz = borsaDuzelt(yi.urunler); if (dz.length) console.log("Borsa geçmişi düzeltildi:", dz.join("; ")); }
 for (const k of Object.keys(yi.tarandi)) if (!YURTICI.some((u) => anahtar(u) === k)) delete yi.tarandi[k];
 const bugun = new Date().toISOString().slice(0, 10);
-const gunEkle = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const basla = {}; BORSALAR.forEach((b) => { basla[b] = yi.kontrolB[b] ? gunEkle(yi.kontrolB[b], -5) : gunEkle(bugun, -120); });
 const geriDoldur = new Set(YURTICI.filter((u) => BORSALAR.includes(u.borsa) && !(anahtar(u) in yi.tarandi)).map((u) => u.borsa));
 geriDoldur.forEach((b) => { basla[b] = gunEkle(bugun, -120); console.log(b, ": yeni/değişen seri, geriye 120 gün taranıyor"); });
@@ -941,12 +1042,7 @@ for (let gun = enErken; gun <= bugun; gun = gunEkle(gun, 1)) {
   YURTICI.forEach((u, i) => {
     if (!K[u.borsa]) return;
     // Boş/başka günün bülteni gelirse o günün önceki fiyatı silinmez (denetim O7); yalnız yeni fiyat varsa yazılır
-    const v = urunFiyati(u, K);
-    if (v == null) return;
-    const s = yi.urunler[i].seri.filter(([dd]) => dd !== gun);
-    s.push([gun, v]);
-    s.sort((a, b) => (a[0] < b[0] ? -1 : 1));
-    yi.urunler[i].seri = s.filter(([dd]) => dd >= gunEkle(bugun, -SAKLA_GUN));
+    seriyeYaz(yi.urunler[i], gun, urunFiyati(u, K), urunMiktari(u, K), gunEkle(bugun, -SAKLA_GUN));
   });
   await bekle(400);
 }
@@ -956,12 +1052,7 @@ if (tamam) geriDoldur.forEach((b) => { yi.kontrolB[b] = bugun; YURTICI.filter((u
 // kadar bakılır (ilk kez: son 95 gün). Bir günün borsaları aynı anda istenir; biri okunamazsa ötekiler ve betiğin kalanı etkilenmez. Süre dolarsa kalan günler sonraki çalıştırmada.
 const gunYaz = (K, gun) => YURTICI.forEach((u, i) => {
   if (!K[u.turib ? "TÜRİB" : u.borsa]) return;
-  const v = urunFiyati(u, K);
-  if (v == null) return;
-  const s = yi.urunler[i].seri.filter(([dd]) => dd !== gun);
-  s.push([gun, v]);
-  s.sort((a, b) => (a[0] < b[0] ? -1 : 1));
-  yi.urunler[i].seri = s.filter(([dd]) => dd >= gunEkle(bugun, -SAKLA_GUN));
+  seriyeYaz(yi.urunler[i], gun, urunFiyati(u, K), urunMiktari(u, K), gunEkle(bugun, -SAKLA_GUN));
 });
 const pdfMetin = (buf, ad) => {
   const f = path.join(os.tmpdir(), ad);
@@ -972,7 +1063,10 @@ const pdfMetin = (buf, ad) => {
   return p.stdout;
 };
 {
-  const ilkGun = (b) => (yi.kontrolB[b] ? gunEkle(yi.kontrolB[b], -2) : gunEkle(bugun, -ILK_GUN)), bas = Object.fromEntries(YENI.map((b) => [b, ilkGun(b)]));
+  // Gereksiz yeniden indirme (denetim 03.12.2026, 13): eskiden her çalıştırma (günde ~9) son bülten gününün 2 gün gerisinden başlıyordu (borsa başına 3 gün yeniden).
+  // Şimdi geriye 2 gün yalnız 6 saatte bir ("derin": geç düzeltilen bülten kaçmasın); diğer çalıştırmalarda yalnız son bülten günü ve sonrası istenir.
+  const derin = !taze("yenib", 6);
+  const ilkGun = (b) => (yi.kontrolB[b] ? gunEkle(yi.kontrolB[b], derin ? -2 : 0) : gunEkle(bugun, -ILK_GUN)), bas = Object.fromEntries(YENI.map((b) => [b, ilkGun(b)]));
   const liste = { "İzmir": null, Samsun: null };
   // İzmir: bülten adları düzensiz olduğu için aylık liste alınır (sayfadaki doğrulama anahtarı ve çereziyle); PDF'in içindeki tarih ayrıca denetlenir
   try {
@@ -1007,10 +1101,8 @@ const pdfMetin = (buf, ad) => {
     Karaman: (gun) => { const [y, m, d] = gun.split("-"); return pdfOku(`https://www.karamantb.org.tr/yuklemeler/bultenler/${d}-${m}-${y}.pdf`, tobbSatirlar, gun, "karaman"); },
     Samsun: (gun) => (liste.Samsun && liste.Samsun.has(gun) ? pdfOku(liste.Samsun.get(gun), tobbSatirlar, gun, "samsun") : null),
     Mersin: async (gun) => {
-      const [y, m, d] = gun.split("-"), A = `https://mersintb.org.tr/SecilenTarih/${d}-${m}-${y}`;
-      const r = await fetch(A, { method: "POST", headers: { ...UA, Accept: "text/html", "X-Requested-With": "XMLHttpRequest" }, signal: AbortSignal.timeout(istekSuresi(A)) });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const L = mersinSatirlar(await r.text(), gun);
+      // diğer okuyucularla aynı kalıp (getir): istek süresi sınırlı, hata olursa yeniden dener, site yanıt vermiyorsa o çalıştırmada bir daha sorulmaz
+      const [y, m, d] = gun.split("-"), L = mersinSatirlar(await getir(`https://mersintb.org.tr/SecilenTarih/${d}-${m}-${y}`, false, { method: "POST", headers: { "X-Requested-With": "XMLHttpRequest" } }), gun);
       return L.length ? L : null;
     },
     "Çorum": async (gun) => { const L = corumSatirlar(await getir("https://www.corumtb.org.tr/Bulten/Tarih?tarih=" + gun, true), gun); return L.length ? L : null; },
@@ -1027,6 +1119,7 @@ const pdfMetin = (buf, ad) => {
     gunYaz(K, gun);
     if (Object.keys(K).length) await bekle(300);
   }
+  if (bitti && derin) sonuc.cekim.yenib = sonuc.guncel;
   // Erzurum: ürün geçmişi tek istekte gelir (son 120 gün); 6 saatte bir
   if (taze("erzurum", 6)) console.log("Erzurum: son 6 saat içinde çekildi, atlandı");
   else if (bitti && vakitVar()) {
@@ -1045,8 +1138,10 @@ const pdfMetin = (buf, ad) => {
     if (tamamE) sonuc.cekim.erzurum = sonuc.guncel;
   }
 }
-// TÜRİB: günde tek sayfa (bütün iller). Site art arda isteği kesiyor → istekler arası en az 5,5 sn; yanıt vermezse bir kez daha denenir, olmazsa sonraki çalıştırmaya kalır.
-asama("TÜRİB", 45 + UZUN);
+// TÜRİB: günde tek sayfa (bütün iller). Site art arda isteği kesiyor → istekler arası en az 5,5 sn; yanıt vermezse bir kez daha denenir, olmazsa gün "eksik" listesine yazılır.
+// Süre (denetim 03.12.2026, 1): 45 sn'ye yalnız 3 gün sığıyordu; şimdi 100 sn (≈8–10 gün). Olağan çalıştırma 1–2 dakikada bittiği için yer var; borsalar çok yavaşsa
+// motorine 45 sn kalacak biçimde kısalır (en az 30 sn). Sert sınır (SERT_SN, 8 dk) ve iş akışının 11 dakikalık sınırı değişmedi.
+asama("TÜRİB", Math.max(30, Math.min(100, (BASLANGIC + (SERT_SN - 45) * 1000 - Date.now()) / 1000)) + UZUN);
 {
   const T0 = "https://www.turib.com.tr/gunluk-bulten/";
   const turibGetir = async (gun) => {
@@ -1058,18 +1153,14 @@ asama("TÜRİB", 45 + UZUN);
       } catch (e) { if (i >= 1 || vazgec(e) || asamaSon - Date.now() < 20000) throw e; await bekle(8000); }
     }
   };
-  let hata = 0;
-  for (let gun = yi.kontrolB["TÜRİB"] ? gunEkle(yi.kontrolB["TÜRİB"], -1) : gunEkle(bugun, -ILK_GUN); gun <= bugun; gun = gunEkle(gun, 1)) {
-    const hg = new Date(gun + "T00:00:00Z").getUTCDay();
-    if (hg === 0 || hg === 6) continue;
-    if (asamaSon - Date.now() < 12000) { console.error("TÜRİB: süre doldu,", gun, "ve sonrası sonraki çalıştırmada"); break; }
-    try {
-      const T = await turibGetir(gun);
-      if (!T) throw new Error("sayfa beklenen biçimde değil");
-      if (T.length) { gunYaz({ "TÜRİB": T }, gun); yi.kontrolB["TÜRİB"] = gun; say["TÜRİB"]++; }
-    } catch (e) { console.error("TÜRİB", gun, e.message); if (++hata >= 2) break; }
-    await bekle(5500);
-  }
+  const d = { kontrol: yi.kontrolB["TÜRİB"] || "", bakilan: yi.turib.bakilan, eksik: yi.turib.eksik }, eksikDene = !taze("turibEksik", 3);
+  const R = await turibTara(d, { bugun, ilkGun: ILK_GUN, getir: turibGetir, yaz: (T, gun) => gunYaz({ "TÜRİB": T }, gun), kalan: () => asamaSon - Date.now(), bekle, vazgec, log: (t) => console.error(t), eksikDene });
+  if (d.kontrol) yi.kontrolB["TÜRİB"] = d.kontrol;
+  yi.turib = { bakilan: d.bakilan || "", eksik: d.eksik };
+  say["TÜRİB"] = R.okunan;
+  if (R.eksikDenendi) sonuc.cekim.turibEksik = sonuc.guncel;
+  if (!R.bitti) console.error("TÜRİB:", R.hata >= TURIB_HATA ? "site hata veriyor," : "süre doldu,", R.kalan, "ve sonrası sonraki çalıştırmada");
+  console.log(`TÜRİB: ${R.istek} istek, ${R.okunan} gün okundu, ${R.bos} gün işlemsiz/boş, ${R.hata} hata; kesinleşen son gün ${d.bakilan || "—"}; eksik günler: ${d.eksik.join(", ") || "yok"}`);
 }
 // Hiç işlem görmemiş TÜRİB bölge serileri (bosAtla) dosyaya yazılmaz; boş satır üretmesin
 sonuc.yurtici = { ...yi, urunler: yi.urunler.filter((x, i) => !(YURTICI[i].bosAtla && !x.seri.length)) };
@@ -1113,6 +1204,7 @@ asama("motorin", 60);
 if (!basarili) { console.error("Hiç kaynak çekilemedi; dosya değiştirilmedi."); process.exit(1); }
 // Bölge alanı: bu çalıştırmada çekilemeyip önceki dosyadan taşınan seriler dahil bütün dünya serilerine yazılır
 for (const u of sonuc.urunler) { const b = dunyaBolge(u); if (b) u.bolge = b; }
+{ const n = veriTemizle(sonuc, bugun); if (n) console.error("Bozuk nokta:", n, "nokta (sayı değil, sıfır/eksi ya da ileri tarihli) dosyaya yazılmadı"); }
 gorulmeIsle(sonuc, eski, sonuc.guncel.slice(0, 16) + "Z");
 for (const u of sonuc.urunler) if (geriAlinan.has(u.sembol)) u.gorulme = geriAlinan.get(u.sembol);
 const sn = Math.round((Date.now() - BASLANGIC) / 1000), eskiYas = eski ? Date.now() - Date.parse(eski.guncel) : NaN;

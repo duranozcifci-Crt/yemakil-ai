@@ -116,19 +116,23 @@ export function ozet(D, uy = [], opt = {}) {
       // fiyat son borsa gününün değilse tarihi yazılır (denetim 27.11.2026, O4: bir haftalık Gaziantep fiyatı bugünkü gibi görünüyordu)
       const fd = r.ucuz.x && r.ucuz.x.b && r.ucuz.x.b.l[0];
       bor = `${tr(r.ucuz.tl)} ${r.ucuz.et}${fd && A.son && fd !== A.son ? ", " + gun(fd) : ""}`;
-      hf = r.ucuz.supheli ? "?" : yz(r.ucuz.hf);
-      if (r.ucuz.supheli) not.push(r.ucuz.x && r.ucuz.x.b ? FJ.fpSupNeden(r.ucuz.x.b) : "fiyat çok oynuyor");
+      // şüpheli fiyatta (denetim 03.12.2026, 15) "1 hf" sütununa açıklamasız "?" yerine "—" yazılır; nedeni ve en ucuz fiyatın şüpheli olduğu Not'ta açıkça durur
+      hf = r.ucuz.supheli ? "—" : yz(r.ucuz.hf);
+      if (r.ucuz.supheli) not.push(`ŞÜPHELİ FİYAT (${r.ucuz.x && r.ucuz.x.b ? FJ.fpSupNeden(r.ucuz.x.b) : "fiyat çok oynuyor"}): düzgün fiyat olmadığı için yazıldı, 1 haftalık değişim hesaplanmadı; borsadan teyit edin`);
       else if (r.ucuz.az) not.push("az işlem");
       if (r.ucuz.ayni) not.push(`fiyat ${r.ucuz.ayni} gündür aynı (kote fiyat olabilir)`);
+      if (r.ucuz.sabit) not.push(r.ucuz.sabit);
+      if (r.ucuz.buyuk) not.push(`son işlem ${tr(r.ucuz.buyuk)} ton (büyük parti)`);
     } else if (r.eski) { bor = `${tr(r.eski.tl)}* ${r.eski.et}`; not.push("son işlem " + gun(r.eski.d)); }
     // yakın bölgelerde güncel fiyat yok ama uzak bir borsada var: "en ucuz" sayılmaz, yalnız bilgi olarak Not'ta yazar
     if (!r.ucuz && r.uzak) not.push(`yakın bölgede güncel fiyat yok (uzakta ${r.uzak.et} ${tr(r.uzak.tl)}, ${gun(r.uzak.d)})`);
     const it = r.ithal ? tl(r.ithal.mn) + (r.ithal.mx - r.ithal.mn >= 100 ? "–" + tl(r.ithal.mx) : "") : "—";
-    if (r.ithal) not.push(r.ithal.et + (r.ithal.yalnizAylik ? " (yalnız aylık ortalama; haftalık kaynaklar eski)" : ""));
+    // yemlik buğdayın ithal hesabı ekmeklik buğday fiyatıyla yapılır (FAO ve Köstence FOB serileri ekmeklik/değirmenlik); Not'ta açıkça yazar (denetim 03.12.2026, 6)
+    if (r.ithal) not.push(r.ithal.et + (r.ithal.yalnizAylik ? " (yalnız aylık ortalama; haftalık kaynaklar eski)" : "") + (r.ithal.inot ? " (" + r.ithal.inot + ")" : ""));
     satir.push(`| ${r.kisa} | ${bor} | ${hf} | ${it} | ${not.join(", ")} |`);
   }
   satir.push("");
-  satir.push(`Uyarı eşiği: bir öncekine göre ±%${tr(opt.esik || FJ.UYE_YUZDE || 2, 1).replace(/,0$/, "")}. Borsa: ${o2.yakin.length ? "Mersin'e yakın bölgelerdeki (" + o2.yakin.map((b) => b.replace(" / ", "/")).join(", ") + ") borsalarda" : "bütün borsalarda"} güncel ve düzgün fiyatların en ucuzu; 1 hf = son 1 haftaya göre. İthal = FOB + navlun + liman, bugünkü kurla; gümrük ve KDV hariç. Borsa fiyatının yanında tarih varsa (örnek "Gaziantep, 20.11") fiyat o günündür; yoksa son borsa günündendir. Not'taki "FOB 30.10" ithal hesabının dayandığı FOB fiyatının tarihidir ("Ekim ort." = aylık ortalama): tarih eskiyse ithal rakamı da eskidir.`);
+  satir.push(`Uyarı eşiği: bir öncekine göre ±%${tr(opt.esik || FJ.UYE_YUZDE || 2, 1).replace(/,0$/, "")}. Borsa: ${o2.yakin.length ? "Mersin'e yakın bölgelerdeki (" + o2.yakin.map((b) => b.replace(" / ", "/")).join(", ") + ") borsalarda" : "bütün borsalarda"} güncel ve düzgün fiyatların en ucuzu (düzgün fiyat yoksa şüpheli olan yazılır ve Not'ta "ŞÜPHELİ FİYAT" diye belirtilir; sabit fiyat görünümündeki seri başka fiyat varken seçilmez); 1 hf = son 1 haftaya göre ("—" = hesaplanamadı). Avrupa iç piyasa fiyatları (AB, FOB olmayan) uyarı üretmez. İthal = FOB + navlun + liman, bugünkü kurla; gümrük ve KDV hariç. Borsa fiyatının yanında tarih varsa (örnek "Gaziantep, 20.11") fiyat o günündür; yoksa son borsa günündendir. Not'taki "FOB 30.10" ithal hesabının dayandığı FOB fiyatının tarihidir ("Ekim ort." = aylık ortalama): tarih eskiyse ithal rakamı da eskidir.`);
   const ek = [];
   // ithal rakamının dayandığı FOB kaynağının adı (aralıksa en ucuz / en pahalı; tarihleri tabloda Not sütununda aynı sırayla). Tabloyu daraltmamak için altta tek satır.
   const kay = A.satir.filter((r) => r.ithal && r.ithal.kay).map((r) => r.kisa.replace(/\.$/, "") + " – " + r.ithal.kay);
