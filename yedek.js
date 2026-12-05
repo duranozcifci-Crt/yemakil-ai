@@ -1,12 +1,12 @@
-/* YemAkıl otomatik yedek (yedek.js) — üç programın (Rasyon, Fiyatlar, Sipariş) ortak TEK parçası; programlar arasında veri/fiyat paylaşımı yapmaz, yalnız yedekler.
-   - Kullanıcı kayıtları (rasyon-v1, fiyat-v1, siparis-v1) değişince ~2 sn sonra üçünün tam kopyası telefonda (IndexedDB "yemakil-yedek") saklanır.
+/* YemAkıl otomatik yedek (yedek.js) — üç programın (Rasyon, Fiyatlar, Sağlık) ortak TEK parçası; programlar arasında veri/fiyat paylaşımı yapmaz, yalnız yedekler.
+   - Kullanıcı kayıtları (rasyon-v1, fiyat-v1, saglik-v1; ayrıca kaldırılan eski programdan kalan siparis-v1 — silinmez, sessizce yedeklenmeye devam eder) değişince ~2 sn sonra hepsinin tam kopyası telefonda (IndexedDB "yemakil-yedek") saklanır.
      Önbellekler (fiyat-veri), "-onceki"/"-bozuk" kopyaları ve yapay zekâ (API) anahtarı yedeğe girmez.
    - Saklama: son 50 değişiklik + son 48 saatte saatte bir + son 60 günde günde bir; toplam boyut sınırlı (en eskiler silinir). Aynı içerik bir kez saklanır.
    - "Dışarı gönder": tek dosya (rasyonun eski "Yedek al" biçimi + ek; eski "Yedek yükle" düğmeleri de okur), paylaş menüsüyle Drive/WhatsApp'a; yoksa indirilir.
    - IndexedDB yoksa ya da hata verirse program hiç etkilenmez (sessizce atlanır). */
 (function(){
 "use strict";
-var KEYS=["rasyon-v1","fiyat-v1","siparis-v1"],AD={"rasyon-v1":"Rasyon","fiyat-v1":"Fiyatlar","siparis-v1":"Sipariş"};
+var KEYS=["rasyon-v1","fiyat-v1","saglik-v1","siparis-v1"],AD={"rasyon-v1":"Rasyon","fiyat-v1":"Fiyatlar","saglik-v1":"Sağlık","siparis-v1":"Eski kayıtlar"};
 var DK="yemakil-yedek-durum",GK="yemakil-yedek-geri",DB="yemakil-yedek",SON=50,SAAT=48,GUN=60,BEKLE=2000,HAFTA=7*864e5;
 var CAP=25*1048576;
 var LS=null;try{LS=window.localStorage}catch(e){}
@@ -107,8 +107,8 @@ function yukle(veri,tam,dbVar){var simdi=oku(),giz=gizOku(),plan=[],eski={},yazi
 function oncekiIsaret(L){var d={t:Date.now(),k:[]};try{var e=JSON.parse(lsGet(OK_)||"null");if(e&&Array.isArray(e.k))d.k=e.k.filter(function(x){return typeof x==="string"})}catch(x){}
  (Array.isArray(L)?L:[L]).forEach(function(k){k=String(k);if(/-onceki$/.test(k)&&d.k.indexOf(k)<0)d.k.push(k)});lsSet(OK_,JSON.stringify(d))}
 function oncekiSil(now){var e=null;try{e=JSON.parse(lsGet(OK_)||"null")}catch(x){}now=now||Date.now();if(e&&typeof e==="object"&&now-(+e.t||0)<PENCERE)return 0;
- var L=e&&Array.isArray(e.k)?e.k.slice():[],n=0;if(lsGet("rasyon-v1-onceki")===null)["siparis-v1-onceki","fiyat-v1-onceki"].forEach(function(k){if(L.indexOf(k)<0)L.push(k)});
- L.forEach(function(k){if(/^(rasyon|fiyat|siparis)-v1-onceki$/.test(String(k))&&lsGet(k)!==null&&lsRem(k))n++});if(e!==null||lsGet(OK_)!==null)lsRem(OK_);return n}
+ var L=e&&Array.isArray(e.k)?e.k.slice():[],n=0;if(lsGet("rasyon-v1-onceki")===null)["siparis-v1-onceki","fiyat-v1-onceki","saglik-v1-onceki"].forEach(function(k){if(L.indexOf(k)<0)L.push(k)});
+ L.forEach(function(k){if(/^(rasyon|fiyat|siparis|saglik)-v1-onceki$/.test(String(k))&&lsGet(k)!==null&&lsRem(k))n++});if(e!==null||lsGet(OK_)!==null)lsRem(OK_);return n}
 var DOLU="telefonun depolama alanı dolu. Kayıtlar değişmedi; yer açıp (eski fotoğraf, uygulama) yeniden deneyin.";
 function geriDon(id){return kayitGetir(id).then(function(r){if(!r)return {hata:"Bu yedek bulunamadı."};return parcalar(r.refs).then(function(v){if(!v||Object.keys(v).length<Object.keys(r.refs).length)return {hata:"Yedek okunamadı."};
   return al("geri-oncesi","Geri dönmeden önceki hâl",true).then(function(onc){var vardi=KEYS.filter(function(k){return lsGet(k)!==null&&typeof v[k]!=="string"}).map(function(k){return AD[k]});
@@ -123,8 +123,8 @@ function dosyaCoz(txt){var o;try{o=JSON.parse(txt)}catch(e){return {hata:"Dosya 
  if(!v["siparis-v1"]&&ob(o.sip))v["siparis-v1"]={sip:o.sip};
  /* V232 (denetim 20): içinde sipariş kaydı (sip) olmayan "siparis-v1" kabul edilmez; eskiden sipariş kaydının yerine yazılıp programı boşaltıyordu */
  if(v["siparis-v1"]&&!ob(v["siparis-v1"].sip))delete v["siparis-v1"];
- var ks=Object.keys(v);if(!ks.length)return {hata:"Bu dosya bir YemAkıl yedeği değil (içinde rasyon, fiyat ya da sipariş kaydı yok)."};
- var sp=v["siparis-v1"]&&v["siparis-v1"].sip,ek=[];if(sp){ek.push((Array.isArray(sp.ls)?sp.ls.length:0)+" sipariş, "+(Array.isArray(sp.cari)?sp.cari.length:0)+" cari")}
+ var ks=Object.keys(v);if(!ks.length)return {hata:"Bu dosya bir YemAkıl yedeği değil (içinde rasyon, fiyat ya da sağlık kaydı yok)."};
+ var sg=v["saglik-v1"],ek=[];if(sg){ek.push((Array.isArray(sg.defter)?sg.defter.length:0)+" defter kaydı")}
  var r=v["rasyon-v1"];if(r){ek.unshift((Array.isArray(r.saved)?r.saved.length:0)+" kayıtlı rasyon")}
  return {veri:v,tarih:o.date||null,programlar:KEYS.filter(function(k){return v[k]}).map(function(k){return AD[k]}),ozet:ek.join(", ")}}
 function dosyaYukle(c){if(!c||!c.veri)return Promise.resolve({hata:"Geçersiz yedek."});var v={};Object.keys(c.veri).forEach(function(k){v[k]=JSON.stringify(c.veri[k])});
@@ -132,7 +132,7 @@ function dosyaYukle(c){if(!c||!c.veri)return Promise.resolve({hata:"Geçersiz ye
 
 /* ---------- telefon dışına gönderme ---------- */
 function dosyaVeri(){var v=oku(),o={app:"YemAkil",yedek:2,ver:surum(),date:new Date().toISOString(),ek:{}};if(v["rasyon-v1"]&&v["rasyon-v1"].o)o.S=v["rasyon-v1"].o;
- ["siparis-v1","fiyat-v1"].forEach(function(k){if(v[k]&&v[k].o)o.ek[k]=v[k].o});return o}
+ ["siparis-v1","fiyat-v1","saglik-v1"].forEach(function(k){if(v[k]&&v[k].o)o.ek[k]=v[k].o});return o}
 function disariOldu(){var d=durum();d.sonDisari=Date.now();delete d.gizle;durumYaz(d);haber()}
 /* cb(durum, mesaj, dosyaAdı): gonderildi | indirildi | iptal | bos | hata. Dosya eşzamanlı hazırlanır (paylaş menüsü dokunuşla açılabilsin). */
 function gonder(cb,ad){cb=typeof cb==="function"?cb:function(){};var o=dosyaVeri();if(!o.S&&!Object.keys(o.ek).length){cb("bos","Yedeklenecek kayıt yok.");return}

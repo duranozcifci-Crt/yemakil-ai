@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-yemakil-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-yemakil.png">
 <link rel="manifest" href="manifest-yemakil.json"><title>YemAkıl</title>
-<script src="yedek.js?v=237"></script>
+<script src="yedek.js?v=238"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f3f1;--card:#fff;--tx:#16251c;--mu:#5b6b60;--bd:#dedcd8;--ac:#1d5c4a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -26,9 +26,9 @@ p.s{color:var(--mu);margin:0;font-size:14px}
 .ap b{display:block;font-size:18px;font-weight:600;color:var(--c)}
 .ap span{display:block;font-size:13px;color:var(--mu)}
 .ap i{font-style:normal;font-size:26px;color:var(--mu)}
-.ra{--c:#d9580a}.fi{--c:#1d4ed8}.si{--c:#1e7d28}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ra{--c:#ff8a3d}:root:not([data-theme="light"]) .fi{--c:#7aa2ff}:root:not([data-theme="light"]) .si{--c:#6cc477}}
-:root[data-theme="dark"] .ra{--c:#ff8a3d}:root[data-theme="dark"] .fi{--c:#7aa2ff}:root[data-theme="dark"] .si{--c:#6cc477}
+.ra{--c:#d9580a}.fi{--c:#1d4ed8}.sa{--c:#c2185b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ra{--c:#ff8a3d}:root:not([data-theme="light"]) .fi{--c:#7aa2ff}:root:not([data-theme="light"]) .sa{--c:#ff7aa8}}
+:root[data-theme="dark"] .ra{--c:#ff8a3d}:root[data-theme="dark"] .fi{--c:#7aa2ff}:root[data-theme="dark"] .sa{--c:#ff7aa8}
 .yk{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-top:18px}
 .yk h2{font-size:17px;font-weight:600;margin:0 0 6px}
 .yk p{margin:4px 0;font-size:13px;color:var(--mu)}
@@ -50,11 +50,11 @@ p.s{color:var(--mu);margin:0;font-size:14px}
 footer{color:var(--mu);font-size:12px;text-align:center;margin-top:18px}
 </style></head><body>
 <main>
-<header><img src="icon-yemakil-192.png" width="132" height="132" alt="yemakıl"><h1>YemAkıl <span style="font-size:11px;font-weight:400;opacity:.75">v237</span></h1><p class="s">Üç program, tek yerde</p></header>
+<header><img src="icon-yemakil-192.png" width="132" height="132" alt="yemakıl"><h1>YemAkıl <span style="font-size:11px;font-weight:400;opacity:.75">v238</span></h1><p class="s">Üç program, tek yerde</p></header>
 <nav aria-label="Programlar">
 <a class="ap ra" href="index.html"><img src="icon-192.png" width="64" height="64" alt=""><div><b>Rasyon</b><span>Süt ve besi sığırı, koyun, buzağı rasyonu; sağlık ve aşı rehberi</span></div><i aria-hidden="true">›</i></a>
 <a class="ap fi" href="fiyat.html"><img src="icon-fiyat-192.png" width="64" height="64" alt=""><div><b>Fiyatlar</b><span>Yem hammaddesi fiyatları: yurt içi borsalar ve dünya</span></div><i aria-hidden="true">›</i></a>
-<a class="ap si" href="siparis.html"><img src="icon-siparis-192.png" width="64" height="64" alt=""><div><b>Sipariş</b><span>Fabrika fiyat listeleri, cariler, WhatsApp sipariş mesajı</span></div><i aria-hidden="true">›</i></a>
+<a class="ap sa" href="saglik.html"><img src="icon-saglik-192.png" width="64" height="64" alt=""><div><b>Sağlık</b><span>Aşı programları, hastalıklar ve tedavi süreci, acil durumlar, sağlık defteri</span></div><i aria-hidden="true">›</i></a>
 </nav>
 <section class="yk" id="ykPanel" aria-labelledby="ykH">
 <h2 id="ykH">Yedekler</h2>
@@ -63,7 +63,7 @@ footer{color:var(--mu);font-size:12px;text-align:center;margin-top:18px}
 <div class="bt"><button type="button" class="p" id="ykGonder">Yedeği telefondan dışarı gönder</button><button type="button" id="ykYukleB">Yedek dosyası yükle</button><input type="file" id="ykDosya" accept=".json,application/json" hidden></div>
 <p id="ykMsg" role="status"></p>
 <details id="ykListeD"><summary>Otomatik yedekler (<span id="ykN">0</span>)</summary><ol id="ykListe"></ol></details>
-<p>Rasyon, Fiyatlar ve Sipariş'te yaptığınız her değişiklikten birkaç saniye sonra üç programın kayıtları bu telefonda kendiliğinden yedeklenir (son 50 değişiklik, son 2 günde saatte bir, son 60 günde günde bir). Yanlışlıkla silme ya da bozmaya karşı "Bu hâle geri dön" ile dönülür.</p>
+<p>Rasyon, Fiyatlar ve Sağlık'ta yaptığınız her değişiklikten birkaç saniye sonra üç programın kayıtları bu telefonda kendiliğinden yedeklenir (son 50 değişiklik, son 2 günde saatte bir, son 60 günde günde bir). Yanlışlıkla silme ya da bozmaya karşı "Bu hâle geri dön" ile dönülür.</p>
 <p><b>Telefon kaybolur ya da bozulursa bu yedekler de gider.</b> Haftada bir "Yedeği telefondan dışarı gönder"e dokunup Google Drive'a ya da WhatsApp'ta kendinize gönderin. Yapay zekâ anahtarı yedeğe girmez.</p>
 </section>
 <footer>Her program ayrı çalışır, kayıtları ayrı tutulur. Programlardan bu sayfaya üstteki “YemAkıl” düğmesiyle dönülür.</footer>

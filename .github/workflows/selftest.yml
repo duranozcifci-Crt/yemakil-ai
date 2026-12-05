@@ -20,8 +20,8 @@ jobs:
         run: node test/selftest.js index.html
       - name: Fiyatlar sayfası (fiyat.html)
         run: node test/sayfalar.js fiyat.html
-      - name: Sipariş sayfası (siparis.html)
-        run: node test/sayfalar.js siparis.html
+      - name: Sağlık sayfası (saglik.html)
+        run: node test/sayfalar.js saglik.html
       - name: Giriş sayfası (yemakil.html)
         run: node test/sayfalar.js yemakil.html
       - name: Deneme sürümü (deneme/index.html)
