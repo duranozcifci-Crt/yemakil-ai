@@ -43,18 +43,29 @@ function sgPlanMetin(a){var G=window.SG_ASI[a.grup],L=["Aşı takvimi — "+(a.a
  sgPlan(a).forEach(function(o){L.push("• "+o.ad+(o.l?" — "+o.l:"")+": "+(o.durum==="yapildi"?"yapıldı ("+sgTr(o.yap)+")":o.bas?sgTr(o.bas)+(o.bit!==o.bas?" – "+sgTr(o.bit):"")+" ("+DAD[o.durum].toLocaleLowerCase("tr")+")":DAD[o.durum].toLocaleLowerCase("tr")))});
  L.push("");L.push("Aşının dozu ve veriliş yolu ürüne göre değişir; prospektüse göre, veteriner hekiminizle. Resmî aşıların zamanını il/ilçe tarım müdürlüğü belirler.");return L.join("\n")}
 
-/* ---------- doz hesaplayıcı (saf işlev) ----------
-   d: doz kaydı; kg: canlı ağırlık; yog: ürün yoğunluğu (mg/ml, isteğe bağlı); pct: susuzluk yüzdesi.
-   Döner: [{ad, a, b, br, mlA, mlB, txt}] — ağırlık boş/0/aşırıysa boş dizi. */
-var KGMAX=1500;
-function sgDozHesap(d,kg,yog,pct){if(!d||!d.h||!(kg>0)||kg>KGMAX||!isFinite(kg))return [];var V=Array.isArray(d.h)?d.h:[d.h],out=[];
- V.forEach(function(h){if(h.max&&kg>h.max)return;var o={ad:h.ad||"",br:h.br};
+/* ---------- doz hesaplayıcı (saf işlevler) ----------
+   d: doz kaydı; kg: canlı ağırlık (1–1500); yog: O ÜRÜNÜN yoğunluğu (mg/ml, isteğe bağlı); pct: susuzluk yüzdesi.
+   Döner: [{ad, a, b, br, mlA, mlB, txt, uy:[uyarılar]}] — ağırlık boş/0/aşırıysa ya da kaydın ağırlık aralığı (kgmin–kgmax) dışındaysa boş dizi.
+   Katı/toz maddede (kati) ml hesaplanmaz. Olağan dışı sonuç (yoğunluk < 1 mg/ml ya da tek uygulamada 100 ml'den çok) uyarıyla gösterilir. */
+var KGMIN=1,KGMAX=1500,YOGMAX=1000,MLCOK=100;
+function sgDozNeden(d,kg){if(!d||!(kg>=KGMIN)||kg>KGMAX)return "";
+ if(d.kgmax&&kg>d.kgmax)return "Bu ağırlık için hesap yapılmaz: doz "+(d.kgkim||"buzağı")+" içindir (en çok "+d.kgmax+" kg).";
+ if(d.kgmin&&kg<d.kgmin)return "Bu ağırlık için hesap yapılmaz: doz "+(d.kgkim||"ergin hayvan")+" içindir (en az "+d.kgmin+" kg).";return ""}
+/* yoğunluk kutusu: "100" ya da "100 mg/ml" → 100 mg/ml; "%10" ya da "10%" → 100 mg/ml (%1 = 10 mg/ml). Döner {mg, pct, hata, bos} */
+function sgYog(v){var t=String(v==null?"":v).trim(),o={mg:NaN,pct:NaN,hata:false,bos:!t};if(!t)return o;
+ var yz=/%/.test(t),n=sgNum(t.replace(/%/g,"").replace(/mg\s*\/\s*ml/i,""));
+ if(yz){if(!(n>0)||n>100){o.hata=true;return o}o.pct=n;o.mg=n*10;return o}
+ if(!(n>0)||n>YOGMAX){o.hata=true;return o}o.mg=n;return o}
+function sgDozHesap(d,kg,yog,pct){if(!d||!d.h||!(kg>=KGMIN)||kg>KGMAX||!isFinite(kg)||sgDozNeden(d,kg))return [];var V=Array.isArray(d.h)?d.h:[d.h],out=[];
+ V.forEach(function(h){var o={ad:h.ad||"",br:h.br,uy:[]};
   if(h.pct){if(!(pct>0)||pct>15)return;o.a=o.b=kg*pct/100;o.txt=sgF(o.a)+" litre"}
   else{o.a=kg*h.a;o.b=kg*h.b;var ar=function(x,y){return x===y?sgF(x):sgF(x)+"–"+sgF(y)};
    if(h.br==="ml"){o.txt=ar(o.a,o.b)+" ml"+(o.a>=1000?" ("+ar(o.a/1000,o.b/1000)+" litre)":"")}
    else if(h.br==="g"){o.txt=ar(o.a,o.b)+" g"}
    else{o.txt=ar(o.a,o.b)+" mg"+(o.a>=1000?" ("+ar(o.a/1000,o.b/1000)+" g)":"");
-    if(yog>0&&isFinite(yog)){o.mlA=o.a/yog;o.mlB=o.b/yog;o.txt+=" → "+ar(o.mlA,o.mlB)+" ml"}}
+    if(!d.kati&&yog>0&&isFinite(yog)&&yog<=YOGMAX){o.mlA=o.a/yog;o.mlB=o.b/yog;o.txt+=" → "+ar(o.mlA,o.mlB)+" ml";
+     if(yog<1||o.mlB>MLCOK)o.uy.push("Bu sonuç olağan dışı; yoğunluğu ve ağırlığı kontrol edin.");
+     if(d.yermax&&o.mlB>d.yermax)o.uy.push("Bir yere en çok "+d.yermax+" ml verilir; miktar birkaç yere bölünür.")}}
    if(h.ek)o.txt=h.ek+" "+o.txt}
   out.push(o)});return out}
 
@@ -109,26 +120,36 @@ function asiCiz(){var g=U.asiG,G=window.SG_ASI[g],R=G.satir.filter(function(r){r
 
 /* Hastalıklar */
 function norm(s){return String(s||"").toLocaleLowerCase("tr")}
-function dozKutu(k){var L=(window.SG_DZ[k]||[]).map(function(id){return window.SG_DOZ[id]}).filter(Boolean);if(!L.length)return "";var hes=L.some(function(d){return d.h}),pct=L.some(function(d){return d.h&&!Array.isArray(d.h)&&d.h.pct});
+function dzMg(d){return !!d.h&&!d.kati&&(Array.isArray(d.h)?d.h:[d.h]).some(function(h){return h.br==="mg"})}
+function dozKutu(k){var L=(window.SG_DZ[k]||[]).map(function(id){return window.SG_DOZ[id]}).filter(Boolean);if(!L.length)return "";var HL=L.filter(function(d){return d.h}),pct=HL.some(function(d){return !Array.isArray(d.h)&&d.h.pct});
  return '<div class="dz" data-dzk="'+k+'"><h4>Doz bilgisi</h4><p class="dzu">'+esc(window.SG_DOZ_UYARI)+"</p>"
   +L.map(function(d){return '<div class="dzi" data-doz="'+d.id+'"><div class="dzg">'+esc(d.grup)+"</div><b>"+esc(d.etken)+"</b><dl><dt>Doz</dt><dd>"+esc(d.doz)+"</dd><dt>Yol</dt><dd>"+esc(d.yol)+"</dd><dt>Sıklık</dt><dd>"+esc(d.siklik)+"</dd><dt>Süre</dt><dd>"+esc(d.sure)+"</dd>"+(d.kisit?"<dt>Kimde</dt><dd>"+esc(d.kisit)+"</dd>":"")+(d.not?"<dt>Not</dt><dd>"+esc(d.not)+"</dd>":"")+"</dl>"
    +'<small class="dzk">Kaynak: <a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer">MSD Veterinary Manual</a> · doğrulama '+sgTr(d.tarih)+"</small></div>"}).join("")
-  +(hes?'<div class="dzh"><b>Doz hesaplayıcı</b><label>Canlı ağırlık (kg)<input type="text" inputmode="decimal" data-dzkg="'+k+'" maxlength="7" placeholder="örnek: 450"></label>'
+  +(HL.length?'<div class="dzh"><b>Doz hesaplayıcı</b><label>Canlı ağırlık (kg)<input type="text" inputmode="decimal" data-dzkg="'+k+'" maxlength="7" placeholder="örnek: 450"></label>'
    +(pct?'<label>Susuzluk derecesi (%)<select data-dzpct="'+k+'"><option value="6">%6 — hafif (gözler hafif çökük)</option><option value="8" selected>%8 — orta (gözler çökük, deri geç düzelir)</option><option value="10">%10 — ağır (yatıyor, ağız kuru-soğuk)</option><option value="12">%12 — çok ağır</option></select></label>':"")
-   +(L.some(function(d){return d.h&&(Array.isArray(d.h)?d.h:[d.h]).some(function(h){return h.br==="mg"})})?'<label>Ürününüzün yoğunluğu (mg/ml) — isteğe bağlı, prospektüsten<input type="text" inputmode="decimal" data-dzyog="'+k+'" maxlength="7"></label>':"")
-   +'<div class="dzo" data-dzout="'+k+'" role="status"><span class="mu">Ağırlığı yazınca toplam miktar hesaplanır.</span></div><p class="mu sm">Hesap yalnız yukarıdaki sayıların çarpımıdır; uygulanacak miktarı veteriner hekim belirler.</p></div>':"")
+   +'<div class="dzo" data-dzout="'+k+'" role="status"><span class="mu">Ağırlığı yazınca toplam miktar hesaplanır.</span></div>'
+   /* her ilacın kendi satırı ve KENDİ yoğunluk kutusu: bir ürünün yoğunluğu başka ilacın ml hesabına karışmaz */
+   +HL.map(function(d){return '<div class="dzr" data-dzr="'+k+"|"+d.id+'"><b>'+esc(d.etken)+'</b><div class="dzs" data-dzo="'+k+"|"+d.id+'"></div>'
+     +(dzMg(d)?'<label>Bu ürünün yoğunluğu (mg/ml ya da %) — isteğe bağlı, prospektüsten<input type="text" inputmode="decimal" data-dzyog="'+k+"|"+d.id+'" maxlength="12" placeholder="örnek: 100 ya da %10"></label>':d.kati?'<small class="mu">Katı (toz) madde: tartıyla ölçülür, ml hesaplanmaz.</small>':"")+"</div>"}).join("")
+   +(HL.some(dzMg)?'<p class="mu sm">Yoğunluk her ilaç için ayrı yazılır; ml sonucu yalnız o ürün için geçerlidir. Etikette yüzde yazıyorsa: %10 = 100 mg/ml (%1 = 10 mg/ml).</p>':"")
+   +'<p class="mu sm">Hesap yalnız yukarıdaki sayıların çarpımıdır; uygulanacak miktarı veteriner hekim belirler.</p></div>':"")
   +"</div>"}
-function dozYaz(k){var kgEl=document.querySelector('[data-dzkg="'+k+'"]'),out=document.querySelector('[data-dzout="'+k+'"]');if(!kgEl||!out)return;
- var yEl=document.querySelector('[data-dzyog="'+k+'"]'),pEl=document.querySelector('[data-dzpct="'+k+'"]'),kg=sgNum(kgEl.value),yog=yEl?sgNum(yEl.value):NaN,pct=pEl?sgNum(pEl.value):NaN;
- if(!String(kgEl.value).trim()){out.innerHTML='<span class="mu">Ağırlığı yazınca toplam miktar hesaplanır.</span>';return}
- if(!(kg>0)||kg>KGMAX){out.innerHTML='<span class="wa">Ağırlığı kilogram olarak yazın (1–'+KGMAX+").</span>";return}
- var H=[];(window.SG_DZ[k]||[]).forEach(function(id){var d=window.SG_DOZ[id];sgDozHesap(d,kg,yog,pct).forEach(function(o){H.push("<li><b>"+esc(d.etken)+"</b>"+(o.ad?" ("+esc(o.ad)+")":"")+": "+esc(o.txt)+"</li>")})});
- out.innerHTML=H.length?"<div>"+esc(String(Math.round(kg*10)/10).replace(".",","))+" kg için:</div><ul>"+H.join("")+"</ul>":'<span class="wa">Bu ağırlık için hesap yapılmaz (doz buzağı içindir).</span>'}
+function dozYaz(k){k=String(k).split("|")[0];var kgEl=document.querySelector('[data-dzkg="'+k+'"]'),out=document.querySelector('[data-dzout="'+k+'"]');if(!kgEl||!out)return;
+ var pEl=document.querySelector('[data-dzpct="'+k+'"]'),kg=sgNum(kgEl.value),pct=pEl?sgNum(pEl.value):NaN,bos=!String(kgEl.value).trim(),gec=!bos&&kg>=KGMIN&&kg<=KGMAX;
+ out.innerHTML=bos?'<span class="mu">Ağırlığı yazınca toplam miktar hesaplanır.</span>':!gec?'<span class="wa">Ağırlığı kilogram olarak yazın ('+KGMIN+"–"+KGMAX+").</span>":"<div>"+esc(String(Math.round(kg*10)/10).replace(".",","))+" kg için:</div>";
+ (window.SG_DZ[k]||[]).forEach(function(id){var d=window.SG_DOZ[id],el=document.querySelector('[data-dzo="'+k+"|"+id+'"]');if(!d||!d.h||!el)return;if(!gec){el.innerHTML="";return}
+  var yEl=document.querySelector('[data-dzyog="'+k+"|"+id+'"]'),Y=sgYog(yEl?yEl.value:""),nd=sgDozNeden(d,kg);
+  if(nd){el.innerHTML='<span class="wa">'+esc(nd)+"</span>";return}
+  var R=sgDozHesap(d,kg,Y.mg,pct),uy=[];
+  var H=R.map(function(o){o.uy.forEach(function(u){if(uy.indexOf(u)<0)uy.push(u)});return "<li>"+(o.ad?esc(o.ad)+": ":"")+esc(o.txt)+"</li>"});
+  el.innerHTML=(H.length?"<ul>"+H.join("")+"</ul>":"")
+   +(Y.hata?'<span class="wa">Yoğunluğu mg/ml olarak (örnek: 100) ya da yüzde olarak (örnek: %10) yazın; ml hesaplanmadı.</span>':Y.pct>0?'<small class="mu">%'+esc(sgF(Y.pct))+" = "+esc(sgF(Y.mg))+" mg/ml olarak hesaplandı.</small>":"")
+   +uy.map(function(u){return '<span class="wa">'+esc(u)+"</span>"}).join("")})}
 function sgKart(h){var dz=dozKutu(h.k);
  return (h.ih?'<p class="ihb"><b>İhbarı mecburi hastalık.</b> Şüphe durumunda il/ilçe tarım müdürlüğüne ya da veteriner hekime haber verin.</p>':"")
   +"<h4>Nedir?</h4><p>"+esc(h.nd)+"</p><h4>Nedenleri</h4>"+ul(h.ne)
   +"<h4>Belirtileri</h4><h5>Erken dönem</h5>"+ul(h.be)+"<h5>İlerlemiş dönem</h5>"+ul(h.bi)
-  +"<h4>Nasıl anlaşılır?</h4><h5>Çiftlikte</h5>"+ul(h.tc)+"<h5>Veteriner hekimin testleri</h5>"+ul(h.tv)
+  +"<h4>Nasıl anlaşılır?</h4><h5>Çiftlikte</h5>"+ul(h.tc)+(h.k!=="kuduz"&&h.sg&&(h.sg.salya||h.sg.sinir)?'<p class="zo kdz"><b>Dikkat:</b> '+esc(window.SG_KUDUZ_UYARI)+"</p>":"")+"<h5>Veteriner hekimin testleri</h5>"+ul(h.tv)
   +"<h4>Tedavi süreci</h4><ol>"+(h.su||[]).map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ol>"
   +"<h4>Tedavi yöntemleri</h4>"+(h.yo||[]).map(function(y){return '<div class="ty"><b>'+esc(y[0])+'</b> <span class="rz is">'+esc(KIM[y[1]]||y[1])+"</span><div>"+esc(y[2])+"</div></div>"}).join("")
   +(dz||'<p class="mu sm">Doz için veteriner hekiminize ve ürünün prospektüsüne bakın.</p>')
@@ -224,7 +245,7 @@ document.addEventListener("submit",function(e){var f=e.target;if(f.id==="sgHF"){
    r.t=t;r.hayvan=$("dfH").value.trim();r.sorun=$("dfS").value.trim();r.uyg=$("dfU").value.trim();r.kim=$("dfK").value.trim();r.sutG=gun("dfSG");r.etG=gun("dfEG");r.not=$("dfN").value.trim();
    U.defD=null;save();defCiz();return}});
 
-window.sgPlan=sgPlan;window.sgPlanMetin=sgPlanMetin;window.sgDozHesap=sgDozHesap;window.sgNum=sgNum;window.sgBul=sgBul;window.sgArinma=sgArinma;window.sgKart=sgKart;window.sgTab=sgTab;window.sgAc=sgAc;window.sgEk=sgEk;window.sgBugun=sgBugun;window.sgTr=sgTr;window.sgDefMetin=sgDefMetin;
+window.sgPlan=sgPlan;window.sgPlanMetin=sgPlanMetin;window.sgDozHesap=sgDozHesap;window.sgYog=sgYog;window.sgDozNeden=sgDozNeden;window.sgNum=sgNum;window.sgBul=sgBul;window.sgArinma=sgArinma;window.sgKart=sgKart;window.sgTab=sgTab;window.sgAc=sgAc;window.sgEk=sgEk;window.sgBugun=sgBugun;window.sgTr=sgTr;window.sgDefMetin=sgDefMetin;
 window.sgVeri=function(){return SS};window.sgVET=VET;
 sgTab("asi");
 })();
