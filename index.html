@@ -3765,7 +3765,7 @@ if(typeof save==="function"&&!window._phW){var sv0=save;save=function(){try{phSn
 (function(){
 function ver(){var e=document.querySelector("h1 span");return e?e.textContent.trim():""}
 /* V140: Sipariş ve Fiyatlar ayrı sayfalarda; kayıtları (siparis-v1, fiyat-v1) yedeğe birlikte girer */
-var EKK=["siparis-v1","fiyat-v1"];
+var EKK=["siparis-v1","fiyat-v1","saglik-v1"];
 function bkData(){var o=JSON.parse(JSON.stringify(S));if(o.ai){delete o.ai.key}var ek={};EKK.forEach(function(k){try{var v=localStorage.getItem(k);if(v)ek[k]=JSON.parse(v)}catch(e){}});return {app:"YemAkil",ver:ver(),date:new Date().toISOString(),S:o,ek:ek}}
 function bkName(){return "yemakil-yedek-"+new Date().toISOString().slice(0,10)+".json"}
 function hasData(){var mk=S.mk||{}; /* kayıtlı katkı reçetesi, premiks/yem etiketi, besi tartımı ve saha kaydı da "yedeklenecek veri"dir */return (S.saved&&S.saved.length)||(S.vx&&S.vx.length)||(S.ym&&S.ym.saved&&S.ym.saved.length)||(mk.saved&&mk.saved.length)||(mk.lblSaved&&mk.lblSaved.length)||(mk.fl&&mk.fl.saved&&mk.fl.saved.length)||(S.bb&&S.bb.wts&&S.bb.wts.length)||(S.fd&&S.fd.length)||(S.feeds||[]).some(function(x){return x.src==="analiz"||x.ext&&Object.keys(x.ext).length})}
@@ -3803,7 +3803,7 @@ try{(function(){var sg=document.getElementById("seg");if(sg&&sg.parentNode)new M
 function wire(){var b=document.getElementById("bkSave");if(!b)return;b.onclick=bkExport;
  document.getElementById("bkLoad").onclick=function(){document.getElementById("bkFile").click()};document.getElementById("bugBtn").onclick=function(){bugReport()};
  document.getElementById("bkFile").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var m=bkImportText(String(r.result));if(m!=="ok"){var x=document.getElementById("bkMsg");if(x)x.textContent=m}};r.readAsText(f);this.value=""};
- document.getElementById("bkUndo").onclick=function(){var p=null;try{p=localStorage.getItem(KEY+"-onceki")}catch(e){}if(!p||!confirm("Geri yüklemeden önceki verilere dönülsün mü?\n\nRasyon ile birlikte Sipariş ve Fiyat kayıtları da geri yüklemeden önceki hâline döner."))return;try{localStorage.setItem(KEY,p);localStorage.removeItem(KEY+"-onceki");
+ document.getElementById("bkUndo").onclick=function(){var p=null;try{p=localStorage.getItem(KEY+"-onceki")}catch(e){}if(!p||!confirm("Geri yüklemeden önceki verilere dönülsün mü?\n\nRasyon ile birlikte Fiyat ve Sağlık kayıtları da geri yüklemeden önceki hâline döner."))return;try{localStorage.setItem(KEY,p);localStorage.removeItem(KEY+"-onceki");
   /* kontrol 18.11.2026: geri alma üç programı birlikte geri alır (geri yükleme üçünü birlikte değiştirmişti) */
   EKK.forEach(function(k){var q=localStorage.getItem(k+"-onceki");if(q===null)return;if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q);localStorage.removeItem(k+"-onceki")})}catch(e){}location.reload()};
  bkStatus()}
