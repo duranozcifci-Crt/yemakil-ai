@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-saglik-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-saglik.png">
 <link rel="manifest" href="manifest-saglik.json"><title>YemAkıl Sağlık</title>
-<script src="yedek.js?v=242"></script>
+<script src="yedek.js?v=243"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1eeef;--card:#fdfcfc;--tx:#1f1a1c;--mu:#6a6064;--ac:#ff3b5c;--on:#fff;--bd:#d9d0d3;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -108,12 +108,19 @@ table.c{font-size:13px}table.c th,table.c td{padding:8px 6px;border-bottom:1px s
 ol.anp{list-style:none;padding:0;margin:4px 0 8px;counter-reset:anp}ol.anp li{position:relative;padding:4px 0 4px 30px;margin:0;border-top:1px solid var(--bd)}ol.anp li:first-child{border-top:0}
 ol.anp li:before{counter-increment:anp;content:counter(anp);position:absolute;left:0;top:5px;width:21px;height:21px;border-radius:50%;background:var(--tx);color:var(--card);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .anbg{padding:6px 0;border-top:1px solid var(--bd)}.anbg:first-of-type{border-top:0}.anbg b{color:var(--ac)}
+.an3[data-antam]{cursor:zoom-in}
+#anTam{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px))}
+.antu{display:flex;align-items:center;gap:6px;margin-bottom:6px}.antu b{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.antu button{flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:20px;font-weight:600}
+.anty{flex:1;min-height:0;margin:0;padding:0;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}.anty svg{width:100%;height:100%;display:block}
+.anty .et{cursor:pointer}.an3 .et.sec circle{fill:var(--ac)}.an3 .et.sec text{fill:var(--on)}
+#anTamB{flex:none;margin-top:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;max-height:32vh;overflow:auto;font-size:14.5px}#anTamB p{margin:4px 0 0}#anTamB b{color:var(--ac)}
 .anh{text-align:left;margin-top:6px}.anip{margin:8px 2px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body><main>
-<h1 aria-label="YemAkıl Sağlık" style="display:flex;align-items:center;gap:10px"><img src="icon-saglik-192.png" width="64" height="64" alt="yemakıl Sağlık" style="border-radius:14px"><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v242</span></h1>
+<h1 aria-label="YemAkıl Sağlık" style="display:flex;align-items:center;gap:10px"><img src="icon-saglik-192.png" width="64" height="64" alt="yemakıl Sağlık" style="border-radius:14px"><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v243</span></h1>
 <div id="sgBant" role="alert" hidden></div>
 <section id="t-asi"></section>
 <section id="t-has" hidden></section>
@@ -131,10 +138,11 @@ ol.anp li:before{counter-increment:anp;content:counter(anp);position:absolute;le
 <button type="button" role="tab" data-tab="def"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 012 2v16H7a2 2 0 01-2-2V5a2 2 0 012-2zM9 8h6M9 12h6M9 16h4"/></svg>Defter</button>
 </nav>
 <div id="sgMsg" role="status" hidden></div>
+<div id="anTam" role="dialog" aria-label="Çizimi büyüterek incele" hidden></div>
 <div id="sgSoz" role="dialog" aria-label="Terim açıklaması" hidden></div>
-<script src="saglikv.js?v=242"></script>
-<script src="saglika.js?v=242"></script>
-<script src="saglikc.js?v=242"></script>
-<script src="saglikm.js?v=242"></script>
+<script src="saglikv.js?v=243"></script>
+<script src="saglika.js?v=243"></script>
+<script src="saglikc.js?v=243"></script>
+<script src="saglikm.js?v=243"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body></html>
