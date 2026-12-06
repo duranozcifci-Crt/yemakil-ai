@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffe3dc"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wifi Doktoru"><meta name="format-detection" content="telephone=no">
+<title>Wifi Doktoru</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin bir muayene raporu; önce teşhis, sonra yapılacaklar
+   IDEA: doktorun muayene kâğıdı: ölçüm, karşılaştırma, reçete
+   PICTURE: büyük hız göstergesi (yarım kadran), test sırasında canlı
+   COLOUR and TYPE: pembe zemin, mürekkep, deniz mavisi, bordo; Libre Franklin
+   LAYOUT: tek sütun; kadran + düğme üstte, sonuçlar, teşhis, geçmiş */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f2,#2a201c);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#5d5450,#b9aaa3);--teal:light-dark(#0d7680,#3fb5bf);--cla:light-dark(#990f3d,#ff6f96);--amb:light-dark(#9a5b00,#f0b24a);--line:light-dark(#e9c9be,#43342e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 60px}
+h1{font-weight:800;font-size:clamp(32px,7vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-weight:800;font-size:22px;line-height:1.2;margin:34px 0 10px}
+.lead{color:var(--mut);margin:0 0 18px;max-width:60ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.fig{position:relative;height:clamp(190px,46vw,260px)}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.big{position:absolute;left:0;right:0;bottom:6px;text-align:center}
+.big b{display:block;font-weight:800;font-size:clamp(40px,11vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.big span{color:var(--mut);font-size:14px}
+.q{margin:14px 0 4px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cla);outline-offset:2px}
+.go{display:block;width:100%;margin-top:16px;min-height:56px;font:800 19px "Libre Franklin",sans-serif;border:0;border-radius:12px;background:var(--cla);color:#fff;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.plan{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.plan input{font:inherit;font-size:16px;width:110px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.m{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.m .k{color:var(--mut);font-size:14px}.m .v{font-weight:800;font-size:26px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.m .v small{font-size:14px;font-weight:600;color:var(--mut)}.m .d{font-size:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.iyi{background:var(--teal)}.orta{background:var(--amb)}.kotu{background:var(--cla)}
+.tani{border-left:5px solid var(--line);background:var(--card);border-radius:0 12px 12px 0;padding:12px 16px;margin:10px 0}
+.tani.kotu{border-color:var(--cla)}.tani.orta{border-color:var(--amb)}.tani.iyi{border-color:var(--teal)}
+.tani h3{margin:0 0 4px;font-size:18px;line-height:1.3}.tani p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.tani ol{margin:4px 0 0;padding-left:22px}.tani li{margin:3px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{color:var(--mut);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.sec{font:600 15px "Libre Franklin",sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.note{font-size:13px;color:var(--mut)}
+.warn{background:var(--card);border:1px solid var(--cla);border-radius:12px;padding:10px 14px;margin-top:12px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="w">
+<h1>Wifi Doktoru</h1>
+<p class="lead">İnternet yavaşladığında testi çalıştırın. Sayfa hızı, gecikmeyi ve kopmaları ölçer, sorunun evin içinde mi (wifi) yoksa internet sağlayıcısında mı olduğunu bulmaya çalışır ve ne yapacağınızı söyler.</p>
+
+<div class="card">
+ <div class="fig"><svg id="kadran" viewBox="0 0 300 170" aria-hidden="true"></svg>
+  <div class="big"><b id="sayi">–</b><span id="durum">Teste hazır</span></div></div>
+ <p class="q">Şu an neredesiniz?</p>
+ <div class="chips" id="yer" role="group" aria-label="Ölçüm yeri">
+  <button data-v="yakin">Modemin yanında (1–3 m)</button><button data-v="uzak">Uzak odada</button><button data-v="normal" aria-pressed="true">Her zamanki yerimde</button></div>
+ <p class="note">İpucu: önce modemin yanında, sonra yavaşlığın olduğu odada ölçün. İki sonucu karşılaştırınca sorunun yeri ortaya çıkar.</p>
+ <div id="mobil" class="warn" hidden>Telefon şu an <b>mobil veriye</b> bağlı görünüyor. Wifi'yi ölçmek için wifi'ye bağlanın (test 50–300 MB veri harcayabilir).</div>
+ <button class="go" id="basla">Testi başlat</button>
+ <p class="note" id="sure">Yaklaşık 25 saniye sürer. Bu sırada başka bir şey indirmeyin.</p>
+</div>
+
+<h2>Birkaç kısa soru</h2>
+<div class="card">
+ <p class="q" style="margin-top:0">Evdeki diğer cihazlar da yavaş mı?</p>
+ <div class="chips" data-s="cihaz"><button data-v="hepsi">Hepsi yavaş</button><button data-v="sadece">Sadece bu cihaz</button><button data-v="bilmiyorum">Bilmiyorum</button></div>
+ <p class="q">Yavaşlık ne zaman oluyor?</p>
+ <div class="chips" data-s="zaman"><button data-v="hep">Her zaman</button><button data-v="aksam">Akşamları</button><button data-v="kopma">Ara sıra kopuyor</button><button data-v="oda">Belli odalarda</button></div>
+ <p class="q">İnternet paketinizin hızı</p>
+ <div class="plan"><input id="paket" type="number" inputmode="numeric" min="1" max="10000" placeholder="örn. 50"><span>Mbps</span><span class="note">(faturada ya da sözleşmede yazar; bilmiyorsanız boş bırakın)</span></div>
+</div>
+
+<section id="sonuc" hidden>
+ <h2 id="baslik">Ölçüm sonucu</h2>
+ <div class="res" id="olcum"></div>
+ <h2>Teşhis ve yapılacaklar</h2>
+ <div id="teshis"></div>
+</section>
+
+<h2>Önce bunları deneyin</h2>
+<div class="tani"><ol>
+ <li><b>Modemi yeniden başlatın:</b> fişten çekin, 30 saniye bekleyin, takın. 3–4 dakika sonra tekrar ölçün.</li>
+ <li><b>Modemin yeri:</b> evin ortasında, yüksekte ve açıkta olsun. Dolap içi, TV arkası, mikrodalga fırın ve kalın beton duvar sinyali keser.</li>
+ <li><b>5 GHz ağı:</b> modemde iki ağ adı varsa (biri "5G" ya da "5GHz" ile biter) yakındayken onu seçin, daha hızlıdır. Uzak odada 2,4 GHz daha iyi çeker.</li>
+ <li><b>Evdeki yükü kontrol edin:</b> başka cihazda büyük indirme, güncelleme, 4K video ya da bulut yedekleme hızı yer.</li>
+</ol></div>
+
+<h2>Geçmiş ölçümler</h2>
+<div class="card">
+ <div class="scroll"><table><thead><tr><th>Tarih</th><th>Yer</th><th>İndirme</th><th>Yükleme</th><th>Gecikme</th><th>Kayıp</th></tr></thead><tbody id="gecmis"></tbody></table></div>
+ <p class="note" id="bos">Henüz ölçüm yok.</p>
+ <div class="row"><button class="sec" id="kopya">Raporu kopyala (sağlayıcıya göndermek için)</button><button class="sec" id="sil">Geçmişi sil</button></div>
+ <p class="note" id="kopyaNot" role="status"></p>
+ <div id="silOnay" class="warn" hidden>Bütün ölçümler silinsin mi? <div class="row"><button class="sec" id="silEvet">Evet, sil</button><button class="sec" id="silHayir">Vazgeç</button></div></div>
+</div>
+<p class="note" style="margin-top:24px">Ölçüm Cloudflare'in açık hız testi sunucusuyla yapılır. Sonuçlar yalnız bu telefonda saklanır, hiçbir yere gönderilmez. Tarayıcı modemin içini göremez; teşhis ölçümlere ve cevaplarınıza dayanan bir tahmindir.</p>
+</div>
+<script>
+{
+const CF='https://speed.cloudflare.com',KEY='wifi-v1',$=id=>document.getElementById(id);
+const YER={yakin:'Modemin yanı',uzak:'Uzak oda',normal:'Her zamanki yer'};
+let st={hist:[],ans:{},paket:'',yer:'normal'};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const kaydet=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const med=a=>{const b=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!b.length)return null;const m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const f1=x=>x==null?'–':(x>=100?Math.round(x):x>=10?x.toFixed(1):x.toFixed(2)).toString().replace('.',',');
+const f0=x=>x==null?'–':String(Math.round(x));
+const rnd=()=>Math.random().toString(36).slice(2);
+const url=b=>`${CF}/__down?bytes=${b}&r=${rnd()}`;
+try{performance.setResourceTimingBufferSize(2000)}catch(e){}
+
+/* kadran: 0–1000 Mbps, kök ölçek */
+const TK=[0,5,10,25,50,100,250,500,1000],pos=v=>Math.min(1,Math.sqrt(Math.max(0,v)/1000));
+function kadran(v){const s=$('kadran'),cx=150,cy=150,r=118,pt=(p,rr)=>{const a=Math.PI*(1-p);return[cx+rr*Math.cos(a),cy-rr*Math.sin(a)]};
+ const arc=(p,col,w)=>{const[a,b]=pt(0,r),[c,d]=pt(p,r);return`<path d="M${a} ${b} A${r} ${r} 0 0 1 ${c.toFixed(1)} ${d.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`};
+ let h=arc(1,'var(--line)',18);if(v>0)h+=arc(Math.max(.005,pos(v)),'var(--teal)',18);
+ for(const t of TK){const[x,y]=pt(pos(t),r-24);h+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--mut)">${t}</text>`}
+ s.innerHTML=h}
+kadran(0);
+
+/* seçimler */
+function chips(box,get,set){box.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(get()===b.dataset.v));b.onclick=()=>{set(get()===b.dataset.v&&box.dataset.s?'':b.dataset.v);chips(box,get,set);kaydet();if(son)goster(son)}})}
+chips($('yer'),()=>st.yer,v=>st.yer=v||'normal');
+document.querySelectorAll('[data-s]').forEach(b=>chips(b,()=>st.ans[b.dataset.s]||'',v=>st.ans[b.dataset.s]=v));
+$('paket').value=st.paket||'';$('paket').oninput=e=>{st.paket=e.target.value;kaydet();if(son)goster(son)};
+const con=navigator.connection;const mobilMi=()=>!!(con&&con.type==='cellular');
+$('mobil').hidden=!mobilMi();if(con&&con.addEventListener)con.addEventListener('change',()=>$('mobil').hidden=!mobilMi());
+
+/* ölçümler */
+async function ping1(){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),2500),u=url(0),t0=performance.now();
+ try{const r=await fetch(u,{cache:'no-store',signal:ac.signal});await r.arrayBuffer();let ms=performance.now()-t0;clearTimeout(t);
+  const e=performance.getEntriesByName(u).pop();if(e&&e.requestStart>0&&e.responseStart>e.requestStart)ms=Math.min(ms,e.responseStart-e.requestStart);return ms}
+ catch(e){clearTimeout(t);return null}}
+async function pingler(n,cb){const a=[];await ping1();for(let i=0;i<n;i++){a.push(await ping1());cb&&cb(a)}return a}
+function yukPing(dur){let on=true;const a=[];(async()=>{while(on){const p=await ping1();if(on)a.push(p);await new Promise(r=>setTimeout(r,300))}})();return{dur:()=>{on=false;return a}}}
+async function indir(sn,cb){const ac=new AbortController();let byt=0,bas=null;const t0=performance.now(),SINIR=350e6;
+ const akis=async()=>{while(!ac.signal.aborted){const r=await fetch(url(25e6),{cache:'no-store',signal:ac.signal});if(!r.ok)throw new Error('http '+r.status);
+  if(r.body&&r.body.getReader){const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;byt+=value.length;if(byt>SINIR)ac.abort()}}else{byt+=(await r.arrayBuffer()).byteLength}}};
+ const isler=[0,1,2,3].map(()=>akis().catch(e=>{if(!ac.signal.aborted)throw e}));
+ const tik=setInterval(()=>{const t=performance.now();if(bas==null&&t-t0>1500)bas={t,b:byt};if(bas)cb((byt-bas.b)*8/((t-bas.t)/1000)/1e6||0)},250);
+ const hata=Promise.all(isler).then(()=>null,e=>e);
+ const sonuc=await Promise.race([new Promise(r=>setTimeout(r,sn*1000)),hata]);clearInterval(tik);
+ const t=performance.now();ac.abort();if(sonuc instanceof Error&&byt<1e5)throw sonuc;
+ if(!bas||t-bas.t<500)return byt*8/((t-t0)/1000)/1e6;return(byt-bas.b)*8/((t-bas.t)/1000)/1e6}
+async function yukle(sn,cb){let byt=0,on=true,boy=5e5,son=null;const t0=performance.now();
+ const akis=async()=>{while(on){const b=new Blob([new Uint8Array(boy)]),s=performance.now();await fetch(`${CF}/__up?r=${rnd()}`,{method:'POST',body:b,mode:'no-cors',cache:'no-store'});
+  if(!on)break;byt+=b.size;son=performance.now();if(son-s<1500&&boy<8e6)boy*=2;cb(byt*8/((son-t0)/1000)/1e6)}};
+ const isler=[0,1,2].map(()=>akis().catch(()=>{}));await new Promise(r=>setTimeout(r,sn*1000));on=false;
+ await Promise.race([Promise.all(isler),new Promise(r=>setTimeout(r,3000))]);
+ return son?byt*8/((son-t0)/1000)/1e6:null}
+
+let son=null,calisiyor=false;
+$('basla').onclick=async()=>{if(calisiyor)return;calisiyor=true;const b=$('basla');b.disabled=true;b.textContent='Ölçülüyor…';
+ const yaz=(n,d)=>{$('sayi').textContent=n;$('durum').textContent=d};
+ const r={t:Date.now(),yer:st.yer,mobil:mobilMi()};
+ try{
+  yaz('…','Gecikme ölçülüyor');
+  const p=await pingler(25,a=>yaz(f0(med(a)),'Gecikme (ms) ölçülüyor'));
+  const ok=p.filter(x=>x!=null);r.kayip=(p.length-ok.length)/p.length*100;
+  if(!ok.length)throw new Error('baglanti');
+  r.ping=med(ok);const fark=ok.slice(1).map((x,i)=>Math.abs(x-ok[i]));r.dalga=med(fark)||0;
+  yaz('0','İndirme hızı (Mbps)');let lp=yukPing();
+  r.indir=await indir(10,v=>{yaz(f1(v),'İndirme hızı (Mbps)');kadran(v)});r.yukPing=med(lp.dur());kadran(r.indir);
+  yaz('0','Yükleme hızı (Mbps)');lp=yukPing();
+  r.yukle=await yukle(8,v=>yaz(f1(v),'Yükleme hızı (Mbps)'));r.yukPingU=med(lp.dur());
+  yaz(f1(r.indir),'Mbps indirme, test bitti');
+ }catch(e){r.hata=true;yaz('!',navigator.onLine===false?'İnternet bağlantısı yok':'Test sunucusuna ulaşılamadı');kadran(0)}
+ st.hist.unshift(r);st.hist=st.hist.slice(0,80);kaydet();son=r;goster(r);tablo();
+ b.disabled=false;b.textContent='Tekrar ölç';calisiyor=false;
+ $('sonuc').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+
+/* değerlendirme */
+const sev=(v,iyi,orta,ters)=>v==null?'orta':ters?(v>=iyi?'iyi':v>=orta?'orta':'kotu'):(v<=iyi?'iyi':v<=orta?'orta':'kotu');
+function olcumHtml(r){const pk=+st.paket||0,yp=r.yukPing==null&&r.yukPingU==null?null:Math.max(r.yukPing||0,r.yukPingU||0);
+ const k=[['İndirme',f1(r.indir),'Mbps',sev(r.indir,pk?pk*.7:25,pk?pk*.4:8,1),r.indir>=25?'4K video bile rahat':r.indir>=8?'HD video ve görüntülü konuşma yeter':r.indir>=3?'Video takılabilir':'Çok yavaş'],
+  ['Yükleme',f1(r.yukle),'Mbps',sev(r.yukle,5,1.5,1),r.yukle>=5?'Görüntülü konuşma, fotoğraf gönderme rahat':r.yukle>=1.5?'Görüntülü konuşma idare eder':'Fotoğraf/video göndermek yavaş'],
+  ['Gecikme',f0(r.ping),'ms',sev(r.ping,40,90),r.ping<=40?'Tepki hızlı':r.ping<=90?'Biraz ağır':'Sayfalar geç açılır'],
+  ['Dalgalanma',f0(r.dalga),'ms',sev(r.dalga,10,30),r.dalga<=10?'Kararlı':r.dalga<=30?'Biraz oynak':'Görüntülü konuşma takılır'],
+  ['Kayıp',f0(r.kayip),'%',r.kayip==0?'iyi':r.kayip<8?'orta':'kotu',r.kayip==0?'Hiç kopma yok':'Bazı istekler cevapsız kaldı'],
+  ['Yük altında gecikme',f0(yp),'ms',sev(yp==null?null:yp-r.ping,40,110),'İndirme/yükleme sürerken']];
+ if(pk&&r.indir!=null)k[0][4]=`Paketin %${Math.round(r.indir/pk*100)}'i · `+k[0][4];
+ return k.map(([a,v,u,s,d])=>`<div class="m"><div class="k"><span class="dot ${s}"></span>${a}</div><div class="v">${v} <small>${u}</small></div><div class="d">${d}</div></div>`).join('')}
+
+function teshis(r){const T=[],pk=+st.paket||0,a=st.ans,h=st.hist,gun=3*864e5;
+ const ekle=(l,b,k,y)=>T.push({l,b,k,y});
+ if(r.hata){ekle('kotu','İnternete hiç ulaşılamıyor',navigator.onLine===false?'Telefon kendini ağa bağlı görmüyor.':'Telefon wifi\'ye bağlı ama dışarıya çıkamıyor.',
+  ['Telefonun wifi\'ye bağlı olduğunu kontrol edin.','Modemin ışıklarına bakın: "Internet", "DSL" ya da "WAN" ışığı sönük veya kırmızıysa sorun hattadır.','Modemi fişten çekip 30 saniye sonra takın, 4 dakika bekleyin.','Düzelmezse internet sağlayıcınızın arıza hattını arayın.']);return T}
+ if(r.mobil)ekle('kotu','Mobil veriyle ölçtünüz','Telefon wifi\'ye değil mobil ağa bağlı görünüyor; bu sonuç wifi\'yi anlatmaz.',['Wifi\'ye bağlanıp testi tekrarlayın.']);
+ const yakin=h.find(x=>!x.hata&&x.yer==='yakin'&&r.t-x.t<gun),uzak=h.find(x=>!x.hata&&x.yer==='uzak'&&r.t-x.t<gun);
+ const ref=r.yer==='yakin'?r:yakin;
+ /* evin içi mi dışı mı */
+ if(yakin&&uzak){const o=uzak.indir/yakin.indir;
+  if(o<.5||uzak.kayip>=8&&yakin.kayip<8)ekle('kotu','Sorun evin içinde: wifi uzak odaya zayıf ulaşıyor',`Modemin yanında ${f1(yakin.indir)} Mbps, uzak odada ${f1(uzak.indir)} Mbps (%${Math.round(o*100)}). İnternet modeme kadar iyi geliyor, kayıp evin içinde.`,
+   ['Modemi evin ortasına, yüksek ve açık bir yere taşıyın.','Uzak odada 2,4 GHz ağına bağlanın (5 GHz duvarı zor geçer).','Yetmezse "mesh" wifi sistemi ya da kablolu bağlanan bir erişim noktası alın; ucuz tekrarlayıcılar hızı yarıya düşürür.','Modemle oda arasında kalın beton/taş duvar varsa, elektrik hattından internet taşıyan adaptör (powerline) de işe yarar.']);
+  else if(yakin.indir<(pk?pk*.4:8))ekle('kotu','Modemin yanında da yavaş: sorun içeride değil','Uzak oda ile modemin yanı arasında büyük fark yok; ikisi de düşük. Sorun modemde ya da hattadır.',[]);
+  else ekle('iyi','Wifi kapsaması iyi',`Uzak odada hızın %${Math.round(o*100)}'i korunuyor.`,[]);}
+ else if(r.yer!=='yakin'&&(r.indir<(pk?pk*.5:15)||r.kayip>0))ekle('orta','Sorunun yerini bulmak için modemin yanında da ölçün','Bu ölçüm modemden uzakta yapıldı. Modemin yanında hız iyiyse sorun evin içindeki wifi\'dir, orada da kötüyse hattadır.',['Yukarıdan "Modemin yanında" seçip testi tekrar çalıştırın.']);
+ /* hat / sağlayıcı */
+ if(ref&&ref.indir!=null&&pk&&ref.indir<pk*.4)ekle('kotu','İnternet modeme yavaş geliyor (sağlayıcı ya da modem)',`Modemin yanında ${f1(ref.indir)} Mbps ölçüldü; paketiniz ${pk} Mbps (%${Math.round(ref.indir/pk*100)}).`,
+  ['Modemi fişten çekip 30 saniye sonra takın; 4 dakika sonra tekrar ölçün.','Mümkünse bilgisayarı modeme kabloyla bağlayıp hız testi yapın: kabloda da düşükse sorun kesin hattadır.','Hat kablosunun (telefon prizi, ara kablolar) sağlam olduğunu kontrol edin; arada ayırıcı (splitter) varsa çıkarıp deneyin.','Sağlayıcının arıza hattını arayıp "hat değerlerimi (SNR, hız) kontrol edin" deyin. Aşağıdaki "Raporu kopyala" ile ölçümlerinizi gönderebilirsiniz.']);
+ else if(ref&&pk>=100&&ref.indir>=20&&ref.indir<pk*.6&&ref.ping<40&&ref.kayip==0)ekle('orta','Telefon 2,4 GHz ağına bağlı olabilir',`Paket ${pk} Mbps ama yakında ${f1(ref.indir)} Mbps ölçüldü. Bağlantı temiz, yalnız tavan düşük; 2,4 GHz ya da eski telefon bu sınırı koyar.`,['Modemin "5G/5GHz" ile biten ağ adına bağlanın ve tekrar ölçün.','Modem 4–5 yıldan eskiyse sağlayıcıdan wifi 5/6 destekli modem isteyin.']);
+ /* akşam deseni */
+ const ok=h.filter(x=>!x.hata&&x.indir!=null&&x.yer===r.yer),ak=ok.filter(x=>{const s=new Date(x.t).getHours();return s>=19}),gd=ok.filter(x=>{const s=new Date(x.t).getHours();return s>=7&&s<19});
+ if(ak.length>=2&&gd.length>=2){const ma=med(ak.map(x=>x.indir)),mg=med(gd.map(x=>x.indir));
+  if(ma<mg*.6)ekle('kotu','Akşamları yavaşlıyor: sağlayıcı hattı yoğun',`Gündüz ortalama ${f1(mg)} Mbps, akşam ${f1(ma)} Mbps (${ak.length+gd.length} ölçüm). Evin içi değişmediği hâlde akşam düşüyorsa bölgedeki hat yoğun demektir.`,
+   ['Birkaç gün akşam ve sabah ölçmeye devam edin; kayıt güçlenir.','"Raporu kopyala" ile ölçümleri sağlayıcıya iletin, altyapı kontrolü isteyin.','Çözülmezse BTK\'ya (btk.gov.tr) şikâyet edebilir ya da başka sağlayıcıya geçebilirsiniz.'])}
+ else if(a.zaman==='aksam')ekle('orta','Akşam yavaşlığını kanıtlamak için iki saatte ölçün','Bir kez sabah ya da öğlen, bir kez de akşam 20–23 arası aynı yerde test yapın. İki gün böyle ölçerseniz sayfa sağlayıcı yoğunluğunu kendisi tespit eder.',[]);
+ /* tıkanma */
+ const bl=Math.max(r.yukPing!=null?r.yukPing-r.ping:0,r.yukPingU!=null?(r.yukPingU-r.ping)*.7:0);
+ if(bl>110)ekle('kotu','Hat dolunca gecikme fırlıyor (tıkanma)',`Boşta ${f0(r.ping)} ms olan gecikme, indirme/yükleme sırasında ${f0(Math.max(r.yukPing||0,r.yukPingU||0))} ms'ye çıktı. Evde biri bir şey indirirken herkesin interneti donar.`,
+  ['Başka cihazlardaki büyük indirmeleri, oyun/telefon güncellemelerini, bulut fotoğraf yedeklemeyi gece saatlerine alın.','Modemin ayarlarında "QoS", "Akıllı kuyruk" ya da "Bant genişliği kontrolü" varsa açın.','Akıllı TV\'lerde 4K yerine HD izlemek de rahatlatır.']);
+ else if(bl>40)ekle('orta','Yoğun kullanımda gecikme artıyor',`İndirme sırasında gecikme ${f0(r.yukPing)} ms'ye çıktı (boşta ${f0(r.ping)} ms).`,['Aynı anda büyük indirme ve görüntülü konuşma yapmamaya çalışın.']);
+ /* kopma ve dalgalanma */
+ if(r.kayip>=8||r.dalga>30){const yer=r.yer==='yakin'?'Modemin yanında bile olduğu için hat ya da modem şüpheli.':r.yer==='uzak'?'Uzak odada olduğunuz için büyük ihtimalle wifi sinyali zayıf ya da parazitli.':'';
+  ekle(r.kayip>=8?'kotu':'orta','Bağlantı kararsız: kopup geliyor',`Cevapsız istek %${f0(r.kayip)}, gecikme dalgalanması ${f0(r.dalga)} ms. ${yer}`,
+   ['Komşuların ağları aynı kanalı kullanıyor olabilir: modem ayarında wifi kanalını "Otomatik"e alın ya da 1, 6, 11\'den birini deneyin.','Yakındaysanız 5 GHz ağına geçin; parazitten daha az etkilenir.','Mikrodalga fırın, bebek telsizi ve kablosuz kamera 2,4 GHz\'i bozar; modemi bunlardan uzaklaştırın.','Modemin yanında da kopuyorsa modem ısınıyor ya da arızalı olabilir: havalanan bir yere koyun, sağlayıcıdan değişim isteyin.'])}
+ else if(a.zaman==='kopma')ekle('orta','Ara sıra kopma bu testte yakalanmadı','Ölçüm sırasında kopma olmadı. Kopma anında yeniden ölçerseniz neden görünür.',['Kopma olduğu an testi çalıştırın.','Kopmalar belli saatlerde ise (ör. mikrodalga kullanırken) parazit, rastgele ise modem ısınması ya da hat olabilir.']);
+ /* gecikme */
+ if(r.ping>90&&r.kayip<8)ekle('orta','Gecikme yüksek',`Sunucuya gidip gelme ${f0(r.ping)} ms (iyi değer 40 ms altı). Sayfalar geç açılır, oyun ve görüntülü konuşma etkilenir.`,['Modemin yanında da yüksekse sağlayıcının yönlendirmesi ya da mobil/uydu tipi bağlantı nedeniyledir; sağlayıcıya sorun.']);
+ /* cihaz */
+ if(a.cihaz==='sadece')ekle('orta','Sorun bu cihazda olabilir','Diğer cihazlar normal çalışıyorsa sorun büyük ihtimalle bu telefondadır.',['Telefonu kapatıp açın.','Wifi ayarında bu ağı "Unut" deyip şifreyle yeniden bağlanın.','Güç/pil tasarrufu modunu, VPN ve reklam engelleyici uygulamaları kapatıp deneyin.','Telefon güncellemesini yapın; kılıfın içinde metal plaka varsa çıkarıp deneyin.']);
+ /* düşük hız (paket bilinmiyorsa) */
+ if(!pk&&r.indir!=null&&r.indir<8&&!T.some(t=>t.l==='kotu'))ekle(r.indir<3?'kotu':'orta','Hız düşük',`${f1(r.indir)} Mbps ölçüldü. HD video için 5–8, birkaç kişinin aynı anda kullanması için 25+ Mbps gerekir.`,['Paket hızınızı yukarıya yazın; ölçümü onunla karşılaştırırım.','Modemin yanında da ölçün.']);
+ if(r.yukle!=null&&r.yukle<1.5&&r.indir>=8)ekle('orta','Yükleme hızı düşük',`${f1(r.yukle)} Mbps. Görüntülü konuşmada karşı taraf sizi takılı görebilir, video göndermek uzun sürer.`,['ADSL/VDSL hatlarda yükleme düşüktür; fiber varsa sağlayıcıya geçişi sorun.']);
+ if(!T.some(t=>t.l!=='iyi'))ekle('iyi','Bu ölçümde sorun görünmüyor','Hız, gecikme ve kararlılık iyi. Yavaşlık geri gelince o anda tekrar ölçün; sorunu ancak o an yakalayabiliriz.',[]);
+ return T.sort((x,y)=>({kotu:0,orta:1,iyi:2}[x.l]-{kotu:0,orta:1,iyi:2}[y.l]))}
+function goster(r){$('sonuc').hidden=false;$('baslik').textContent=`Ölçüm sonucu · ${YER[r.yer]||''}`;
+ $('olcum').innerHTML=r.hata?'':olcumHtml(r);
+ $('teshis').innerHTML=teshis(r).map(t=>`<div class="tani ${t.l}"><h3><span class="dot ${t.l}"></span>${t.b}</h3><p>${t.k}</p>${t.y.length?'<ol>'+t.y.map(x=>`<li>${x}</li>`).join('')+'</ol>':''}</div>`).join('')}
+const tarih=t=>new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function tablo(){const h=st.hist;$('bos').hidden=!!h.length;
+ $('gecmis').innerHTML=h.map(x=>x.hata?`<tr><td>${tarih(x.t)}</td><td>${YER[x.yer]||''}</td><td colspan="4">bağlantı yok</td></tr>`:`<tr><td>${tarih(x.t)}</td><td>${YER[x.yer]||''}</td><td>${f1(x.indir)}</td><td>${f1(x.yukle)}</td><td>${f0(x.ping)} ms</td><td>%${f0(x.kayip)}</td></tr>`).join('')}
+tablo();if(st.hist[0]){son=st.hist[0];goster(son);if(!son.hata){kadran(son.indir);$('sayi').textContent=f1(son.indir);$('durum').textContent='Mbps · son ölçüm '+tarih(son.t)}}
+$('kopya').onclick=async()=>{const pk=+st.paket||0;
+ const s=['Wifi Doktoru ölçüm raporu'+(pk?` (paket: ${pk} Mbps)`:''),'Tarih | Yer | İndirme Mbps | Yükleme Mbps | Gecikme ms | Kayıp %',
+  ...st.hist.map(x=>x.hata?`${tarih(x.t)} | ${YER[x.yer]} | bağlantı yok`:`${tarih(x.t)} | ${YER[x.yer]} | ${f1(x.indir)} | ${f1(x.yukle)} | ${f0(x.ping)} | ${f0(x.kayip)}`)].join('\n');
+ try{await navigator.clipboard.writeText(s);$('kopyaNot').textContent='Kopyalandı. WhatsApp ya da e-postaya yapıştırabilirsiniz.'}catch(e){$('kopyaNot').textContent='Kopyalanamadı; tabloyu ekran görüntüsü olarak gönderebilirsiniz.'}};
+$('sil').onclick=()=>$('silOnay').hidden=false;$('silHayir').onclick=()=>$('silOnay').hidden=true;
+$('silEvet').onclick=()=>{st.hist=[];kaydet();son=null;$('silOnay').hidden=true;$('sonuc').hidden=true;tablo()};
+}
+</script></body></html>
