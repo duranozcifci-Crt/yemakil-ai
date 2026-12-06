@@ -178,7 +178,7 @@ var SG_AN=[
  sg:["Hayvan rahat geviş getirir, yokuş aşağı inerken ya da yatıp kalkarken inlemez."],
  uy:["Birden iştah ve süt düşmesi","Sırtı kambur durma, yürümek istememe, inleme","Dirsekleri dışa açık durma"],
  not:"Börkenek kalbe çok yakındır; batan tel kalp zarına kadar ilerleyebilir. Yem karma makinesine mıknatıs takılması ve hayvana mıknatıs yutturulması koruyucudur (veteriner hekiminize sorun).",ciz:MIDE,cizAd:"Dört mide bölmesi ve yemin yolu",h:["rpt"]},
-{k:"bobrek",ad:"Böbrekler ve idrar yolu",nd:"İki böbrek belin altında, omurganın iki yanında durur. Sığır böbreği üzüm salkımı gibi loplu bir yapıdadır. İdrar, böbrekten idrar kesesine, oradan idrar kanalıyla dışarı atılır.",
+{k:"bobrek",ad:"Böbrekler ve idrar yolu",nd:"İki böbrek belin altında, omurgaya yakın durur; işkembe sol böbreği orta hattın sağına doğru iter. Sığır böbreği üzüm salkımı gibi loplu bir yapıdadır. İdrar, böbrekten idrar kesesine, oradan idrar kanalıyla dışarı atılır.",
  is:["Kanı süzer; fazla suyu, tuzu ve artık maddeleri idrarla atar.","Vücudun su, tuz ve asit–baz dengesini korur.","Erkek hayvanda idrar kanalı uzun, dar ve S biçiminde kıvrımlıdır; taş en çok bu kıvrımda takılır."],
  sg:["İdrar açık sarı ve berraktır; hayvan zorlanmadan, bol idrar yapar."],
  uy:["İdrar yapamama, damla damla yapma, ıkınma, kuyruk sallama","Kırmızı ya da kahverengi idrar","Sünnet derisi kıllarında kum gibi kristaller","Karın altında ya da karında şişlik (erkek besi hayvanında)"],
