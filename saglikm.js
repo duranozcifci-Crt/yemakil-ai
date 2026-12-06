@@ -208,11 +208,11 @@ var AN=window.SG_AN||[],SOZ=window.SG_SOZ||[];
 var M3={iskembe:"mide",borkenek:"mide",kirkbayir:"mide",sirden:"mide"};
 function anBul(k){return AN.filter(function(p){return p.k===k})[0]}
 function anDetay(p){if(!p)return '<p class="mu sm anip">Çizimde bir numaraya ya da aşağıdaki listeden bir bölüme dokunun; ne olduğu, ne işe yaradığı, sağlıklıyken nasıl göründüğü ve hangi hastalıklarla ilgili olduğu açılır.</p>';
- var d3=(window.SG_AN3||{})[p.k];
+ var d3=(window.SG_AN3||{})[p.k];var m3=window.sg3Var?(window.sg3Var(p.k)?p.k:(M3[p.k]&&window.sg3Var(M3[p.k])?M3[p.k]:"")):"";
  var hs=(p.h||[]).map(function(k){var h=window.SG_H.filter(function(x){return x.k===k})[0];return h?'<button type="button" class="btn l anh" data-anh="'+k+'">'+esc(h.n)+" ›</button>":""}).join("");
  return '<div class="kt anb" id="anD"><h3>'+(AN.indexOf(p)+1)+". "+esc(p.ad)+"</h3><h4>Nedir?</h4><p>"+esc(p.nd)+"</p><h4>Ne işe yarar?</h4>"+ul(p.is)+'<h4 class="ok">Sağlıklıyken</h4>'+ul(p.sg)+'<h4 class="bad">Şunlar görülürse dikkat</h4>'+ul(p.uy)+(p.not?'<p class="zo">'+esc(p.not)+"</p>":"")
   +(d3?'<h4>Ayrıntılı çizim</h4><div class="an3" data-antam="'+p.k+'">'+d3.svg+'</div><button type="button" class="btn l" data-antam="'+p.k+'">Büyüt ve içinde gezin</button><p class="mu sm">Bu bir çizimdir: büyütülür ve kaydırılır, döndürülemez.</p><p class="mu sm">Şematik çizimdir; ölçekli değildir. Numaralar aşağıdaki listeyle aynıdır.</p><h4>Çizimdeki parçalar</h4><ol class="anp">'+d3.parca.map(function(x){return "<li><b>"+esc(x[0])+"</b> — "+esc(x[1])+"</li>"}).join("")+"</ol><h4>Nereyle bağlantılı?</h4>"+d3.bag.map(function(x){return '<div class="anbg"><b>'+esc(x[0])+"</b> — "+esc(x[1])+"</div>"}).join("")+"<h4>Daha ayrıntılı</h4>"+d3.derin.map(function(x){return "<p>"+esc(x)+"</p>"}).join(""):"")
-  +(M3[p.k]&&window.sg3Var&&window.sg3Var(M3[p.k])?'<h4>3 boyutlu model (deneme)</h4><p class="sm">Dört mide bölmesini parmağınızla çevirerek, büyüterek ve duvarını açarak inceleyin.</p><button type="button" class="btn" data-s3ac="'+M3[p.k]+'">3 boyutlu modeli aç</button>':"")
+  +(m3?'<h4>3 boyutlu model</h4><p class="sm">Parmağınızla çevirerek, büyüterek ve kesitini açarak inceleyin.</p><button type="button" class="btn" data-s3ac="'+m3+'">3 boyutlu modeli aç</button>':"")
   +(p.ciz?'<h4>'+esc(p.cizAd)+'</h4><div class="anc">'+p.ciz+'</div>':"")
   +(hs?"<h4>Bu bölümle ilgili hastalıklar</h4>"+hs:"")+"</div>"}
 function sozListe(){var a=norm(U.sozAra).trim();return SOZ.filter(function(z){return !a||norm(z[0]+" "+z[1]+" "+z[2]).indexOf(a)>=0}).sort(function(x,y){return x[0].localeCompare(y[0],"tr")})}

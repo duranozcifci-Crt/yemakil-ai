@@ -33,6 +33,10 @@ function boru(pts,rad,kapali,m){m=m||18;var C=[],i,s,n=pts.length,ad=8;
  if(!kapali){[[0,-1],[L-1,1]].forEach(function(e){var k=e[0],tt=nrm(sub(C[Math.min(L-1,k+1)],C[Math.max(0,k-1)])),b0=P.length/3;P.push(C[k][0],C[k][1],C[k][2]);N.push(tt[0]*e[1],tt[1]*e[1],tt[2]*e[1]);
    for(s=0;s<m;s++){var x=k*(m+1)+s;if(e[1]<0)I.push(b0,x+1,x);else I.push(b0,x,x+1)}})}
  return {p:P,n:N,i:I}}
+/* g geometrisini merkez çevresinde x, y, z eksenlerinde (radyan) döndürür */
+function dondur(g,a,c){c=c||[0,0,0];var cx=Math.cos(a[0]),sx=Math.sin(a[0]),cy=Math.cos(a[1]),sy=Math.sin(a[1]),cz=Math.cos(a[2]),sz=Math.sin(a[2]);
+ function f(v,o){var x=v[0]-o[0],y=v[1]-o[1],z=v[2]-o[2],t;t=y*cx-z*sx;z=y*sx+z*cx;y=t;t=x*cy+z*sy;z=-x*sy+z*cy;x=t;t=x*cz-y*sz;y=x*sz+y*cz;x=t;return [x+o[0],y+o[1],z+o[2]]}
+ var P=[],N=[],i;for(i=0;i<g.p.length;i+=3){var q=f([g.p[i],g.p[i+1],g.p[i+2]],c),n=f([g.n[i],g.n[i+1],g.n[i+2]],[0,0,0]);P.push(q[0],q[1],q[2]);N.push(n[0],n[1],n[2])}return {p:P,n:N,i:g.i}}
 function birles(L){var o={p:[],n:[],i:[]};L.forEach(function(g){var b=o.p.length/3;o.p=o.p.concat(g.p);o.n=o.n.concat(g.n);g.i.forEach(function(x){o.i.push(x+b)})});return o}
 /* ---------- modeller ---------- */
 /* eksenler: -x hayvanın önü, +y yukarı, +z hayvanın sol yanı. ton: 0 açık … 1 koyu pembe; "n" nötr. kes: kesitte duvarı açılır. ic: yalnız kesitte görünür. */
@@ -71,7 +75,7 @@ function kamera(){var cp=Math.cos(S.pitch),U=S.uzak*Math.max(1,S.cv.height/S.cv.
 function gorunur(o){return !o.p.ic||S.kes}
 function ciz(pick){var gl=S.gl;gl.viewport(0,0,S.cv.width,S.cv.height);if(pick)gl.clearColor(1,1,1,1);else gl.clearColor(S.bg[0],S.bg[1],S.bg[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
  gl.uniformMatrix4fv(S.u.PV,false,kamera());gl.uniformMatrix4fv(S.u.V,false,S.V.m);gl.uniform1f(S.u.Pick,pick?1:0);
- S.parts.forEach(function(o){if(!gorunur(o))return;var kz=o.p.kes===2?S.M.kesZ-2.1:S.M.kesZ;
+ S.parts.forEach(function(o){if(!gorunur(o))return;var kz=typeof o.p.kz==="number"?o.p.kz:(o.p.kes===2?S.M.kesZ-2.1:S.M.kesZ);
   gl.uniform2f(S.u.K,S.kes&&o.p.kes?1:0,kz);
   gl.uniform3fv(S.u.C,pick?[(o.i+1)/255,0,0]:o.c);gl.uniform1f(S.u.Sel,!pick&&S.sec===o.i?1:0);
   gl.bindBuffer(gl.ARRAY_BUFFER,o.vb);gl.enableVertexAttribArray(S.a.P);gl.vertexAttribPointer(S.a.P,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,o.nb);gl.enableVertexAttribArray(S.a.N);gl.vertexAttribPointer(S.a.N,3,gl.FLOAT,false,0,0);
@@ -91,7 +95,7 @@ function sec(cx,cy){var r=S.cv.getBoundingClientRect(),d=S.cv.width/r.width,px=n
 function iki(){var K=Object.keys(S.P);if(K.length<2)return null;var a=S.P[K[0]],b=S.P[K[1]];return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
 function yakin(f){S.uzak=Math.min(40,Math.max(0.6,S.uzak/f));iste()}
 function ac(k){var el=$("sg3"),M=MODEL[k];if(!el||!M)return false;
- el.innerHTML='<div class="antu"><b>'+esc(M.ad)+' — 3 boyutlu</b><button type="button" data-s3="k" aria-pressed="false" class="s3k">Kesit</button><button type="button" data-s3="0" aria-label="Baştan">⟲</button><button type="button" data-s3="x" aria-label="Kapat">✕</button></div><div class="s3y" id="sg3Y"><canvas id="sg3C"></canvas></div><div id="sg3B"></div>';
+ el.innerHTML='<div class="antu"><b>'+esc(M.ad)+'</b><button type="button" data-s3="k" aria-pressed="false" class="s3k">Kesit</button><button type="button" data-s3="0" aria-label="Baştan">⟲</button><button type="button" data-s3="x" aria-label="Kapat">✕</button></div><div class="s3y" id="sg3Y"><canvas id="sg3C"></canvas></div><div id="sg3B"></div>';
  el.hidden=false;document.documentElement.style.overflow="hidden";S=kur(k);
  if(!S){$("sg3Y").innerHTML='<p class="uy" style="margin:12px">Bu telefonun tarayıcısı 3 boyutlu çizimi desteklemiyor. Ayrıntılı çizimleri kullanabilirsiniz.</p>';return false}
  var Y=$("sg3Y");S.parts.forEach(function(o){var b=document.createElement("button");b.type="button";b.className="s3e";b.textContent=o.i+1;b.setAttribute("data-s3e",o.i);b.setAttribute("aria-label",o.p.ad);Y.appendChild(b);o.el=b});
@@ -111,5 +115,5 @@ document.addEventListener("click",function(e){var t=e.target.closest?e.target.cl
  else if(v==="k"){S.kes=!S.kes;t.classList.toggle("on",S.kes);t.setAttribute("aria-pressed",S.kes);if(S.sec>=0&&!gorunur(S.parts[S.sec]))bilgi(-1);else iste()}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S)kapat()});
 window.addEventListener("resize",boyut);
-window.sg3Ac=ac;window.sg3Kapat=kapat;window.sg3Durum=function(){return S};window.sg3Var=function(k){return !!MODEL[k]};window.sg3Sec=function(x,y){return S?sec(x,y):-1};window.sg3Yakin=yakin;
+window.sg3Model=function(k,m){MODEL[k]=m};window.sg3G={elips:elips,boru:boru,birles:birles,dondur:dondur};window.sg3Ac=ac;window.sg3Kapat=kapat;window.sg3Durum=function(){return S};window.sg3Var=function(k){return !!MODEL[k]};window.sg3Sec=function(x,y){return S?sec(x,y):-1};window.sg3Yakin=yakin;
 })();
