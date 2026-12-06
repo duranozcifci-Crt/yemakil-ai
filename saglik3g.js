@@ -132,9 +132,9 @@ var FS=[
 " if(t>12.5&&t<13.5)return b*mix(.6,1.08,h);",
 " if(t>13.5)return b*mix(.9,1.06,h);",
 " return b*mix(.9,1.05,h);}",
-"void main(){if(uK.x>.5&&vW.z>uK.y)discard;if(uPick>.5){gl_FragColor=vec4(uPC,1.);return;}",
+"void main(){if(uK.x>.5&&vW.z>uK.y)discard;if(uK.x<-.5&&vW.z<uK.y)discard;if(uPick>.5){gl_FragColor=vec4(uPC,1.);return;}",
 " vec3 V=normalize(uEye-vW);vec3 N=normalize(vN);",
-" if(!gl_FrontFacing){if(uK.x>.5){vec3 kc=lin(uKes)*(.82+.25*fbm(vW*6.));float kd=.55+.45*max(dot(vec3(0.,0.,1.),normalize(vec3(-.3,.5,.8))),0.);vec3 cc=kc*kd*1.05;cc=(cc*(2.51*cc+.03))/(cc*(2.43*cc+.59)+.14);gl_FragColor=vec4(sqrt(cc),1.);return;}N=-N;}",
+" if(!gl_FrontFacing){if(abs(uK.x)>.5){vec3 kc=lin(uKes)*(.82+.25*fbm(vW*6.));float kd=.55+.45*max(dot(vec3(0.,0.,uK.x),normalize(vec3(-.3,.5,.8))),0.);vec3 cc=kc*kd*1.05;cc=(cc*(2.51*cc+.03))/(cc*(2.43*cc+.59)+.14);gl_FragColor=vec4(sqrt(cc),1.);return;}N=-N;}",
 " float ic=step(.5,vA.y);vec4 D=mix(uD,uD2,ic);vec3 base=lin(mix(uC,uC2,ic));",
 " vec3 p=vW*D.z;float e=.07;float h0=yuk(p,D.x);float yog=ic>.5?clamp((vA.y-.5)*2.,0.,1.):1.;D.y*=yog;h0=mix(.55,h0,yog);",
 " if(D.x>.5){vec3 g=vec3(yuk(p+vec3(e,0.,0.),D.x)-h0,yuk(p+vec3(0.,e,0.),D.x)-h0,yuk(p+vec3(0.,0.,e),D.x)-h0)/e;N=normalize(N-D.y*(g-dot(g,N)*N));}",
@@ -172,8 +172,8 @@ function tampon(gl,M,mesh){var u32=gl.getExtension("OES_element_index_uint");
 function ciz(S,pick,gorunur){var gl=S.gl,R=S.R,u=R.u,a=R.a;gl.useProgram(R.pr);gl.viewport(0,0,S.cv.width,S.cv.height);
  if(pick)gl.clearColor(1,1,1,1);else gl.clearColor(S.bg[0],S.bg[1],S.bg[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
  gl.uniformMatrix4fv(u.PV,false,S.PV);gl.uniform3fv(u.Eye,S.goz);gl.uniform1f(u.Pick,pick?1:0);
- S.parts.forEach(function(o){if(!gorunur(o))return;var kz=typeof o.p.kz==="number"?o.p.kz:(o.p.kes===2?S.M.kesZ-(S.M.kesFark||2.1):S.M.kesZ);
-  gl.uniform2f(u.K,S.kes&&o.p.kes?1:0,kz);gl.uniform3fv(u.PC,[(o.i+1)/255,0,0]);gl.uniform3fv(u.C,S.renkli?o.oc:o.c);gl.uniform3fv(u.C2,S.renkli?o.oc:o.c2);gl.uniform3fv(u.Kes,o.kc);
+ var yon=S.goz[2]<S.hedef[2]?-1:1;S.parts.forEach(function(o){if(!gorunur(o))return;var kz=typeof o.p.kz==="number"?o.p.kz:(o.p.kes===2?S.M.kesZ-(S.M.kesFark||2.1):S.M.kesZ);
+  gl.uniform2f(u.K,S.kes&&o.p.kes?yon:0,kz);gl.uniform3fv(u.PC,[(o.i+1)/255,0,0]);gl.uniform3fv(u.C,S.renkli?o.oc:o.c);gl.uniform3fv(u.C2,S.renkli?o.oc:o.c2);gl.uniform3fv(u.Kes,o.kc);
   gl.uniform4fv(u.D,o.d);gl.uniform4fv(u.D2,o.d2);gl.uniform1f(u.Sel,!pick&&S.sec===o.i?1:0);gl.uniform1f(u.Ic,o.p.isik===0?0:1);
   gl.bindBuffer(gl.ARRAY_BUFFER,o.vb);gl.enableVertexAttribArray(a.P);gl.vertexAttribPointer(a.P,3,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,o.nb);gl.enableVertexAttribArray(a.N);gl.vertexAttribPointer(a.N,3,gl.FLOAT,false,0,0);

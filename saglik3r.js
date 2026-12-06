@@ -17,7 +17,7 @@ function duvR(x,y,z){return Q.duvar(rumen(x,y,z),0.13)}
 /* işkembe tüyü sıklığı (kitaplardaki dağılım): karın tarafı, kör keseler ve ön kese (atrium) sık; sırt tavanı seyrek */
 function tuy(x,y,z){if(rumen(x,y,z)>=-0.065)return 0;var s=Math.min(1,Math.max(0,(0.9-y)/1.6));s=Math.max(s,x>3?0.9:0,x<-0.7?0.85:0);return 0.5+0.5*Math.max(0.12,s)}
 function retik(x,y,z){return E(x,y,z,[-2.6,-0.95,0.3],[1.15,1.12,1.05])}
-function omas(x,y,z){return E(x,y,z,[-1.55,-0.6,-1.65],[1.02,1.0,0.95])}
+function omas(x,y,z){return E(x,y,z,[-1.5,-0.6,-1.85],[1.16,1.12,1.02])}
 var ABO=Q.yol([[-2.3,-2.05,-1.2],[-1.1,-2.5,-1.35],[0.4,-2.6,-1.45],[1.6,-2.3,-1.55],[2.4,-1.6,-1.6],[2.7,-0.95,-1.6]],function(t){return t<.12?.55+t*2.6:(.87-.62*Math.pow((t-.12)/.88,1.4))},false,10);
 function abo(x,y,z){var d=Q.yolD(ABO,x,y,z,0.15);return d<0.25?d+0.04*(Q.fbm(x*2,y*2,z*2,2)-0.5):d}
 var YB=Q.yol([[-4.7,2.1,0.05],[-4,1.75,0.1],[-2.9,1.0,0.25],[-2.1,0.35,0.3]],0.27,false,8);
@@ -28,7 +28,7 @@ var DAL=Q.don([0,0.12,0.35],[-0.1,1.35,2.05]);
 /* sütunlar: dıştaki olukların karşısında, iç yüzde yuvarlak kas bantları */
 var SY=[];for(i=0;i<16;i++){var a2=i/16*2*Math.PI;SY.push([1.15+3.2*Math.cos(a2),-0.25+0.22*Math.sin(2*a2)+0.15*Math.cos(a2),0.5+1.6*Math.sin(a2)])}
 var SU=[Q.yol(SY,0.2,true,4)],SA=[],SO=[];for(i=0;i<=8;i++){b=-1.6+i/8*3.2;SA.push([3.15,-0.3+1.75*Math.cos(b)*0.9,0.5+1.6*Math.sin(b)]);SO.push([-0.6,-0.3-1.25*Math.cos(b)*0.9,0.5+1.55*Math.sin(b)])}SU.push(Q.yol(SA,0.17,false,4),Q.yol(SO,0.2,false,4));
-var MA=window.sg3Model;MA("mide",{gercekci:true,ad:"Dört mide bölmesi",hedef:[0.5,-0.5,-0.2],uzak:16,yaw:0.55,pitch:0.18,kesZ:0.45,kesFark:2.1,h:0.075,
+var MA=window.sg3Model;MA("mide",{gercekci:true,ad:"Dört mide bölmesi",hedef:[0.5,-0.5,-0.2],uzak:16,yaw:0.55,pitch:0.18,kesZ:0.45,kesFark:2.3,h:0.075,
  bakis:[{ad:"Sol yan",yaw:0.55,pitch:0.18},{ad:"Sağ yan",yaw:Math.PI-0.45,pitch:0.15,uzak:18,hedef:[0.2,-0.6,-0.4]},{ad:"İçi",yaw:0.2,pitch:0.12,kes:true}],
  not:"Anatomi kitaplarındaki gibi üç bakış: sol yan (işkembe, börkenek, dalak), sağ yan (kırkbayır, şirden, onikiparmak bağırsağı) ve açılmış iç görünüm. Yemin yolu: yemek borusu → börkenek–işkembe (karıştırma ve mayalanma) → börkenek → kırkbayır → şirden → bağırsak. Kitaplardaki gibi işkembe içi boş gösterilir; İçerik düğmesi yem tabakalarını (gaz, lif yatağı, sıvı) ekler. Renkli düğmesi her bölmeyi ayrı renkle gösterir.",
  parca:[
@@ -36,16 +36,16 @@ var MA=window.sg3Model;MA("mide",{gercekci:true,ad:"Dört mide bölmesi",hedef:[
   sdf:function(x,y,z){return Q.yolD(YB,x,y,z)},renk:"#c79189",ogret:"#d8c27a",doku:"kas",olcek:5,derin:.25,puruz:.38},
  {ad:"İşkembe",ac:"En büyük bölme; yetişkin sığırda 100–150 litre alır ve karnın sol yarısını doldurur. Dıştan boyuna oluklarla üst (sırt) ve alt (karın) keseye, arkada taç oluklarla üst ve alt kör keselere ayrılır; önde börkeneğe açılan ön kese vardır. Oluklarda yağ birikir. İç yüzü yem emen tüylerle (papilla) kaplıdır: karın tarafında ve kör keselerde sık ve uzun, sırt tavanında seyrektir. Sol açlık çukurunda elle hissedilen yer üst kesedir.",kes:1,et:[1.4,2.25,0.5],
   kutu:[[-2.9,-2.75,-1.5],[5.3,2.45,2.5]],sdf:duvR,icMi:tuy,
-  renk:"#c4a090",ogret:"#6aa84f",doku:"seroza",olcek:1.6,derin:.18,puruz:.36,renk2:"#6e5532",doku2:"tuy",olcek2:13,derin2:1.0,puruz2:.55,kesRenk:"#b07d70"},
+  renk:"#c4a090",ogret:"#6aa84f",doku:"seroza",olcek:1.6,derin:.18,puruz:.36,renk2:"#6b5b45",doku2:"tuy",olcek2:13,derin2:1.0,puruz2:.55,kesRenk:"#b07d70"},
  {ad:"Börkenek",ac:"İşkembenin önündeki, en küçük bölme. İç yüzü bal peteği gibi dört-altı köşeli gözlerle kaplıdır. Yemi inceliğine göre ayırır; yutulan tel ve çivi dibinde toplanır. Hemen önünde diyafram, onun önünde kalp vardır.",kes:1,et:[-3.6,-1.9,0.3],
   kutu:[[-3.8,-2.1,-0.8],[-1.4,0.2,1.4]],h:0.06,sdf:function(x,y,z){return Q.duvar(retik(x,y,z),0.11)},icMi:function(x,y,z){return retik(x,y,z)<-0.055},
-  renk:"#b99486",ogret:"#e07a5f",doku:"seroza",olcek:1.6,derin:.18,renk2:"#7d6a52",doku2:"petek",olcek2:4.2,derin2:1.1,puruz2:.6,kesRenk:"#a8786c"},
+  renk:"#b99486",ogret:"#e07a5f",doku:"seroza",olcek:1.6,derin:.18,renk2:"#8a7a62",doku2:"petek",olcek2:4.2,derin2:1.6,puruz2:.5,kesRenk:"#a8786c"},
  {ad:"Kırkbayır",ac:"Top biçimli üçüncü bölme; hayvanın sağ tarafında, börkenek ile şirden arasındadır. İçi kitap sayfası gibi yapraklarla doludur. Yemin suyunu emer, iri parçaları geri tutar.",kes:2,et:[-1.9,0.75,-1.7],
-  kutu:[[-2.6,-1.65,-2.65],[-0.5,0.45,-0.65]],h:0.05,sdf:function(x,y,z){return Q.duvar(omas(x,y,z),0.09)},icMi:function(x,y,z){return omas(x,y,z)<-0.045},
-  renk:"#a87c70",ogret:"#3d85c6",doku:"seroza",olcek:1.8,derin:.2,renk2:"#5c4632",doku2:"tanecik",olcek2:9,derin2:.5,kesRenk:"#93685a"},
+  kutu:[[-2.7,-1.75,-2.9],[-0.3,0.55,-0.8]],h:0.05,sdf:function(x,y,z){return Q.duvar(omas(x,y,z),0.09)},icMi:function(x,y,z){return omas(x,y,z)<-0.045},
+  renk:"#a87c70",ogret:"#3d85c6",doku:"seroza",olcek:1.8,derin:.2,renk2:"#6f7258",doku2:"tanecik",olcek2:9,derin2:.5,kesRenk:"#93685a"},
  {ad:"Şirden (asıl mide)",ac:"Asit ve sindirim sıvısı salgılayan dördüncü bölme; karnın tabanında, sağa yakın uzanır. Geniş dip ve gövde kısmının içinde 12–14 uzun, sarmal kıvrım vardır; mide kapısına (pilor) doğru daralır.",kes:2,et:[0.4,-3.5,-1.4],
   kutu:[[ABO.mn[0],ABO.mn[1],ABO.mn[2]],[ABO.mx[0],ABO.mx[1],ABO.mx[2]]],h:0.055,sdf:function(x,y,z){return Q.duvar(abo(x,y,z),0.09)},icMi:function(x,y,z){return abo(x,y,z)<-0.045},
-  renk:"#c99486",ogret:"#9b5de5",doku:"seroza",olcek:1.8,derin:.18,renk2:"#b9524c",doku2:"kivrim",olcek2:3.2,derin2:1.0,puruz2:.3,kesRenk:"#a8574f"},
+  renk:"#c99486",ogret:"#9b5de5",doku:"seroza",olcek:1.8,derin:.18,renk2:"#d9aa98",doku2:"kivrim",olcek2:2.6,derin2:1.1,puruz2:.28,kesRenk:"#c08a7c"},
  {ad:"Onikiparmak bağırsağı",ac:"Şirdenden çıkan yemin ince bağırsağa girdiği ilk bölüm. Mide kapısı (pilor) şirden ile burası arasındadır; sağ yandan önce yukarı, sonra geriye kıvrılır.",et:[1.3,1.25,-2.1],kutu:[DU.mn,DU.mx],h:0.045,
   sdf:function(x,y,z){return Q.yolD(DU,x,y,z)},renk:"#d4a596",ogret:"#f2a541",doku:"seroza",olcek:2.2,derin:.18},
  {ad:"Dalak (komşu organ)",ac:"Mideye ait değildir; kitaplarda sol yan görünümde işkembenin sırt kesesinin ön-üst yüzüne yapışık, yassı, mor-gri bir organ olarak gösterilir. Kanı süzer.",et:[-0.6,2.25,2.6],kutu:[[-1.3,0.6,1.75],[1.1,2.15,2.45]],h:0.04,
@@ -62,7 +62,7 @@ var MA=window.sg3Model;MA("mide",{gercekci:true,ad:"Dört mide bölmesi",hedef:[
  {ad:"Börkenek oluğu",ac:"Yemek borusu ağzından kırkbayır ağzına inen, iki kalın dudaklı oluk. Emen buzağıda dudaklar kapanıp boru oluşturur; süt işkembeye düşmeden doğrudan kırkbayır üzerinden şirdene akar.",ic:1,kes:1,et:[-2.1,-0.2,1.6],
   kutu:[[-2.5,-0.9,-1.0],[-1.5,0.6,0.4]],h:0.04,sdf:function(x,y,z){return Math.min(Q.yolD(DD[0],x,y,z),Q.yolD(DD[1],x,y,z))},renk:"#a7836c",ogret:"#ff6f91",doku:"kas",olcek:8,derin:.3,puruz:.45,kesRenk:"#9a6c5c"},
  {ad:"Kırkbayır yaprakları",ac:"Kırkbayırın içini dolduran, dört boyda dizilmiş ince yapraklar (büyük, orta, küçük, en küçük sırayla). Yem bu yaprakların arasında sıkışır; suyu ve tuzları emilir. Yaprakların serbest kenarı ortadaki kanala bakar.",ic:2,kes:2,et:[-1.55,-0.55,-0.4],
-  kutu:[[-2.5,-1.55,-2.55],[-0.6,0.35,-0.75]],h:0.028,sdf:function(x,y,z){var w=omas(x,y,z),r=w+0.07,q=x+1.55,n=Math.round(q/0.11),m=q-0.11*n,dz=[0.85,0.15,0.38,0.15,0.6,0.15,0.38,0.15][((n%8)+8)%8];return Math.max(r,Math.abs(m)-0.02,-(w+dz))},
-  renk:"#6a523a",ogret:"#5b8def",doku:"tanecik",olcek:12,derin:.6,puruz:.6,kesRenk:"#5e4632"}
+  kutu:[[-2.6,-1.65,-2.8],[-0.4,0.45,-0.9]],h:0.03,sdf:function(x,y,z){var w=omas(x,y,z),r=w+0.07,q=x+1.5,n=Math.round(q/0.11),m=q-0.11*n,dz=[0.85,0.15,0.38,0.15,0.6,0.15,0.38,0.15][((n%8)+8)%8];return Math.max(r,Math.abs(m)-0.02,-(w+dz))},
+  renk:"#767a5c",ogret:"#5b8def",doku:"tanecik",olcek:12,derin:.6,puruz:.5,kesRenk:"#6a6c52"}
  ]});
 })();
