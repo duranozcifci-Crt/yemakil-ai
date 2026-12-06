@@ -151,7 +151,7 @@ function sgKart(h){var dz=dozKutu(h.k);
   +"<h4>Belirtileri</h4><h5>Erken dönem</h5>"+ul(h.be)+"<h5>İlerlemiş dönem</h5>"+ul(h.bi)
   +"<h4>Nasıl anlaşılır?</h4><h5>Çiftlikte</h5>"+ul(h.tc)+(h.k!=="kuduz"&&h.sg&&(h.sg.salya||h.sg.sinir)?'<p class="zo kdz"><b>Dikkat:</b> '+esc(window.SG_KUDUZ_UYARI)+"</p>":"")+"<h5>Veteriner hekimin testleri</h5>"+ul(h.tv)
   +"<h4>Tedavi süreci</h4><ol>"+(h.su||[]).map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ol>"
-  +"<h4>Tedavi yöntemleri</h4>"+(h.yo||[]).map(function(y){return '<div class="ty"><b>'+esc(y[0])+'</b> <span class="rz is">'+esc(KIM[y[1]]||y[1])+"</span><div>"+esc(y[2])+"</div></div>"}).join("")
+  +"<h4>Tedavi yöntemleri</h4>"+(h.yo||[]).map(function(y){return '<div class="ty"><b>'+esc(y[0])+'</b> <span class="rz is">'+esc(KIM[y[1]]||y[1])+"</span><div>"+esc(y[2])+"</div>"+(y[3]?'<ul class="tyl">'+y[3].map(function(m){return "<li>"+esc(m)+"</li>"}).join("")+"</ul>":"")+"</div>"}).join("")
   +(dz||'<p class="mu sm">Doz için veteriner hekiminize ve ürünün prospektüsüne bakın.</p>')
   +"<h4>Korunma</h4>"+ul(h.ko)+(h.ye?"<h4>Yemle ilişkisi</h4><p>"+esc(h.ye)+"</p>":"")
   +'<h4 class="bad">Acil işaretler — hemen veteriner hekimi arayın</h4>'+ul(h.ac)
