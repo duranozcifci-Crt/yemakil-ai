@@ -71,9 +71,9 @@ function kur(k){var M=MODEL[k],cv=$("sg3C"),gl=cv.getContext("webgl",{antialias:
  return {k:k,M:M,gl:gl,pr:pr,cv:cv,parts:parts,bg:bg,yaw:M.yaw,pitch:M.pitch,uzak:M.uzak,hedef:M.hedef.slice(),kes:false,sec:-1,P:{},oyna:0,
   u:{PV:gl.getUniformLocation(pr,"uPV"),V:gl.getUniformLocation(pr,"uV"),C:gl.getUniformLocation(pr,"uC"),K:gl.getUniformLocation(pr,"uK"),Pick:gl.getUniformLocation(pr,"uPick"),Sel:gl.getUniformLocation(pr,"uSel")},
   a:{P:gl.getAttribLocation(pr,"aP"),N:gl.getAttribLocation(pr,"aN")}}}
-function kamera(){var cp=Math.cos(S.pitch),U=S.uzak*Math.max(1,S.cv.height/S.cv.width*0.9),e=[S.hedef[0]+U*Math.sin(S.yaw)*cp,S.hedef[1]+U*Math.sin(S.pitch),S.hedef[2]+U*Math.cos(S.yaw)*cp];var V=lookAt(e,S.hedef,[0,1,0]);S.V=V;S.PV=mul(persp(.6,S.cv.width/S.cv.height,.08,120),V.m);return S.PV}
+function kamera(){var cp=Math.cos(S.pitch),U=S.uzak*Math.max(1,S.cv.height/S.cv.width*0.9),e=[S.hedef[0]+U*Math.sin(S.yaw)*cp,S.hedef[1]+U*Math.sin(S.pitch),S.hedef[2]+U*Math.cos(S.yaw)*cp];S.goz=e;var V=lookAt(e,S.hedef,[0,1,0]);S.V=V;S.PV=mul(persp(.6,S.cv.width/S.cv.height,.08,120),V.m);return S.PV}
 function gorunur(o){return !o.p.ic||S.kes}
-function ciz(pick){var gl=S.gl;gl.viewport(0,0,S.cv.width,S.cv.height);if(pick)gl.clearColor(1,1,1,1);else gl.clearColor(S.bg[0],S.bg[1],S.bg[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
+function ciz(pick){if(S.R){kamera();window.sg3Gercek.ciz(S,pick,gorunur);if(!pick)etiket();return}var gl=S.gl;gl.viewport(0,0,S.cv.width,S.cv.height);if(pick)gl.clearColor(1,1,1,1);else gl.clearColor(S.bg[0],S.bg[1],S.bg[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
  gl.uniformMatrix4fv(S.u.PV,false,kamera());gl.uniformMatrix4fv(S.u.V,false,S.V.m);gl.uniform1f(S.u.Pick,pick?1:0);
  S.parts.forEach(function(o){if(!gorunur(o))return;var kz=typeof o.p.kz==="number"?o.p.kz:(o.p.kes===2?S.M.kesZ-2.1:S.M.kesZ);
   gl.uniform2f(S.u.K,S.kes&&o.p.kes?1:0,kz);
@@ -90,17 +90,26 @@ function ortBak(){if(!S)return;var gl=S.gl,r=S.cv.getBoundingClientRect(),d=S.cv
   var sx=Math.round((x/w*.5+.5)*S.cv.width),sy=Math.round((y/w*.5+.5)*S.cv.height);if(sx<0||sy<0||sx>=S.cv.width||sy>=S.cv.height)return;gl.readPixels(sx,sy,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
   var id=px[1]===0&&px[0]>0?px[0]-1:-1;if(id>=0&&id!==o.i)o.ort=true});ciz(false)}
 function boyut(){if(!S)return;var r=S.cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);S.cv.width=Math.max(2,Math.round(r.width*d));S.cv.height=Math.max(2,Math.round(r.height*d));iste()}
-function bilgi(i){S.sec=i;var o=S.parts[i],b=$("sg3B");b.innerHTML=o?"<b>"+(i+1)+". "+esc(o.p.ad)+"</b><p>"+esc(o.p.ac)+"</p>":'<p class="mu sm">Tek parmakla çevirin, iki parmakla büyütün ya da kaydırın; yaklaştıkça içine girersiniz. Bir parçaya ya da numaraya dokununca açıklaması burada görünür. <b>Kesit</b> düğmesi duvarı açıp içini gösterir.</p><p class="mu sm">'+esc(S.M.not)+" Basit hacimlerle kurulmuş şematik modeldir; ölçekli değildir.</p>";iste()}
+function bilgi(i){S.sec=i;var o=S.parts[i],b=$("sg3B");b.innerHTML=o?"<b>"+(i+1)+". "+esc(o.p.ad)+"</b><p>"+esc(o.p.ac)+"</p>":'<p class="mu sm">Tek parmakla çevirin, iki parmakla büyütün ya da kaydırın; yaklaştıkça içine girersiniz. Bir parçaya ya da numaraya dokununca açıklaması burada görünür. <b>Kesit</b> düğmesi duvarı açıp içini gösterir.</p><p class="mu sm">'+esc(S.M.not)+(S.M.gercekci?" Gerçek organ biçimi ve dokusu örnek alınarak kodla çizilmiştir; ölçüler yaklaşıktır.":" Basit hacimlerle kurulmuş şematik modeldir; ölçekli değildir.")+"</p>";iste()}
 function sec(cx,cy){var r=S.cv.getBoundingClientRect(),d=S.cv.width/r.width,px=new Uint8Array(4);ciz(true);S.gl.readPixels(Math.round((cx-r.left)*d),Math.round((r.bottom-cy)*d),1,1,S.gl.RGBA,S.gl.UNSIGNED_BYTE,px);ciz(false);return px[1]===0&&px[0]>0&&px[0]<=S.parts.length?px[0]-1:-1}
 function iki(){var K=Object.keys(S.P);if(K.length<2)return null;var a=S.P[K[0]],b=S.P[K[1]];return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
 function yakin(f){S.uzak=Math.min(40,Math.max(0.6,S.uzak/f));iste()}
 function ac(k){var el=$("sg3"),M=MODEL[k];if(!el||!M)return false;
  el.innerHTML='<div class="antu"><b>'+esc(M.ad)+'</b><button type="button" data-s3="k" aria-pressed="false" class="s3k">Kesit</button><button type="button" data-s3="0" aria-label="Baştan">⟲</button><button type="button" data-s3="x" aria-label="Kapat">✕</button></div><div class="s3y" id="sg3Y"><canvas id="sg3C"></canvas></div><div id="sg3B"></div>';
- el.hidden=false;document.documentElement.style.overflow="hidden";S=kur(k);
+ el.hidden=false;document.documentElement.style.overflow="hidden";if(M.gercekci&&window.sg3Gercek)return acG(k,M);S=kur(k);
  if(!S){$("sg3Y").innerHTML='<p class="uy" style="margin:12px">Bu telefonun tarayıcısı 3 boyutlu çizimi desteklemiyor. Ayrıntılı çizimleri kullanabilirsiniz.</p>';return false}
  var Y=$("sg3Y");S.parts.forEach(function(o){var b=document.createElement("button");b.type="button";b.className="s3e";b.textContent=o.i+1;b.setAttribute("data-s3e",o.i);b.setAttribute("aria-label",o.p.ad);Y.appendChild(b);o.el=b});
  boyut();bilgi(-1);return true}
-function kapat(){var el=$("sg3");if(el){el.hidden=true;el.innerHTML=""}document.documentElement.style.overflow="";if(S){var x=S.gl.getExtension("WEBGL_lose_context");if(x)try{x.loseContext()}catch(e){}}S=null}
+/* gerçekçi model (saglik3g.js): yüzey telefonda hazırlanır, sonra çizilir */
+var acSira=0;
+function acG(k,M){var cv=$("sg3C"),gl=cv.getContext("webgl",{antialias:true,alpha:false})||cv.getContext("experimental-webgl"),R=gl&&window.sg3Gercek.program(gl),no=++acSira;
+ if(!R){$("sg3Y").innerHTML='<p class="uy" style="margin:12px">Bu telefonun tarayıcısı 3 boyutlu çizimi desteklemiyor. Ayrıntılı çizimleri kullanabilirsiniz.</p>';return false}
+ var b=$("sg3B");b.innerHTML='<p><b>Model hazırlanıyor…</b> <span id="sg3Yz">%0</span></p><p class="mu sm">İlk açılışta birkaç saniye sürer; sonra hızlı açılır.</p>';
+ window.sg3Gercek.hazirla(k,M,function(f){var z=$("sg3Yz");if(z&&no===acSira)z.textContent="%"+Math.round(f*100)},function(mesh){if(no!==acSira||$("sg3").hidden)return;
+  S={k:k,M:M,gl:gl,R:R,cv:cv,parts:window.sg3Gercek.tampon(gl,M,mesh),bg:renk("var(--bg)"),yaw:M.yaw,pitch:M.pitch,uzak:M.uzak,hedef:M.hedef.slice(),kes:false,sec:-1,P:{},oyna:0};
+  var Y=$("sg3Y");S.parts.forEach(function(o){var bt=document.createElement("button");bt.type="button";bt.className="s3e";bt.textContent=o.i+1;bt.setAttribute("data-s3e",o.i);bt.setAttribute("aria-label",o.p.ad);Y.appendChild(bt);o.el=bt});
+  boyut();bilgi(-1)});return true}
+function kapat(){acSira++;var el=$("sg3");if(el){el.hidden=true;el.innerHTML=""}document.documentElement.style.overflow="";if(S){var x=S.gl.getExtension("WEBGL_lose_context");if(x)try{x.loseContext()}catch(e){}}S=null}
 document.addEventListener("pointerdown",function(e){if(!S||!e.target.closest||e.target.id!=="sg3C")return;S.P[e.pointerId]={x:e.clientX,y:e.clientY};S.oyna=0;S.iki=iki();try{S.cv.setPointerCapture(e.pointerId)}catch(x){}});
 document.addEventListener("pointermove",function(e){if(!S||!S.P[e.pointerId])return;var p=S.P[e.pointerId],dx=e.clientX-p.x,dy=e.clientY-p.y,n=Object.keys(S.P).length;S.oyna+=Math.abs(dx)+Math.abs(dy);p.x=e.clientX;p.y=e.clientY;
  if(n===1){S.yaw-=dx*0.009;S.pitch=Math.max(-1.45,Math.min(1.45,S.pitch+dy*0.009));iste()}
