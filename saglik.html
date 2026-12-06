@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-saglik-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-saglik.png">
 <link rel="manifest" href="manifest-saglik.json"><title>YemAkıl Sağlık</title>
-<script src="yedek.js?v=246"></script>
+<script src="yedek.js?v=247"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1eeef;--card:#fdfcfc;--tx:#1f1a1c;--mu:#6a6064;--ac:#ff3b5c;--on:#fff;--bd:#d9d0d3;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -122,11 +122,15 @@ ol.anp li:before{counter-increment:anp;content:counter(anp);position:absolute;le
 .s3e:after{content:"";position:absolute;inset:-10px}.s3e.sec{background:var(--ac);color:var(--on)}
 #sg3B{flex:none;margin-top:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;max-height:34vh;overflow:auto;font-size:14.5px}#sg3B p{margin:4px 0 0}#sg3B>b{color:var(--ac)}
 .anh{text-align:left;margin-top:6px}.anip{margin:8px 2px}
+#sgGr{position:fixed;inset:0;z-index:42;background:var(--bg);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px))}
+.gry{flex:1;min-height:0;border-radius:12px;overflow:hidden;background:#1b1b1b}.gry iframe{width:100%;height:100%;border:0;display:block}.grk{display:flex;align-items:center;padding:16px;color:#eee}
+#sgGrB{flex:none;margin-top:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;font-size:14px}#sgGrB p{margin:3px 0}#sgGrB a{color:var(--ac)}
+.grb{display:block;width:100%;text-align:left;margin-top:6px}.grb b{display:block}.grb small{display:block;font-weight:400;opacity:.85;margin-top:2px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body><main>
-<h1 aria-label="YemAkıl Sağlık" style="display:flex;align-items:center;gap:10px"><img src="icon-saglik-192.png" width="64" height="64" alt="yemakıl Sağlık" style="border-radius:14px"><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v246</span></h1>
+<h1 aria-label="YemAkıl Sağlık" style="display:flex;align-items:center;gap:10px"><img src="icon-saglik-192.png" width="64" height="64" alt="yemakıl Sağlık" style="border-radius:14px"><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v247</span></h1>
 <div id="sgBant" role="alert" hidden></div>
 <section id="t-asi"></section>
 <section id="t-has" hidden></section>
@@ -145,13 +149,14 @@ ol.anp li:before{counter-increment:anp;content:counter(anp);position:absolute;le
 </nav>
 <div id="sgMsg" role="status" hidden></div>
 <div id="sg3" role="dialog" aria-label="3 boyutlu model" hidden></div>
+<div id="sgGr" role="dialog" aria-label="Gerçek organ modeli" hidden></div>
 <div id="anTam" role="dialog" aria-label="Çizimi büyüterek incele" hidden></div>
 <div id="sgSoz" role="dialog" aria-label="Terim açıklaması" hidden></div>
-<script src="saglikv.js?v=246"></script>
-<script src="saglika.js?v=246"></script>
-<script src="saglikc.js?v=246"></script>
-<script src="saglik3.js?v=246"></script>
-<script src="saglik3m.js?v=246"></script>
-<script src="saglikm.js?v=246"></script>
+<script src="saglikv.js?v=247"></script>
+<script src="saglika.js?v=247"></script>
+<script src="saglikc.js?v=247"></script>
+<script src="saglik3.js?v=247"></script>
+<script src="saglik3m.js?v=247"></script>
+<script src="saglikm.js?v=247"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body></html>
