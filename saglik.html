@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-saglik-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-saglik.png">
 <link rel="manifest" href="manifest-saglik.json"><title>YemAkıl Sağlık</title>
-<script src="yedek.js?v=240"></script>
+<script src="yedek.js?v=245"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1eeef;--card:#fdfcfc;--tx:#1f1a1c;--mu:#6a6064;--ac:#ff3b5c;--on:#fff;--bd:#d9d0d3;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -77,20 +77,62 @@ table.c{font-size:13px}table.c th,table.c td{padding:8px 6px;border-bottom:1px s
 :root[data-theme="dark"] #sgBant{color:#1a0503}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #sgBant{color:#1a0503}}
 #sgNav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:0 0 env(safe-area-inset-bottom,0px)}
-#sgNav button{flex:1 1 0;min-width:0;min-height:58px;border:0;background:none;color:var(--mu);font:500 12px inherit;font-family:inherit;padding:6px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-top:3px solid transparent}
+#sgNav button{flex:1 1 0;min-width:0;min-height:58px;border:0;background:none;color:var(--mu);font:500 11px inherit;font-family:inherit;padding:6px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-top:3px solid transparent}
 #sgNav button.on{color:var(--ac);font-weight:600;border-top-color:var(--ac)}
 #sgNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #sgMsg{position:fixed;left:14px;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--tx);color:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;text-align:center}
+.tz{border-bottom:1.5px dotted var(--ac);cursor:pointer}
+#sgSoz{position:fixed;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:31;max-width:620px;margin:0 auto;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:15px;max-height:55vh;overflow:auto}
+#sgSoz b{font-size:16px;color:var(--ac)}#sgSoz p{margin:6px 0 4px}#sgSoz .btn{margin-top:6px;padding:8px}
+.szs{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0}.szs p{margin:4px 0 0;font-size:14.5px}
+.ank{padding:8px}.ansv{width:100%;height:auto;display:block}.anc{background:var(--bg);border-radius:10px;padding:6px}
+.an-govde{fill:var(--bg);stroke:var(--mu);stroke-width:2;stroke-linejoin:round}.an-arka path{fill:var(--bd);stroke:var(--mu);stroke-width:1.5;stroke-linejoin:round}
+.an-cizgi{fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round}.an-boru{stroke-dasharray:3 3;stroke-width:1.4}.an-goz{fill:var(--mu)}
+.an-org path,.an-org circle{fill:color-mix(in srgb,var(--ac) 24%,transparent);stroke:var(--ac);stroke-width:1.5;cursor:pointer}.an-org.sab path,.an-org.sab circle{cursor:default}
+.an-org .sec{fill:var(--ac)}.an-ic path{fill:none;stroke:var(--ac);stroke-width:1;opacity:.6;pointer-events:none}
+.an-ok{fill:none;stroke:var(--tx);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1 4}
+.an-yz text{font:600 11px "IBM Plex Sans",system-ui,sans-serif;fill:var(--tx)}.an-yz text.k{font-weight:400;fill:var(--mu)}
+.an-no g{cursor:pointer}.an-no .vur{fill:transparent}.an-no .bal{fill:var(--card);stroke:var(--ac);stroke-width:1.5}.an-no text{font:600 9.5px "IBM Plex Sans",system-ui,sans-serif;fill:var(--tx);text-anchor:middle;pointer-events:none}
+.an-no .sec .bal{fill:var(--ac)}.an-no .sec text{fill:var(--on)}
+.anl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}.anl .ch{border-radius:10px;text-align:left;padding:6px 8px;line-height:1.2;font-size:13px;display:flex;align-items:center;gap:6px;min-width:0}
+.anl .ch i{flex:none;font-style:normal;font-weight:600;font-size:11px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ac);display:flex;align-items:center;justify-content:center}.anl .ch.on i{border-color:var(--on)}
+.an3{background:var(--bg);border-radius:12px;padding:6px;margin:4px 0 8px}
+.an3 .n1{fill:var(--card);stroke:var(--mu);stroke-width:1.6;stroke-linejoin:round}.an3 .n2{fill:var(--bd);stroke:var(--mu);stroke-width:1.4;stroke-linejoin:round}.an3 .n3{fill:var(--mu);stroke:none}
+.an3 .k1{fill:color-mix(in srgb,var(--ac) 16%,var(--card));stroke:var(--ac);stroke-width:1.4;stroke-linejoin:round}.an3 .k2{fill:color-mix(in srgb,var(--ac) 38%,var(--card));stroke:var(--ac);stroke-width:1.4;stroke-linejoin:round}.an3 .k3{fill:color-mix(in srgb,var(--ac) 68%,var(--card));stroke:var(--ac);stroke-width:1.2;stroke-linejoin:round}.an3 .k4{fill:var(--ac);stroke:none}
+.an3 .golge{fill:#000;opacity:.16;stroke:none}.an3 .isik{fill:#fff;opacity:.22;stroke:none}
+.an3 .cz{fill:none;stroke:var(--mu);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.an3 .czk{fill:none;stroke:var(--ac);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}.an3 .czi{fill:none;stroke:var(--tx);stroke-width:1;stroke-linecap:round;opacity:.55}
+.an3 .okk{fill:none;stroke:var(--tx);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.an3 .kl{fill:none;stroke:var(--tx);stroke-width:.9;opacity:.75}
+.an3 .et circle{fill:var(--tx);stroke:var(--bg);stroke-width:1.5}.an3 .et text{font:700 10px "IBM Plex Sans",system-ui,sans-serif;fill:var(--bg);text-anchor:middle}
+.an3 text.yz{font:500 10px "IBM Plex Sans",system-ui,sans-serif;fill:var(--mu)}
+ol.anp{list-style:none;padding:0;margin:4px 0 8px;counter-reset:anp}ol.anp li{position:relative;padding:4px 0 4px 30px;margin:0;border-top:1px solid var(--bd)}ol.anp li:first-child{border-top:0}
+ol.anp li:before{counter-increment:anp;content:counter(anp);position:absolute;left:0;top:5px;width:21px;height:21px;border-radius:50%;background:var(--tx);color:var(--card);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.anbg{padding:6px 0;border-top:1px solid var(--bd)}.anbg:first-of-type{border-top:0}.anbg b{color:var(--ac)}
+.an3[data-antam]{cursor:zoom-in}
+#anTam{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px))}
+.antu{display:flex;align-items:center;gap:6px;margin-bottom:6px}.antu b{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.antu button{flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:20px;font-weight:600}
+.anty{flex:1;min-height:0;margin:0;padding:0;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}.anty svg{width:100%;height:100%;display:block}
+.anty .et{cursor:pointer}.an3 .et.sec circle{fill:var(--ac)}.an3 .et.sec text{fill:var(--on)}
+#anTamB{flex:none;margin-top:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;max-height:32vh;overflow:auto;font-size:14.5px}#anTamB p{margin:4px 0 0}#anTamB b{color:var(--ac)}
+#sg3{position:fixed;inset:0;z-index:41;background:var(--bg);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px))}
+.antu .s3k{width:auto;padding:0 14px;font-size:15px}.antu .s3k.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.s3y{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}.s3y canvas{width:100%;height:100%;display:block;touch-action:none}
+.s3e{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--bg);background:var(--tx);color:var(--bg);font:700 12px inherit;font-family:inherit;line-height:1}
+.s3e:after{content:"";position:absolute;inset:-10px}.s3e.sec{background:var(--ac);color:var(--on)}
+#sg3B{flex:none;margin-top:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;max-height:34vh;overflow:auto;font-size:14.5px}#sg3B p{margin:4px 0 0}#sg3B>b{color:var(--ac)}
+.anh{text-align:left;margin-top:6px}.anip{margin:8px 2px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body><main>
-<h1 aria-label="YemAkıl Sağlık" style="display:flex;align-items:center;gap:10px"><img src="icon-saglik-192.png" width="64" height="64" alt="yemakıl Sağlık" style="border-radius:14px"><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v240</span></h1>
+<h1 aria-label="YemAkıl Sağlık" style="display:flex;align-items:center;gap:10px"><img src="icon-saglik-192.png" width="64" height="64" alt="yemakıl Sağlık" style="border-radius:14px"><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v245</span></h1>
 <div id="sgBant" role="alert" hidden></div>
 <section id="t-asi"></section>
 <section id="t-has" hidden></section>
 <section id="t-bel" hidden></section>
 <section id="t-acil" hidden></section>
+<section id="t-ana" hidden></section>
 <section id="t-def" hidden></section>
 </main>
 <nav id="sgNav" role="tablist" aria-label="Bölümler">
@@ -98,10 +140,17 @@ table.c{font-size:13px}table.c th,table.c td{padding:8px 6px;border-bottom:1px s
 <button type="button" role="tab" data-tab="has"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11M9 8h6"/></svg>Hastalıklar</button>
 <button type="button" role="tab" data-tab="bel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Belirti</button>
 <button type="button" role="tab" data-tab="acil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17h-19zM12 10v4.5M12 17.5v.5"/></svg>Acil</button>
+<button type="button" role="tab" data-tab="ana"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.2a4.3 4.3 0 017.5 2.6C19.5 15.4 12 20 12 20zM6 12h3l1.5-3 2.5 6 1.500-3H18"/></svg>Anatomi</button>
 <button type="button" role="tab" data-tab="def"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 012 2v16H7a2 2 0 01-2-2V5a2 2 0 012-2zM9 8h6M9 12h6M9 16h4"/></svg>Defter</button>
 </nav>
 <div id="sgMsg" role="status" hidden></div>
-<script src="saglikv.js?v=240"></script>
-<script src="saglikm.js?v=240"></script>
+<div id="sg3" role="dialog" aria-label="3 boyutlu model" hidden></div>
+<div id="anTam" role="dialog" aria-label="Çizimi büyüterek incele" hidden></div>
+<div id="sgSoz" role="dialog" aria-label="Terim açıklaması" hidden></div>
+<script src="saglikv.js?v=245"></script>
+<script src="saglika.js?v=245"></script>
+<script src="saglikc.js?v=245"></script>
+<script src="saglik3.js?v=245"></script>
+<script src="saglikm.js?v=245"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body></html>
