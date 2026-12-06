@@ -138,7 +138,7 @@ var FS=[
 " float ic=step(.5,vA.y);vec4 D=mix(uD,uD2,ic);vec3 base=lin(mix(uC,uC2,ic));",
 " vec3 p=vW*D.z;float e=.07;float h0=yuk(p,D.x);",
 " if(D.x>.5){vec3 g=vec3(yuk(p+vec3(e,0.,0.),D.x)-h0,yuk(p+vec3(0.,e,0.),D.x)-h0,yuk(p+vec3(0.,0.,e),D.x)-h0)/e;N=normalize(N-D.y*(g-dot(g,N)*N));}",
-" vec3 alb=boya(base,p,D.x,h0);if(D.x>4.5&&D.x<5.5){float f=smoothstep(.8,.55,vA.x);alb=mix(alb,lin(vec3(.97,.9,.68))*(.9+.2*fbm(p*4.))/max(vA.x,.5),f*.9);}float ao=vA.x*mix(.72,1.,h0);",
+" vec3 alb=boya(base,p,D.x,h0);if(D.x>4.5&&D.x<5.5){float f=smoothstep(.8,.5,vA.x)*smoothstep(.35,.6,fbm(p*1.7+vec3(4.,7.,1.)));alb=mix(alb,lin(vec3(.97,.9,.68))*(.9+.2*fbm(p*4.))/max(vA.x,.5),f*.9);}float ao=vA.x*mix(.72,1.,h0);",
 " float r=D.w;float a2=r*r*r*r;vec3 col=vec3(0.);",
 " vec3 Ls[3];Ls[0]=normalize(vec3(-.45,.75,.55));Ls[1]=normalize(vec3(.75,.15,.45));Ls[2]=normalize(vec3(.1,-.5,-.8));",
 " float Li[3];Li[0]=2.1;Li[1]=.75;Li[2]=.55;",

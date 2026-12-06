@@ -40,7 +40,7 @@ window.sg3Model("mide",{gercekci:true,ad:"Dört mide bölmesi",hedef:[0,-0.6,-0.
   renk:"#6b5d2e",doku:"kas",olcek:9,derin:.9,puruz:.75,kesRenk:"#62562c"},
  {ad:"Sıvı ve incelmiş yem",ac:"İşkembenin alt kısmındaki sulu karışım. Mikropların çoğu burada çalışır; yeterince incelen yem buradan börkeneğe ve kırkbayıra geçer.",ic:1,kes:1,et:[0.2,-1.9,2.35],
   kutu:[[-2.9,-2.7,-1.5],[5.1,-0.9,2.5]],sdf:function(x,y,z){return sx(rumen(x,y,z)+0.18,y+1.35,0.04)},
-  renk:"#4e4424",doku:"parlak",olcek:2,derin:.08,puruz:.16,kesRenk:"#4a4122"},
+  renk:"#4e4424",doku:"parlak",olcek:2,derin:.08,puruz:.34,kesRenk:"#4a4122"},
  {ad:"İşkembe sütunu (kas bandı)",ac:"İşkembeyi keselere ayıran kalın kas bantları. Kasılarak içeriği karıştırır ve gazı yemek borusuna doğru iter.",ic:1,kes:1,et:[3.9,-0.15,1.2],
   kutu:[[-2.6,-0.6,-1.4],[4.9,0.2,2.4]],sdf:function(x,y,z){var r=rumen(x,y,z);return sx(sx(Q.duvar(r+0.1,0.55),Math.abs(y+0.2)-0.13,0.06),-(x-0.3),0.3)},
   renk:"#7a5e3a",doku:"tuy",olcek:13,derin:.6,puruz:.55,kesRenk:"#a06a58"},
