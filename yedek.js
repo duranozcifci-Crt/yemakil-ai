@@ -6,7 +6,7 @@
    - IndexedDB yoksa ya da hata verirse program hiç etkilenmez (sessizce atlanır). */
 (function(){
 "use strict";
-var KEYS=["rasyon-v1","fiyat-v1","saglik-v1","siparis-v1"],AD={"rasyon-v1":"Rasyon","fiyat-v1":"Fiyatlar","saglik-v1":"Sağlık","siparis-v1":"Eski kayıtlar"};
+var KEYS=["rasyon-v1","fiyat-v1","saglik-v1","siparis-v1"],AD={"rasyon-v1":"Rasyon","fiyat-v1":"Fiyatlar","saglik-v1":"Sağlık","siparis-v1":""}; /* V239: kaldırılan Sipariş kaydı yedeklenir ama ekranda hiçbir adla görünmez (kullanıcı kararı 06.12.2026) */
 var DK="yemakil-yedek-durum",GK="yemakil-yedek-geri",DB="yemakil-yedek",SON=50,SAAT=48,GUN=60,BEKLE=2000,HAFTA=7*864e5;
 var CAP=25*1048576;
 var LS=null;try{LS=window.localStorage}catch(e){}
@@ -68,7 +68,7 @@ function isaretle(k){if(AD[k])bekleyen[AD[k]]=1;clearTimeout(zam);zam=setTimeout
 /* tur: oto | ilk | geri-oncesi | geri | dosya ; zorla: içerik aynı olsa da kaydet */
 function al(tur,not,zorla){clearTimeout(zam);zam=null;var ap=Object.keys(bekleyen);bekleyen={};
  try{var v=oku(),refs={},sz={},d=durum(),eski=d.son||{},deg=[];
-  Object.keys(v).forEach(function(k){var h=hash(v[k].s);refs[k]=h;sz[h]=v[k].s.length*2;if(eski[k]!==h)deg.push(AD[k])});
+  Object.keys(v).forEach(function(k){var h=hash(v[k].s);refs[k]=h;sz[h]=v[k].s.length*2;if(eski[k]!==h&&AD[k])deg.push(AD[k])});
   Object.keys(eski).forEach(function(k){if(!refs[k]&&AD[k])deg.push(AD[k])});
   if(!Object.keys(refs).length&&!zorla){if(deg.length){d.son={};durumYaz(d)}return Promise.resolve(null)}
   if(!deg.length&&!zorla)return Promise.resolve(null);
@@ -111,7 +111,7 @@ function oncekiSil(now){var e=null;try{e=JSON.parse(lsGet(OK_)||"null")}catch(x)
  L.forEach(function(k){if(/^(rasyon|fiyat|siparis|saglik)-v1-onceki$/.test(String(k))&&lsGet(k)!==null&&lsRem(k))n++});if(e!==null||lsGet(OK_)!==null)lsRem(OK_);return n}
 var DOLU="telefonun depolama alanı dolu. Kayıtlar değişmedi; yer açıp (eski fotoğraf, uygulama) yeniden deneyin.";
 function geriDon(id){return kayitGetir(id).then(function(r){if(!r)return {hata:"Bu yedek bulunamadı."};return parcalar(r.refs).then(function(v){if(!v||Object.keys(v).length<Object.keys(r.refs).length)return {hata:"Yedek okunamadı."};
-  return al("geri-oncesi","Geri dönmeden önceki hâl",true).then(function(onc){var vardi=KEYS.filter(function(k){return lsGet(k)!==null&&typeof v[k]!=="string"}).map(function(k){return AD[k]});
+  return al("geri-oncesi","Geri dönmeden önceki hâl",true).then(function(onc){var vardi=KEYS.filter(function(k){return lsGet(k)!==null&&typeof v[k]!=="string"}).map(function(k){return AD[k]}).filter(Boolean);
    if(!yukle(v,true,!!onc))return {hata:"Geri dönülemedi: "+DOLU};return al("geri",zaman(r.t)+" hâline dönüldü",true).then(function(){return {ok:true,oncesi:onc,t:r.t,bosalan:vardi}})})})})}
 /* yedek dosyası: yeni biçim / rasyonun "Yedek al" dosyası ({app:"YemAkil",S,ek}) / siparişin "Yedek al" dosyası ({app:"YemAkil-Siparis",sip}) */
 function dosyaCoz(txt){var o;try{o=JSON.parse(txt)}catch(e){return {hata:"Dosya okunamadı: YemAkıl yedek dosyası değil."}}if(!o||typeof o!=="object")return {hata:"Bu dosya bir YemAkıl yedeği değil."};
@@ -126,7 +126,7 @@ function dosyaCoz(txt){var o;try{o=JSON.parse(txt)}catch(e){return {hata:"Dosya 
  var ks=Object.keys(v);if(!ks.length)return {hata:"Bu dosya bir YemAkıl yedeği değil (içinde rasyon, fiyat ya da sağlık kaydı yok)."};
  var sg=v["saglik-v1"],ek=[];if(sg){ek.push((Array.isArray(sg.defter)?sg.defter.length:0)+" defter kaydı")}
  var r=v["rasyon-v1"];if(r){ek.unshift((Array.isArray(r.saved)?r.saved.length:0)+" kayıtlı rasyon")}
- return {veri:v,tarih:o.date||null,programlar:KEYS.filter(function(k){return v[k]}).map(function(k){return AD[k]}),ozet:ek.join(", ")}}
+ return {veri:v,tarih:o.date||null,programlar:KEYS.filter(function(k){return v[k]}).map(function(k){return AD[k]}).filter(Boolean),ozet:ek.join(", ")}}
 function dosyaYukle(c){if(!c||!c.veri)return Promise.resolve({hata:"Geçersiz yedek."});var v={};Object.keys(c.veri).forEach(function(k){v[k]=JSON.stringify(c.veri[k])});
  return al("geri-oncesi","Dosya yüklenmeden önceki hâl",true).then(function(onc){if(!yukle(v,false,!!onc))return {hata:"Yedek yüklenemedi: "+DOLU};return al("dosya","Yedek dosyasından yüklendi"+(c.tarih?" ("+new Date(c.tarih).toLocaleDateString("tr-TR")+" tarihli)":""),true).then(function(){return {ok:true,oncesi:onc}})})}
 
