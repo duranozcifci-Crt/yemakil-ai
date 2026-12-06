@@ -210,7 +210,7 @@ function anDetay(p){if(!p)return '<p class="mu sm anip">Çizimde bir numaraya ya
  var d3=(window.SG_AN3||{})[p.k];
  var hs=(p.h||[]).map(function(k){var h=window.SG_H.filter(function(x){return x.k===k})[0];return h?'<button type="button" class="btn l anh" data-anh="'+k+'">'+esc(h.n)+" ›</button>":""}).join("");
  return '<div class="kt anb" id="anD"><h3>'+(AN.indexOf(p)+1)+". "+esc(p.ad)+"</h3><h4>Nedir?</h4><p>"+esc(p.nd)+"</p><h4>Ne işe yarar?</h4>"+ul(p.is)+'<h4 class="ok">Sağlıklıyken</h4>'+ul(p.sg)+'<h4 class="bad">Şunlar görülürse dikkat</h4>'+ul(p.uy)+(p.not?'<p class="zo">'+esc(p.not)+"</p>":"")
-  +(d3?'<h4>Ayrıntılı çizim</h4><div class="an3">'+d3.svg+'</div><p class="mu sm">Şematik çizimdir; ölçekli değildir. Numaralar aşağıdaki listeyle aynıdır.</p><h4>Çizimdeki parçalar</h4><ol class="anp">'+d3.parca.map(function(x){return "<li><b>"+esc(x[0])+"</b> — "+esc(x[1])+"</li>"}).join("")+"</ol><h4>Nereyle bağlantılı?</h4>"+d3.bag.map(function(x){return '<div class="anbg"><b>'+esc(x[0])+"</b> — "+esc(x[1])+"</div>"}).join("")+"<h4>Daha ayrıntılı</h4>"+d3.derin.map(function(x){return "<p>"+esc(x)+"</p>"}).join(""):"")
+  +(d3?'<h4>Ayrıntılı çizim</h4><div class="an3" data-antam="'+p.k+'">'+d3.svg+'</div><button type="button" class="btn l" data-antam="'+p.k+'">Büyüt ve içinde gezin</button><p class="mu sm">Şematik çizimdir; ölçekli değildir. Numaralar aşağıdaki listeyle aynıdır.</p><h4>Çizimdeki parçalar</h4><ol class="anp">'+d3.parca.map(function(x){return "<li><b>"+esc(x[0])+"</b> — "+esc(x[1])+"</li>"}).join("")+"</ol><h4>Nereyle bağlantılı?</h4>"+d3.bag.map(function(x){return '<div class="anbg"><b>'+esc(x[0])+"</b> — "+esc(x[1])+"</div>"}).join("")+"<h4>Daha ayrıntılı</h4>"+d3.derin.map(function(x){return "<p>"+esc(x)+"</p>"}).join(""):"")
   +(p.ciz?'<h4>'+esc(p.cizAd)+'</h4><div class="anc">'+p.ciz+'</div>':"")
   +(hs?"<h4>Bu bölümle ilgili hastalıklar</h4>"+hs:"")+"</div>"}
 function sozListe(){var a=norm(U.sozAra).trim();return SOZ.filter(function(z){return !a||norm(z[0]+" "+z[1]+" "+z[2]).indexOf(a)>=0}).sort(function(x,y){return x[0].localeCompare(y[0],"tr")})}
@@ -250,7 +250,34 @@ document.addEventListener("click",function(e){var t=e.target.closest?e.target.cl
  var o=e.target.closest?e.target.closest("svg [data-an]"):null;if(o)anAc(o.getAttribute("data-an"),true)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")sozKapat();if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.getAttribute&&e.target.getAttribute("data-soz")!=null){e.preventDefault();sozAc(+e.target.getAttribute("data-soz"))}});
 
-function sgTab(t){U.tab=t;["asi","has","bel","acil","ana","def"].forEach(function(k){$("t-"+k).hidden=k!==t;var b=document.querySelector('[data-tab="'+k+'"]');if(b){b.classList.toggle("on",k===t);b.setAttribute("aria-selected",k===t)}});
+/* Tam ekran inceleme (V243): büyütme, gezdirme, numaraya dokunma */
+var ZM=null;
+function zmYaz(){var v=ZM.v;ZM.svg.setAttribute("viewBox",v.join(" "))}
+function zmSinir(){var o=ZM.o,v=ZM.v;v[2]=Math.min(o[2],Math.max(o[2]/8,v[2]));var r=ZM.svg.getBoundingClientRect(),en=r.width>0?r.height/r.width:o[3]/o[2],my=v[1]+v[3]/2;v[3]=v[2]*en;v[1]=my-v[3]/2;v[0]=Math.min(o[0]+o[2]-v[2],Math.max(o[0],v[0]));v[1]=v[3]>=o[3]?o[1]-(v[3]-o[3])/2:Math.min(o[1]+o[3]-v[3],Math.max(o[1],v[1]));zmYaz()}
+function zmNokta(cx,cy){var m=ZM.svg.getScreenCTM();if(!m)return [ZM.v[0]+ZM.v[2]/2,ZM.v[1]+ZM.v[3]/2];var p=ZM.svg.createSVGPoint();p.x=cx;p.y=cy;p=p.matrixTransform(m.inverse());return [p.x,p.y]}
+function zmBuyut(f,cx,cy){if(!ZM)return;var v=ZM.v,q=cx==null?[v[0]+v[2]/2,v[1]+v[3]/2]:zmNokta(cx,cy),nw=Math.min(ZM.o[2],Math.max(ZM.o[2]/8,v[2]/f)),r=nw/v[2];v[0]=q[0]-(q[0]-v[0])*r;v[1]=q[1]-(q[1]-v[1])*r;v[2]=nw;zmSinir()}
+function zmBilgi(n){var d=ZM.d,x=d.parca[n-1],b=$("anTamB");[].forEach.call(ZM.svg.querySelectorAll(".et"),function(e){e.classList.toggle("sec",+e.textContent===n)});
+ b.innerHTML=x?"<b>"+n+". "+esc(x[0])+"</b><p>"+esc(x[1])+"</p>":'<p class="mu sm">İki parmakla büyütün, tek parmakla gezdirin. Bir numaraya dokununca o parçanın açıklaması burada görünür.</p>'}
+function anTamAc(k){var d=(window.SG_AN3||{})[k],p=anBul(k),el=$("anTam");if(!d||!el)return;
+ el.innerHTML='<div class="antu"><b>'+esc(p?p.ad:"")+'</b><button type="button" data-zm="-" aria-label="Küçült">−</button><button type="button" data-zm="+" aria-label="Büyüt">+</button><button type="button" data-zm="0" aria-label="Baştan">⟲</button><button type="button" data-zm="x" aria-label="Kapat">✕</button></div><div class="an3 anty" id="anTamC">'+d.svg+'</div><div id="anTamB"></div>';
+ el.hidden=false;document.documentElement.style.overflow="hidden";var svg=el.querySelector("#anTamC svg"),o=(svg.getAttribute("viewBox")||"0 0 340 240").split(/\s+/).map(Number);
+ ZM={svg:svg,o:o,v:o.slice(),d:d,k:k,P:{},oyna:0};zmBilgi(0)}
+function anTamKapat(){var el=$("anTam");if(el){el.hidden=true;el.innerHTML=""}document.documentElement.style.overflow="";ZM=null}
+function zmIki(){var K=Object.keys(ZM.P);if(K.length<2)return null;var a=ZM.P[K[0]],b=ZM.P[K[1]];return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+document.addEventListener("pointerdown",function(e){if(!ZM||!e.target.closest||!e.target.closest("#anTamC"))return;ZM.P[e.pointerId]={x:e.clientX,y:e.clientY};ZM.oyna=0;ZM.iki=zmIki();try{e.target.closest("#anTamC").setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener("pointermove",function(e){if(!ZM||!ZM.P[e.pointerId])return;var p=ZM.P[e.pointerId],dx=e.clientX-p.x,dy=e.clientY-p.y,n=Object.keys(ZM.P).length;ZM.oyna+=Math.abs(dx)+Math.abs(dy);
+ if(n===1){var a=zmNokta(p.x,p.y),b=zmNokta(e.clientX,e.clientY);ZM.v[0]-=b[0]-a[0];ZM.v[1]-=b[1]-a[1];p.x=e.clientX;p.y=e.clientY;zmSinir()}
+ else{p.x=e.clientX;p.y=e.clientY;var t=zmIki();if(t&&ZM.iki&&ZM.iki.d>0&&t.d>0){zmBuyut(t.d/ZM.iki.d,t.x,t.y)}ZM.iki=t}});
+function zmBirak(e){if(!ZM||!ZM.P[e.pointerId])return;delete ZM.P[e.pointerId];ZM.iki=zmIki();
+ if(e.type==="pointerup"&&ZM.oyna<10){var t=document.elementFromPoint(e.clientX,e.clientY),g=t&&t.closest?t.closest(".et"):null;if(g)zmBilgi(+g.textContent);}}
+document.addEventListener("pointerup",zmBirak);document.addEventListener("pointercancel",zmBirak);
+document.addEventListener("wheel",function(e){if(!ZM||!e.target.closest||!e.target.closest("#anTamC"))return;e.preventDefault();zmBuyut(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
+document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-zm],[data-antam]"):null;if(!t)return;var z=t.getAttribute("data-zm");
+ if(z==="+")zmBuyut(1.5);else if(z==="-")zmBuyut(1/1.5);else if(z==="0"){if(ZM){ZM.v=ZM.o.slice();zmYaz()}}else if(z==="x")anTamKapat();else anTamAc(t.getAttribute("data-antam"))});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ZM)anTamKapat()});
+window.anTamAc=anTamAc;window.anTamKapat=anTamKapat;window.zmBuyut=zmBuyut;
+
+function sgTab(t){if(ZM)anTamKapat();U.tab=t;["asi","has","bel","acil","ana","def"].forEach(function(k){$("t-"+k).hidden=k!==t;var b=document.querySelector('[data-tab="'+k+'"]');if(b){b.classList.toggle("on",k===t);b.setAttribute("aria-selected",k===t)}});
  if(t==="asi")asiCiz();else if(t==="has")hasTam();else if(t==="bel")belCiz();else if(t==="acil")acilCiz();else if(t==="ana")anaCiz();else defCiz();bantCiz()}
 function sgMsg(t){var m=$("sgMsg");m.textContent=t;m.hidden=false;clearTimeout(sgMsg._z);sgMsg._z=setTimeout(function(){m.hidden=true},3500)}
 function sgPaylas(txt){window._sgSonPaylas=txt;try{if(navigator.share){navigator.share({text:txt}).catch(function(){});return}}catch(e){}
