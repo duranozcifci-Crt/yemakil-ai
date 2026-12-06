@@ -151,20 +151,6 @@ var MIDE='<svg viewBox="0 0 340 170" class="ansv" role="img" aria-label="Dört m
 +'<path class="an-cizgi" d="M6 40c30 4 60 20 84 40"/><path class="an-cizgi" d="M250 156c30 2 56 0 84-6"/>'
 +'<path class="an-ok" d="M130 86c20-18 44-22 66-16M108 118c-8 4-14 8-18 12M96 150c6 2 12 2 20 0"/>'
 +'<g class="an-yz"><text x="218" y="74">1 İşkembe</text><text x="218" y="90" class="k">mayalanma</text><text x="86" y="72">2 Börkenek</text><text x="2" y="146">3 Kırkbayır</text><text x="150" y="155">4 Şirden (asıl mide)</text><text x="4" y="30" class="k">yemek borusu</text><text x="270" y="140" class="k">bağırsağa</text></g></svg>';
-/* meme kesiti */
-var MEME='<svg viewBox="0 0 340 186" class="ansv" role="img" aria-label="Meme lobunun kesiti: süt bezleri, süt sarnıcı ve meme başı kanalı">'
-+'<g transform="translate(-34 22)"><path class="an-govde" d="M40 14c60-8 200-8 260 0 10 50-10 96-70 106l-8 34c-2 10-22 10-24 0l-8-34C128 110 30 66 40 14z"/>'
-+'<g class="an-org sab"><circle cx="100" cy="40" r="11"/><circle cx="132" cy="34" r="11"/><circle cx="166" cy="32" r="11"/><circle cx="200" cy="34" r="11"/><circle cx="234" cy="40" r="11"/><circle cx="118" cy="60" r="10"/><circle cx="150" cy="58" r="10"/><circle cx="184" cy="58" r="10"/><circle cx="216" cy="60" r="10"/><path d="M178 84c14-4 46-4 56 2 4 12-10 26-28 26-16 0-32-14-28-28z"/><path d="M200 112h12l-1 34h-10z"/></g>'
-+'<path class="an-ok" d="M150 68l36 20M216 70l-6 16M206 124v18"/></g>'
-+'<g class="an-yz"><text x="6" y="14">süt bezleri (süt burada yapılır)</text><text x="252" y="124">süt sarnıcı</text><text x="190" y="162">meme başı</text><text x="190" y="177">kanalı (kapı)</text></g></svg>';
-/* tırnak kesiti */
-var TIRNAK='<svg viewBox="0 0 340 170" class="ansv" role="img" aria-label="Tırnağın yandan kesiti: dış duvar, taban, canlı doku ve kemik">'
-+'<path class="an-govde" d="M150 6h70l6 54c34 20 70 56 84 96H96c-6-30 10-66 46-92z"/>'
-+'<g class="an-org sab"><path d="M160 10h50l4 50c10 8 14 20 8 30l-58 2c-8-12-6-24 2-32z"/><path d="M168 96l56-4c22 10 44 30 52 50H150c-2-18 4-34 18-46z"/></g>'
-+'<path class="an-cizgi" d="M96 156h214"/>'
-+'<g class="an-yz"><text x="4" y="60">dış duvar</text><text x="4" y="76" class="k">(boynuzsu, cansız)</text><text x="232" y="40">bilek kemikleri</text><text x="182" y="128">tırnak kemiği</text><text x="272" y="96" class="k">canlı doku</text><text x="150" y="168" class="k">taban</text></g>'
-+'<path class="an-ok" d="M70 80l44 20M268 94l-40 4"/></svg>';
-
 /* ---------- bölümler: A'dan Z'ye ---------- */
 var SG_AN=[
 {k:"agiz",ad:"Ağız, diş ve dil",nd:"Yemin vücuda girdiği kapı. Sığırın üst çenesinde ön diş yoktur; onun yerinde sert bir diş yastığı bulunur. Otu dili ve alt ön dişleriyle kavrayıp koparır, arka azı dişleriyle öğütür.",
@@ -176,7 +162,7 @@ var SG_AN=[
  is:["Bütün vücut ağırlığını taşır. Arka ayaklarda yük en çok dış tırnağa, ön ayaklarda iç tırnağa biner; sorunlar da çoğunlukla buralarda başlar.","Tırnak sürekli uzar; yumuşak zeminde yeterince aşınmaz, sert ve ıslak zeminde fazla aşınır."],
  sg:["Hayvan sırtı düz, dört ayağına eşit basarak ve adımlarını uzun atarak yürür.","Tırnak arası kuru ve temizdir; taç bölgesi (tırnağın deriyle birleştiği yer) şiş ve sıcak değildir."],
  uy:["Topallama, ayağı yere basmama","Yürürken sırtı kamburlaştırma","Tırnak arasında kötü kokulu yara, ökçede çilek gibi kırmızı yara","Tırnağın üstünde şişlik ve sıcaklık"],
- not:"Tırnak bakımı (kesimi) düzenli yaptırılırsa topallığın büyük bölümü önlenir. Topallayan inek az yer, az süt verir ve geç gebe kalır.",ciz:TIRNAK,cizAd:"Tırnağın yandan kesiti",h:["laminitis","mortellaro","ayakcurugu","sap"]},
+ not:"Tırnak bakımı (kesimi) düzenli yaptırılırsa topallığın büyük bölümü önlenir. Topallayan inek az yer, az süt verir ve geç gebe kalır.",h:["laminitis","mortellaro","ayakcurugu","sap"]},
 {k:"bagirsak",ad:"Bağırsaklar",nd:"Şirdenden çıkan yem önce onlarca metre uzunluğundaki ince bağırsağa, sonra kalın bağırsağa geçer. Bağırsakların büyük bölümü karnın sağ tarafındadır.",
  is:["İnce bağırsak: besinlerin (protein, yağ, şeker, mineral, vitamin) kana emildiği yerdir.","Kalın bağırsak: suyu geri emer ve dışkıyı oluşturur.","Yeni doğan buzağıda ağız sütündeki koruyucu maddeler yalnız ilk saatlerde bağırsaktan kana geçebilir."],
  sg:["Dışkı ergin sığırda koyu kıvamlı, lapa gibidir; yere düşünce yayvan bir öbek yapar.","Süt içen buzağıda sarımsı ve macun kıvamındadır."],
@@ -191,8 +177,8 @@ var SG_AN=[
  is:["Yemi inceliğine göre ayırır: iri parçaları geviş için ağza geri gönderir, incelenleri kırkbayıra geçirir.","Ağır cisimler dibine çöker. Yemle yutulan tel, çivi gibi yabancı cisimler burada kalır."],
  sg:["Hayvan rahat geviş getirir, yokuş aşağı inerken ya da yatıp kalkarken inlemez."],
  uy:["Birden iştah ve süt düşmesi","Sırtı kambur durma, yürümek istememe, inleme","Dirsekleri dışa açık durma"],
- not:"Börkenek kalbe çok yakındır; batan tel kalp zarına kadar ilerleyebilir. Yem karma makinesine mıknatıs takılması ve hayvana mıknatıs yutturulması koruyucudur (veteriner hekiminize sorun).",h:["rpt"]},
-{k:"bobrek",ad:"Böbrekler ve idrar yolu",nd:"İki böbrek belin altında, omurganın iki yanında durur. Sığır böbreği üzüm salkımı gibi loplu bir yapıdadır. İdrar, böbrekten idrar kesesine, oradan idrar kanalıyla dışarı atılır.",
+ not:"Börkenek kalbe çok yakındır; batan tel kalp zarına kadar ilerleyebilir. Yem karma makinesine mıknatıs takılması ve hayvana mıknatıs yutturulması koruyucudur (veteriner hekiminize sorun).",ciz:MIDE,cizAd:"Dört mide bölmesi ve yemin yolu",h:["rpt"]},
+{k:"bobrek",ad:"Böbrekler ve idrar yolu",nd:"İki böbrek belin altında, omurgaya yakın durur; işkembe sol böbreği orta hattın sağına doğru iter. Sığır böbreği üzüm salkımı gibi loplu bir yapıdadır. İdrar, böbrekten idrar kesesine, oradan idrar kanalıyla dışarı atılır.",
  is:["Kanı süzer; fazla suyu, tuzu ve artık maddeleri idrarla atar.","Vücudun su, tuz ve asit–baz dengesini korur.","Erkek hayvanda idrar kanalı uzun, dar ve S biçiminde kıvrımlıdır; taş en çok bu kıvrımda takılır."],
  sg:["İdrar açık sarı ve berraktır; hayvan zorlanmadan, bol idrar yapar."],
  uy:["İdrar yapamama, damla damla yapma, ıkınma, kuyruk sallama","Kırmızı ya da kahverengi idrar","Sünnet derisi kıllarında kum gibi kristaller","Karın altında ya da karında şişlik (erkek besi hayvanında)"],
@@ -236,12 +222,12 @@ var SG_AN=[
  is:["Yaprakları arasında yemi sıkıp suyunu ve içindeki tuzları emer.","İyice incelmemiş parçaların şirdene geçmesini engelleyen bir süzgeç gibi çalışır."],
  sg:["Dışarıdan görülmez ve hissedilmez; sorunları seyrektir."],
  uy:["İştahsızlık, gevişin azalması","Az ve kuru dışkı"],
- h:[]},
+ ciz:MIDE,cizAd:"Dört mide bölmesi ve yemin yolu",h:[]},
 {k:"meme",ad:"Meme",nd:"İnek memesi birbirinden bağımsız dört lobdan oluşur; her lobun kendi süt bezi ve kendi meme başı vardır. Bir lobdaki süt ya da iltihap diğerine geçmez.",
  is:["Süt, memenin içindeki üzüm salkımı gibi küçük keseciklerde, kandan gelen besinlerden yapılır. Bir litre süt için memeden yaklaşık 400–500 litre kan geçer.","Süt önce süt sarnıcında toplanır, sağımda meme başı kanalından çıkar.","Meme başı kanalı memenin kapısıdır: sağımdan sonra yaklaşık yarım saat ile bir saat açık kalır ve mikrop en kolay bu sırada girer."],
  sg:["Dört lob da yumuşak, simetrik ve ağrısızdır; sağımdan sonra iyice boşalır.","Süt beyaz ve pürüzsüzdür; ilk sıkımda pıhtı yoktur."],
  uy:["Lobda sertlik, şişlik, sıcaklık, ağrı","Sütte pıhtı, pul; sulu ya da kanlı süt","Süt veriminde ani düşme","Meme başında çatlak, yara, siğil","Ateş ve iştahsızlıkla birlikte sulu süt (acil)"],
- not:"Sağımdan sonra ineğin önüne taze yem koyup yarım saat ayakta tutmak, kanal kapanmadan yere yatmasını ve mikrop kapmasını azaltır.",ciz:MEME,cizAd:"Bir meme lobunun kesiti",h:["mastitis","gizlimastitis","memebasi"]},
+ not:"Sağımdan sonra ineğin önüne taze yem koyup yarım saat ayakta tutmak, kanal kapanmadan yere yatmasını ve mikrop kapmasını azaltır.",h:["mastitis","gizlimastitis","memebasi"]},
 {k:"sirden",ad:"Şirden (abomazum, 4. mide bölmesi)",nd:"İnsan midesine benzeyen asıl mide. Karnın tabanında, sağa yakın durur. Asit ve sindirim enzimleri salgılar.",
  is:["İşkembeden gelen mikropları ve işkembede parçalanmadan geçen proteini sindirir.","Süt içen buzağıda süt, yemek borusundaki bir oluk sayesinde işkembeye uğramadan doğrudan şirdene gider ve burada pıhtılaşarak sindirilir.","Peynir mayası buzağı şirdeninden elde edilir."],
  sg:["Dışarıdan görülmez; hayvan iştahlıdır ve dışkısı normaldir."],

@@ -207,9 +207,11 @@ function defCiz(){var H={},L;SS.defter.forEach(function(r){if(r.hayvan)H[r.hayva
 var AN=window.SG_AN||[],SOZ=window.SG_SOZ||[];
 function anBul(k){return AN.filter(function(p){return p.k===k})[0]}
 function anDetay(p){if(!p)return '<p class="mu sm anip">Çizimde bir numaraya ya da aşağıdaki listeden bir bölüme dokunun; ne olduğu, ne işe yaradığı, sağlıklıyken nasıl göründüğü ve hangi hastalıklarla ilgili olduğu açılır.</p>';
+ var d3=(window.SG_AN3||{})[p.k];
  var hs=(p.h||[]).map(function(k){var h=window.SG_H.filter(function(x){return x.k===k})[0];return h?'<button type="button" class="btn l anh" data-anh="'+k+'">'+esc(h.n)+" ›</button>":""}).join("");
  return '<div class="kt anb" id="anD"><h3>'+(AN.indexOf(p)+1)+". "+esc(p.ad)+"</h3><h4>Nedir?</h4><p>"+esc(p.nd)+"</p><h4>Ne işe yarar?</h4>"+ul(p.is)+'<h4 class="ok">Sağlıklıyken</h4>'+ul(p.sg)+'<h4 class="bad">Şunlar görülürse dikkat</h4>'+ul(p.uy)+(p.not?'<p class="zo">'+esc(p.not)+"</p>":"")
-  +(p.ciz?'<h4>Çizim: '+esc(p.cizAd)+'</h4><div class="anc">'+p.ciz+'</div><p class="mu sm">Şematik çizimdir; ölçekli değildir.</p>':"")
+  +(d3?'<h4>Ayrıntılı çizim</h4><div class="an3">'+d3.svg+'</div><p class="mu sm">Şematik çizimdir; ölçekli değildir. Numaralar aşağıdaki listeyle aynıdır.</p><h4>Çizimdeki parçalar</h4><ol class="anp">'+d3.parca.map(function(x){return "<li><b>"+esc(x[0])+"</b> — "+esc(x[1])+"</li>"}).join("")+"</ol><h4>Nereyle bağlantılı?</h4>"+d3.bag.map(function(x){return '<div class="anbg"><b>'+esc(x[0])+"</b> — "+esc(x[1])+"</div>"}).join("")+"<h4>Daha ayrıntılı</h4>"+d3.derin.map(function(x){return "<p>"+esc(x)+"</p>"}).join(""):"")
+  +(p.ciz?'<h4>'+esc(p.cizAd)+'</h4><div class="anc">'+p.ciz+'</div>':"")
   +(hs?"<h4>Bu bölümle ilgili hastalıklar</h4>"+hs:"")+"</div>"}
 function sozListe(){var a=norm(U.sozAra).trim();return SOZ.filter(function(z){return !a||norm(z[0]+" "+z[1]+" "+z[2]).indexOf(a)>=0}).sort(function(x,y){return x[0].localeCompare(y[0],"tr")})}
 function sozCiz(){var L=sozListe();$("sgSozL").innerHTML='<p class="mu sm">'+L.length+" terim</p>"+(L.length?L.map(function(z){return '<div class="szs"><b>'+esc(z[0])+"</b><p>"+esc(z[2])+"</p></div>"}).join(""):'<p class="mu">Aramanıza uyan terim bulunamadı.</p>')}
