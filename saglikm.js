@@ -203,8 +203,53 @@ function defCiz(){var H={},L;SS.defter.forEach(function(r){if(r.hayvan)H[r.hayva
   +'<div id="sgDL">'+(L.length?L.map(defSatir).join(""):'<p class="mu">Henüz kayıt yok.</p>')+"</div>"
   +(L.length?'<button type="button" class="btn l" data-dpay="1">Defteri paylaş</button>':"")+'<p class="vu">'+VET+"</p>";bantCiz()}
 
-function sgTab(t){U.tab=t;["asi","has","bel","acil","def"].forEach(function(k){$("t-"+k).hidden=k!==t;var b=document.querySelector('[data-tab="'+k+'"]');if(b){b.classList.toggle("on",k===t);b.setAttribute("aria-selected",k===t)}});
- if(t==="asi")asiCiz();else if(t==="has")hasTam();else if(t==="bel")belCiz();else if(t==="acil")acilCiz();else defCiz();bantCiz()}
+/* Anatomi ve Sözlük (V241) */
+var AN=window.SG_AN||[],SOZ=window.SG_SOZ||[];
+function anBul(k){return AN.filter(function(p){return p.k===k})[0]}
+function anDetay(p){if(!p)return '<p class="mu sm anip">Çizimde bir numaraya ya da aşağıdaki listeden bir bölüme dokunun; ne olduğu, ne işe yaradığı, sağlıklıyken nasıl göründüğü ve hangi hastalıklarla ilgili olduğu açılır.</p>';
+ var hs=(p.h||[]).map(function(k){var h=window.SG_H.filter(function(x){return x.k===k})[0];return h?'<button type="button" class="btn l anh" data-anh="'+k+'">'+esc(h.n)+" ›</button>":""}).join("");
+ return '<div class="kt anb" id="anD"><h3>'+(AN.indexOf(p)+1)+". "+esc(p.ad)+"</h3><h4>Nedir?</h4><p>"+esc(p.nd)+"</p><h4>Ne işe yarar?</h4>"+ul(p.is)+'<h4 class="ok">Sağlıklıyken</h4>'+ul(p.sg)+'<h4 class="bad">Şunlar görülürse dikkat</h4>'+ul(p.uy)+(p.not?'<p class="zo">'+esc(p.not)+"</p>":"")
+  +(p.ciz?'<h4>Çizim: '+esc(p.cizAd)+'</h4><div class="anc">'+p.ciz+'</div><p class="mu sm">Şematik çizimdir; ölçekli değildir.</p>':"")
+  +(hs?"<h4>Bu bölümle ilgili hastalıklar</h4>"+hs:"")+"</div>"}
+function sozListe(){var a=norm(U.sozAra).trim();return SOZ.filter(function(z){return !a||norm(z[0]+" "+z[1]+" "+z[2]).indexOf(a)>=0}).sort(function(x,y){return x[0].localeCompare(y[0],"tr")})}
+function sozCiz(){var L=sozListe();$("sgSozL").innerHTML='<p class="mu sm">'+L.length+" terim</p>"+(L.length?L.map(function(z){return '<div class="szs"><b>'+esc(z[0])+"</b><p>"+esc(z[2])+"</p></div>"}).join(""):'<p class="mu">Aramanıza uyan terim bulunamadı.</p>')}
+function anaCiz(){var g=U.anaG||"vucut",ust='<h2>Anatomi</h2>'+chips("anag",g,[["vucut","Vücut"],["sozluk","Sözlük"]]);
+ if(g==="sozluk"){$("t-ana").innerHTML=ust+'<p class="mu sm">Sağlık bölümünde geçen yabancı terimlerin sade açıklamaları. Metinlerde altı noktalı çizili kelimelere dokunarak da açıklamayı görebilirsiniz.</p><label class="sr">Terim ara<input type="search" id="sgSozAra" placeholder="örnek: asidoz, rapel, BVD" value="'+esc(U.sozAra||"")+'"></label><div id="sgSozL"></div><p class="vu">'+VET+"</p>";sozCiz();return}
+ var p=anBul(U.an);
+ $("t-ana").innerHTML=ust+'<div class="kt ank">'+window.SG_AN_SVG+'<p class="mu sm">Sığırın sol yandan görünüşü (şematik). Karaciğer, kırkbayır ve bağırsakların büyük bölümü aslında sağ taraftadır; yerleri gösterilmiştir.</p></div><div id="anDW">'+anDetay(p)+'</div><h3 class="oh">Bölümler (A\'dan Z\'ye)</h3><div class="anl">'+AN.map(function(q,i){return '<button type="button" class="ch'+(q.k===U.an?" on":"")+'" data-ank="'+q.k+'"><i>'+(i+1)+"</i>"+esc(q.ad)+"</button>"}).join("")+'</div><p class="vu">'+VET+"</p>";
+ anSec()}
+function anSec(){[].forEach.call(document.querySelectorAll("#t-ana .ank [data-an]"),function(e){e.classList.toggle("sec",e.getAttribute("data-an")===U.an)})}
+function anAc(k,kay){U.an=k;U.anaG="vucut";anaCiz();if(kay){var d=$("anD");if(d)try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}}
+/* metinlerdeki terimleri işaretle: her kutuda her terim bir kez */
+var HARF="a-zçğıöşüâîû",SZK=[],SZA=[],SZRE=null,SZREA=null;
+SOZ.forEach(function(z,i){z[1].split("|").forEach(function(k){if(k.charAt(0)==="=")SZA.push([k.slice(1),i]);else SZK.push([k,i])})});
+SZK.sort(function(a,b){return b[0].length-a[0].length});SZA.sort(function(a,b){return b[0].length-a[0].length});
+function reKac(x){return x.replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&")}
+if(SZK.length)SZRE=new RegExp("(^|[^"+HARF+"0-9])((?:"+SZK.map(function(k){return reKac(k[0])}).join("|")+")["+HARF+"]*)","g");
+if(SZA.length)SZREA=new RegExp("(^|[^A-Za-zÇĞİÖŞÜçğıöşü0-9])("+SZA.map(function(k){return reKac(k[0])}).join("|")+")(?![A-Za-zÇĞİÖŞÜçğıöşü0-9])","g");
+function szHangi(w){for(var i=0;i<SZK.length;i++)if(w.indexOf(SZK[i][0])===0)return SZK[i][1];return -1}
+function szHangiA(w){for(var i=0;i<SZA.length;i++)if(w===SZA[i][0])return SZA[i][1];return -1}
+var SZATLA=".vu,button,a,input,select,textarea,label,summary,form,svg,.dz,.tz,.szs,h1,h2,[data-dzout],script,style";
+function sozIsle(kok){if(!kok||(!SZRE&&!SZREA)||!document.createTreeWalker)return;
+ var w=document.createTreeWalker(kok,4,null),n,L=[];while((n=w.nextNode())){if(n.nodeValue.length>3&&n.parentNode&&!n.parentNode.closest(SZATLA))L.push(n)}
+ var gor=[];var kutu=function(el){var b=el.closest(".hb,.as,.kt,.anb,.acg,li,p,td,dd")||kok;if(el.closest(".hb,.anb"))b=el.closest(".hb,.anb");for(var i=0;i<gor.length;i++)if(gor[i][0]===b)return gor[i][1];var o={};gor.push([b,o]);return o};
+ L.forEach(function(tn){var t=tn.nodeValue,lo=t.toLocaleLowerCase("tr"),M=[],m,S=kutu(tn.parentNode);if(lo.length!==t.length)lo=t.toLowerCase();
+  if(SZRE){SZRE.lastIndex=0;while((m=SZRE.exec(lo))){var i=szHangi(m[2]);if(i>=0)M.push([m.index+m[1].length,m[2].length,i])}}
+  if(SZREA){SZREA.lastIndex=0;while((m=SZREA.exec(t))){var j=szHangiA(m[2]);if(j>=0)M.push([m.index+m[1].length,m[2].length,j])}}
+  if(!M.length)return;M.sort(function(a,b){return a[0]-b[0]});
+  var f=document.createDocumentFragment(),son=0,var1=false;M.forEach(function(x){if(x[0]<son||S[x[2]])return;S[x[2]]=1;f.appendChild(document.createTextNode(t.slice(son,x[0])));
+   var s=document.createElement("span");s.className="tz";s.setAttribute("data-soz",x[2]);s.setAttribute("role","button");s.setAttribute("tabindex","0");s.textContent=t.slice(x[0],x[0]+x[1]);f.appendChild(s);son=x[0]+x[1];var1=true});
+  if(!var1)return;f.appendChild(document.createTextNode(t.slice(son)));tn.parentNode.replaceChild(f,tn)})}
+function sozAc(i){var z=SOZ[i],k=$("sgSoz");if(!z||!k)return;k.innerHTML='<b>'+esc(z[0])+'</b><p>'+esc(z[2])+'</p><button type="button" class="btn l" data-sozkapat="1">Kapat</button>';k.hidden=false}
+function sozKapat(){var k=$("sgSoz");if(k)k.hidden=true}
+var szBekle=0;function szPlan(){if(szBekle)return;szBekle=setTimeout(function(){szBekle=0;if(SZG)SZG.disconnect();["asi","has","bel","acil","ana"].forEach(function(k){var e=$("t-"+k);if(e&&!e.hidden)sozIsle(e)});if(SZG)SZG.observe(document.querySelector("main"),{childList:true,subtree:true})},30)}
+var SZG=window.MutationObserver?new MutationObserver(szPlan):null;if(SZG)SZG.observe(document.querySelector("main"),{childList:true,subtree:true});
+document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-soz]"):null;if(t){sozAc(+t.getAttribute("data-soz"));return}if(e.target.closest&&(e.target.closest("[data-sozkapat]")||!e.target.closest("#sgSoz")))sozKapat();
+ var o=e.target.closest?e.target.closest("svg [data-an]"):null;if(o)anAc(o.getAttribute("data-an"),true)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")sozKapat();if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.getAttribute&&e.target.getAttribute("data-soz")!=null){e.preventDefault();sozAc(+e.target.getAttribute("data-soz"))}});
+
+function sgTab(t){U.tab=t;["asi","has","bel","acil","ana","def"].forEach(function(k){$("t-"+k).hidden=k!==t;var b=document.querySelector('[data-tab="'+k+'"]');if(b){b.classList.toggle("on",k===t);b.setAttribute("aria-selected",k===t)}});
+ if(t==="asi")asiCiz();else if(t==="has")hasTam();else if(t==="bel")belCiz();else if(t==="acil")acilCiz();else if(t==="ana")anaCiz();else defCiz();bantCiz()}
 function sgMsg(t){var m=$("sgMsg");m.textContent=t;m.hidden=false;clearTimeout(sgMsg._z);sgMsg._z=setTimeout(function(){m.hidden=true},3500)}
 function sgPaylas(txt){window._sgSonPaylas=txt;try{if(navigator.share){navigator.share({text:txt}).catch(function(){});return}}catch(e){}
  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){sgMsg("Metin kopyalandı; WhatsApp'a ya da nota yapıştırabilirsiniz.")},function(){sgMsg("Paylaşılamadı.")});return}}catch(e){}
@@ -215,6 +260,9 @@ function bul(id,L){return L.filter(function(x){return String(x.id)===String(id)}
 document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("button,[data-tab]"):null;if(!t)return;var g=function(a){return t.getAttribute(a)},v;
  if((v=g("data-tab"))){sgTab(v);try{window.scrollTo(0,0)}catch(x){}return}
  if((v=g("data-asig"))){U.asiG=v;U.asiF=false;asiCiz();return}
+ if((v=g("data-anag"))){U.anaG=v;anaCiz();return}
+ if((v=g("data-ank"))){anAc(v,true);return}
+ if((v=g("data-anh"))){sgAc(v);try{window.scrollTo(0,0);document.querySelector('[data-hk="'+v+'"]').scrollIntoView({block:"start"})}catch(x){}return}
  if(g("data-hfa")){U.asiF=true;U.asiFG=U.asiG;asiCiz();var f=$("hfAd");if(f)f.focus();return}
  if(g("data-hfx")){U.asiF=false;asiCiz();return}
  if((v=g("data-yap"))){var p=v.split("|"),a=bul(p[0],SS.asi);if(!a)return;a.done=a.done||{};if(a.done[p[1]])delete a.done[p[1]];else a.done[p[1]]=sgBugun();U.acik=a.id;save();asiCiz();return}
@@ -231,7 +279,7 @@ document.addEventListener("click",function(e){var t=e.target.closest?e.target.cl
  if((v=g("data-dsil"))){var r=bul(v,SS.defter);if(!r||!confirm(sgTr(r.t)+" tarihli "+(r.hayvan||"")+" kaydı silinsin mi?"))return;SS.defter=SS.defter.filter(function(x){return x!==r});save();defCiz();return}
  if(g("data-dpay")){sgPaylas(sgDefMetin());return}});
 document.addEventListener("toggle",function(e){var t=e.target;if(t&&t.open&&t.getAttribute&&t.getAttribute("data-hk"))kartAc(t);if(t&&t.getAttribute&&t.getAttribute("data-hid"))U.acik=t.open?+t.getAttribute("data-hid"):null},true);
-document.addEventListener("input",function(e){var t=e.target,k;if(t.id==="sgAra"){U.ara=t.value;hasCiz();return}
+document.addEventListener("input",function(e){var t=e.target,k;if(t.id==="sgAra"){U.ara=t.value;hasCiz();return}if(t.id==="sgSozAra"){U.sozAra=t.value;sozCiz();return}
  if((k=t.getAttribute("data-dzkg")||t.getAttribute("data-dzyog")||t.getAttribute("data-dzpct")))dozYaz(k)});
 document.addEventListener("change",function(e){var t=e.target,k;if(t.id==="hfG"){U.asiFG=t.value;var ad=$("hfAd").value;asiCiz();$("hfAd").value=ad;return}
  if(t.id==="sgDefH"){U.defH=t.value;defCiz();return}if((k=t.getAttribute("data-dzpct")))dozYaz(k)});
@@ -246,6 +294,6 @@ document.addEventListener("submit",function(e){var f=e.target;if(f.id==="sgHF"){
    U.defD=null;save();defCiz();return}});
 
 window.sgPlan=sgPlan;window.sgPlanMetin=sgPlanMetin;window.sgDozHesap=sgDozHesap;window.sgYog=sgYog;window.sgDozNeden=sgDozNeden;window.sgNum=sgNum;window.sgBul=sgBul;window.sgArinma=sgArinma;window.sgKart=sgKart;window.sgTab=sgTab;window.sgAc=sgAc;window.sgEk=sgEk;window.sgBugun=sgBugun;window.sgTr=sgTr;window.sgDefMetin=sgDefMetin;
-window.sgVeri=function(){return SS};window.sgVET=VET;
+window.sgVeri=function(){return SS};window.sozIsle=sozIsle;window.anAc=anAc;window.sgVET=VET;
 sgTab("asi");
 })();
