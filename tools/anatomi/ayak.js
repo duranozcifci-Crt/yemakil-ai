@@ -100,7 +100,7 @@ const yay=(c,r,a0,a1)=>{const p=[];for(let i=0;i<=16;i++){const a=a0+(a1-a0)*i/1
 const eks=Math.atan2(-dr[1],-dr[0]);// -dr yönü (aşağı) açısı
 const altA=Math.atan2(-dr[1]*1,-dr[0]*1);
 // tırnak kemiği (P3)
-const p3=[[221,148],...yay(D,21,altA+.95,altA-1.15),[258,167],[261,178],[265,190],[267,198],[262,203],[236,207],[212,211],[201,212],[203,205],[214,178],[222,156]];
+const p3=[[221,148],...yay(D,21,altA+.95,altA-1.15),[258,167],[261,178],[265,190],[267,198],[262,203],[236,207],[212,211],[203,212],[206,205],[216.5,178],[223.5,156]];
 ic+=sunger('p3',`M${L(p3)}Z`);
 ic+=`<path d="${egri(yay(D,19.9,altA-1.12,altA+.93),false)}" stroke="#d5e3ea" stroke-width="2.2" fill="none"/>`;
 ic+=`<path d="${egri(yay(D,17.9,altA-1.18,altA+1.0),false)}" stroke="#e9cf7a" stroke-width="1.7" fill="none"/>`;
