@@ -1,7 +1,7 @@
 /* Renkli anatomi levhalarını üretip saglikc.js (SG_AN3[k].svg) ve saglika.js (genel görünüş) içine yazar.
    Kullanım: node tools/anatomi/yap.js   — her levha tools/anatomi/<anahtar>.js dosyasındadır. */
 const fs=require('fs'),path=require('path'),K=path.join(__dirname,'..','..');
-const LEV=['iskembe','borkenek','kirkbayir','sirden'];
+const NOT=new Set(['lib','ortak','yap','genel']);const LEV=fs.readdirSync(__dirname).filter(x=>x.endsWith('.js')).map(x=>x.slice(0,-3)).filter(x=>!NOT.has(x));
 const temiz=s=>s.replace(/<style>[\s\S]*?<\/style>/,'').replace('<svg ','<svg class="renkli" ');
 // 1) kesit levhaları
 const C=path.join(K,'saglikc.js');let L=fs.readFileSync(C,'utf8').split('\n');
