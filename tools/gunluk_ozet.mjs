@@ -99,6 +99,9 @@ export function ozet(D, uy = [], opt = {}) {
   const ayar = [];
   if (opt.hata) ayar.push("⚠ " + opt.hata[0].toLocaleUpperCase("tr") + opt.hata.slice(1) + ".");
   if (A.sorun.length) ayar.push("⚠ Fiyat sınırlarında (uyarilar.json) çalışmayan satır: " + A.sorun.join("; ") + ".");
+  // Gaziantep bülteni geç yayımlanır (sabah 9–9:30 TR; denetim 08.12.2026): başka borsalarda daha yeni gün varken Gaziantep geride kaldıysa açıkça yazılır
+  const gzSon = ((D.yurtici && D.yurtici.urunler) || []).filter((u) => u && u.borsa === "Gaziantep" && Array.isArray(u.seri) && u.seri.length).map((u) => u.seri[u.seri.length - 1][0]).sort().pop();
+  if (gzSon && A.son && gzSon < A.son) ayar.push(`Gaziantep bülteninin ${gun(A.son)} işlemleri henüz gelmedi; Gaziantep fiyatları en son ${gun(gzSon)} tarihli (DDGS, soya küspesi, gluten, ayçiçeği küspesi, kepek için gecikmeli).`);
   if (A.dikkat.length || ayar.length) {
     satir.push("", "**⚠ Dikkat**");
     A.dikkat.forEach((x) => satir.push("- " + x.m));

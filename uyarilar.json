@@ -6,10 +6,11 @@
     "borsa: \"en ucuz\" (güncel borsaların en ucuzu), bir borsa adı (\"Konya\", \"Polatlı\", \"Gaziantep\", \"Gaziantep kırık\", \"Adana\") ya da \"ithal\" (tahmini Mersin teslim; gümrük ve KDV hariç). Hammaddenin o borsada fiyatı yoksa (örnek: Buğday kepeği – Konya) ya da ithal (FOB) kaynağı yoksa satır çalışmaz ve bildirimde yazılır.",
     "alt: fiyat bu rakama eşit ya da altındaysa uyarır; ust: eşit ya da üstündeyse uyarır. Kullanılmayanı null bırakın. Rakam sayı olarak yazılır (15500); tırnak içinde \"15.500\" ya da \"15500\" de 15.500 TL/ton okunur. not: isteğe bağlı, bildirimde yazılır.",
     "yuzde_esik: fiyat bir öncekine göre bu yüzdeden ÇOK artar ya da düşerse (borsada bir önceki işlem günü, dünyada bir önceki yayımlanan fiyat) bildirimde uyarı çıkar; varsayılan 2.",
-    "bildirim (isteğe bağlı): sabah bildiriminin günleri ve saati, Türkiye saatiyle; yazılmazsa {\"gunler\": [2,3,4,5,6], \"saat\": \"08:06\"} (Salı–Cumartesi; 0 = Pazar). Fiyat hareketi uyarıları bir önceki bildirimden beri ilk kez görülen fiyatlara bakar; bildirim takvimi değişirse burası da değiştirilir.",
+    "bildirim (isteğe bağlı): sabah bildiriminin günleri ve saati, Türkiye saatiyle; yazılmazsa {\"gunler\": [2,3,4,5,6], \"saat\": \"08:06\"} (Salı–Cumartesi; 0 = Pazar). Fiyat hareketi uyarıları bir önceki bildirimden beri ilk kez görülen fiyatlara bakar; bildirim takvimi değişirse burası da değiştirilir. 08.12.2026 kullanıcı kararı: 10:06 (Gaziantep bülteni sabah 9–9:30 arası çıkıyor; zamanlanmış görev bildirimden önce fiyat güncellemesini kendisi başlatır).",
     "Sınır aşık kaldığı sürece her sabah bildirimde görünür; istenmediğinde satırı silin.",
     "Bu dosya bozulursa (virgül, tırnak hatası) bildirimde \"uyarilar.json bozuk, okunamadı\" satırı çıkar; sınırlar o gün denetlenmez."
   ],
   "yuzde_esik": 2,
+  "bildirim": {"gunler": [2, 3, 4, 5, 6], "saat": "10:06"},
   "uyarilar": []
 }

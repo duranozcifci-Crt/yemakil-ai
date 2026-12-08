@@ -1,6 +1,6 @@
 // YemAkıl — piyasa fiyat panosu verisi (GitHub Actions'ta her gün çalışır).
 // Chicago vadeli (CBOT), FAO, USDA, Güney Amerika FOB fiyatlarını ve USD/TRY kurunu çeker; yurt içi fiyatları
-// Gaziantep, Konya, Polatlı ve Adana borsalarının günlük bültenlerinden ekler; Mersin motorin fiyatını (sipariş nakliye hesabı) ekler.
+// Gaziantep, Konya, Polatlı ve Adana borsalarının günlük bültenlerinden ekler; Mersin motorin fiyatını ekler (Fiyatlar sayfasında kur tablosunun altında gösterilir; V255).
 // Sayfanın okuduğu fiyatlar.json yalnız son SAYFA_GUN günü tutar (3 aylık grafik ve yüzdeler için yeter; dosya büyümez);
 // uzun geçmiş (SAKLA_GUN) fiyat-arsiv.json'da birikir. Bir kaynak çekilemezse önceki verisi korunur; her istek ve her aşama süre sınırlıdır.
 // Gecede birkaç kez çalışır (GitHub zamanlaması saatlerce gecikebiliyor): veri değişmediyse dosyalara dokunmaz (kayıt oluşmaz),
