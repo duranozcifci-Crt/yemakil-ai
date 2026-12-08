@@ -119,13 +119,13 @@ function birak(e){if(!S||!S.P[e.pointerId])return;delete S.P[e.pointerId];S.iki=
 document.addEventListener("pointerup",birak);document.addEventListener("pointercancel",birak);
 document.addEventListener("wheel",function(e){if(!S||e.target.id!=="sg3C")return;e.preventDefault();yakin(e.deltaY<0?1.15:1/1.15)},{passive:false});
 document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-s3],[data-s3e],[data-s3ac],[data-s3g]"):null;if(!t)return;var v;
- if((v=t.getAttribute("data-s3ac"))){ac(v);return}if(!S)return;
+ if((v=t.getAttribute("data-s3ac"))){ac(v);return}if(t.getAttribute("data-s3")==="x"){kapat();return}if(!S)return;
  if((v=t.getAttribute("data-s3e"))!=null){bilgi(+v);return}if((v=t.getAttribute("data-s3g"))!=null){var g=S.M.bakis[+v],kb=document.querySelector("#sg3 .s3k");S.yaw=g.yaw;S.pitch=g.pitch;S.uzak=g.uzak||S.M.uzak;S.hedef=(g.hedef||S.M.hedef).slice();S.kes=!!g.kes;if(kb){kb.classList.toggle("on",S.kes);kb.setAttribute("aria-pressed",S.kes)}if(S.sec>=0&&!gorunur(S.parts[S.sec]))bilgi(-1);else iste();return}v=t.getAttribute("data-s3");
  if(v==="x")kapat();else if(v==="0"){S.yaw=S.M.yaw;S.pitch=S.M.pitch;S.uzak=S.M.uzak;S.hedef=S.M.hedef.slice();iste()}
  else if(v==="c"){S.icerik=!S.icerik;if(S.icerik&&!S.kes){S.kes=true;var kb=document.querySelector("#sg3 .s3k");if(kb){kb.classList.add("on");kb.setAttribute("aria-pressed",true)}}t.classList.toggle("on",S.icerik);t.setAttribute("aria-pressed",S.icerik);if(S.sec>=0&&!gorunur(S.parts[S.sec]))bilgi(-1);else iste()}
  else if(v==="r"){S.renkli=!S.renkli;t.classList.toggle("on",S.renkli);t.setAttribute("aria-pressed",S.renkli);iste()}
  else if(v==="k"){S.kes=!S.kes;t.classList.toggle("on",S.kes);t.setAttribute("aria-pressed",S.kes);if(S.sec>=0&&!gorunur(S.parts[S.sec]))bilgi(-1);else iste()}});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S)kapat()});
+document.addEventListener("keydown",function(e){var el=$("sg3");if(e.key==="Escape"&&(S||(el&&!el.hidden)))kapat()});
 window.addEventListener("resize",boyut);
 window.sg3Model=function(k,m){MODEL[k]=m};window.sg3G={elips:elips,boru:boru,birles:birles,dondur:dondur};window.sg3Ac=ac;window.sg3Kapat=kapat;window.sg3Durum=function(){return S};window.sg3Var=function(k){return !!MODEL[k]};window.sg3Sec=function(x,y){return S?sec(x,y):-1};window.sg3Yakin=yakin;
 })();

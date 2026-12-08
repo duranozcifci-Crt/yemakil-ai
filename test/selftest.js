@@ -770,8 +770,8 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
     rk[t+(o.mode?'/'+o.mode:'')]=d;d.keys.forEach(k=>seen[k]=1)}
    ok('Öğretici risk (V207): her ekranda (süt, kuru, düve, besi, küçükbaş 4 dönem, buzağı, çiftlik yemi) görünen her risk kartında "eşikler ve ne yapmalı" kutusu var; ne demek/kritik değerler/neden/belirti/ne yapmalı/veteriner/kaynak dolu; NaN yok',Object.values(rk).every(d=>d.cards>0&&d.blk===d.cards&&!d.miss.length&&!d.txt.length),JSON.stringify(Object.fromEntries(Object.entries(rk).map(([k,d])=>[k,d.blk+'/'+d.cards+' '+d.miss.join(',')+' '+d.txt.slice(0,3).join(',')]))));
    ok('Öğretici risk: her risk türünün her eşiği programdan okunuyor (REF, dönem tablosu veya risk kodu; okunamayan eşik yok)',Object.values(rk).every(d=>!d.bad.length),JSON.stringify(Object.fromEntries(Object.entries(rk).map(([k,d])=>[k,d.bad]))));
-   const allK=await q.evaluate(()=>Object.keys(OGRRK));const unseen=allK.filter(k=>!seen[k]&&!['ygos','yuro','ymyco'].includes(k));
-   ok('Öğretici risk: örnek rasyonlarda risk türlerinin hepsi ekranda kutusuyla görüldü (yem: gossipol/idrar taşı/küf yalnız risk varken çıkar)',!unseen.length,unseen.join(','));
+   const allK=await q.evaluate(()=>Object.keys(OGRRK));const unseen=allK.filter(k=>!seen[k]&&!['ygos','yuro','ymyco','ymin'].includes(k));
+   ok('Öğretici risk: örnek rasyonlarda risk türlerinin hepsi ekranda kutusuyla görüldü (yem: gossipol/idrar taşı/küf/mineral sınırı yalnız risk varken çıkar — denetim 08.12.2026: yasal sınır %12 nemli yem esasıyla karşılaştırılınca örnek yem sınırı aşmıyor)',!unseen.length,unseen.join(','));
    ok('Öğretici risk: her ekranda bölüm özeti (konu + eşikler özet tablosu + kart okuma notu) var',Object.values(rk).every(d=>d.sec===1),JSON.stringify(Object.fromEntries(Object.entries(rk).map(([k,d])=>[k,d.sec]))));
    ok('Öğretici risk ve tablo kutuları açıkken 390 px taşma yok',Object.values(rk).every(d=>d.w<=390&&d.ov===0),JSON.stringify(Object.fromEntries(Object.entries(rk).map(([k,d])=>[k,d.w+'/'+d.ov]))));
    /* gebelik toksemisi, idrar taşı vb. için ayrı: yem gossipol/idrar/küf kartları — rows doğrudan */
