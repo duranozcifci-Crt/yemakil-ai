@@ -782,6 +782,22 @@ if(path.basename(FILE)==='yemakil.html'){
      u.dugme&&u.acik&&u.kapali&&(u.gl?(u.hazir&&!u.hepsi.length&&u.orta>=0&&u.bos===-1&&u.n>=10&&u.et1>u.et0&&u.dondu&&u.yakin&&u.enYakin&&u.bas&&u.bilgi&&u.ta==='none'&&u.dozsuz):u.yedek),JSON.stringify(u));}
    {const g=await E(()=>{sgTab('ana');var o={yok:!window.SG_GERCEK&&!document.getElementById('sgGr')&&!document.querySelector('[data-gr]')};anAc('kalp');o.bolum=!/Gerçek organ|Bütün inek/.test(document.getElementById('anD').textContent+document.getElementById('t-ana').textContent);sgTab('asi');return o});
     ok('Gerçek organ taramaları ve bütün inek maketi kaldırıldı (V249, kullanıcı kararı): Anatomi\'de dış sitedeki tarama düğmesi ve penceresi yok',g.yok&&g.bolum,JSON.stringify(g));}
+   /* --- V255 (denetim 08.12.2026): gerçekçi dört mide modeli hafifletildi; kapatınca hazırlık durur; seçim resmi sürüklerken çizilmez; 360 px'te bakış düğmeleri kesilmez --- */
+   {await p.setViewportSize({width:360,height:780});await p.waitForTimeout(100);
+    const v3=await E(async()=>{var o={},W=ms=>new Promise(r=>setTimeout(r,ms)),bek=async(t)=>{for(var i=0;i<t*10;i++){var Z=sg3Durum();if(Z&&Z.R)return Z;if(/desteklemiyor/.test(document.getElementById('sg3').textContent))return null;await W(100)}return null};
+     sgTab('ana');anAc('iskembe');var t=document.getElementById('anD').innerText;o.metin=[/İlk açılışta telefonda hazırlanır/.test(t),!/Basit şekillerle/.test(t)];anAc('kalp');o.metin.push(/Şematik 3 boyutlu model/.test(document.getElementById('anD').innerText));
+     var M=sg3ModelAl('mide'),say=0;sg3Model('mideT',Object.assign({},M,{parca:M.parca.map(p=>Object.assign({},p,{sdf:function(x,y,z){say++;return p.sdf(x,y,z)}}))}));
+     sg3Ac('mideT');await W(500);var c1=say;sg3Kapat();await W(80);var c2=say;await W(600);o.dur=[c1>0,say===c2,!sg3Gercek.onbellek.mideT];
+     sg3Ac('mideT');var S=await bek(120);o.gl=!!S;if(!S){sg3Kapat();return o}
+     var top=sg3Gercek.onbellek.mideT.reduce((a,m)=>a+m.p.length/3,0),uc=sg3Gercek.onbellek.mideT.reduce((a,m)=>a+m.i.length/3,0);o.boyut=[top,uc];o.sure=say;
+     await W(400);o.pick=[!!S.pbuf,S.pSur===S.sur];var cv=document.getElementById('sg3C'),r=cv.getBoundingClientRect(),po=(t,x,y)=>new PointerEvent(t,{bubbles:true,pointerId:9,clientX:x,clientY:y});
+     var s0=S.sur;cv.dispatchEvent(po('pointerdown',r.left+150,r.top+200));document.dispatchEvent(po('pointermove',r.left+90,r.top+200));await W(400);o.surukle=[S.sur!==s0,S.pSur!==S.sur];
+     document.dispatchEvent(po('pointerup',r.left+90,r.top+200));await W(400);o.surukle.push(S.pSur===S.sur);var ps=S.pSur;sg3Sec(r.left+r.width/2,r.top+r.height/2);sg3Sec(r.left+10,r.top+10);o.surukle.push(S.pSur===ps);
+     var V=[...document.querySelectorAll('#sg3 .s3v button')];o.dug=[V.length,V.every(b=>b.getBoundingClientRect().right<=innerWidth+0.5&&b.getBoundingClientRect().left>=-0.5),document.documentElement.scrollWidth<=innerWidth];
+     sg3Kapat();sgTab('asi');return o});
+    await p.setViewportSize({width:390,height:844});await p.waitForTimeout(100);
+    ok('3B dört mide (V255): ayrıntıdaki açıklama gerçekçi modeli anlatıyor ("ilk açılışta telefonda hazırlanır"), basit modelde "Şematik"; hazırlanırken kapatılınca hazırlık duruyor (arka planda sürmüyor), yeniden açılınca tamamlanıyor; model hafif (≤ 150 bin köşe, ≤ 300 bin üçgen; önceki 242 bin / 486 bin); seçim resmi görüntü durunca bir kez çiziliyor, sürüklerken çizilmiyor, dokunmalar saklı resimden okunuyor; 360 px\'te bakış düğmelerinin hepsi ekranda (Renkli kesilmiyor)',
+     v3.metin.every(Boolean)&&v3.dur.every(Boolean)&&(!v3.gl||(v3.boyut[0]<=150000&&v3.boyut[1]<=300000&&v3.pick.every(Boolean)&&v3.surukle.every(Boolean)&&v3.dug[0]===5&&v3.dug[1]&&v3.dug[2])),JSON.stringify(v3));}
    ok('Sözlük (V241): metinlerdeki yabancı terimler işaretlenir (her kutuda her terim bir kez; düğme, bağlantı, başlık özeti, doz kutusu ve uyarı satırı işaretlenmez), dokununca sade açıklama açılır, boş yere dokununca kapanır; Sözlük listesi bütün terimleri gösterir ve aranır; kısaltmalar tam eşleşir (PI3 ≠ PI), Türkçe büyük harf (İhbar) tanınır',
     an.tz>=3&&an.tek&&an.atla&&an.ac&&an.kapa&&an.sn===an.sz&&an.sz>=90&&an.ara===1&&an.ornek==='PI3|PI|İhbarı|Asidozda|pH',JSON.stringify(an));}
   /* --- aşı programları --- */
@@ -807,14 +823,73 @@ if(path.basename(FILE)==='yemakil.html'){
    document.querySelector('[data-hfa]').click();document.getElementById('sgHF').requestSubmit();o.bos=document.querySelectorAll('details.hk').length;
    document.getElementById('hfAd').value='TR 0001';document.getElementById('hf_dob').value=sgEk(B,-70);document.getElementById('sgHF').requestSubmit();await W(50);
    o.kart=document.querySelectorAll('details.hk').length;o.oz=document.querySelector('details.hk summary').innerText;var ilk=document.querySelector('details.hk .pr');o.ilk=ilk.innerText;o.tarih=ilk.innerText.indexOf(sgTr(sgEk(B,-10)))>=0;
-   ilk.querySelector('[data-yap]').click();await W(50);var K=JSON.parse(localStorage.getItem('saglik-v1'));o.kayit=[K.asi.length,K.asi[0].ad,K.asi[0].dob===sgEk(B,-70),JSON.stringify(K.asi[0].done)];
+   ilk.querySelector('[data-yap]').click();o.ytVar=[!!document.getElementById('ytT')&&document.getElementById('ytT').value===B&&document.getElementById('ytT').max===B,!JSON.stringify(sgVeri().asi[0].done).match(/\d{4}/)];document.querySelector('[data-ytk]').click();await W(50);var K=JSON.parse(localStorage.getItem('saglik-v1'));o.kayit=[K.asi.length,K.asi[0].ad,K.asi[0].dob===sgEk(B,-70),JSON.stringify(K.asi[0].done)];
    o.yap=[...document.querySelectorAll('details.hk .pr')].filter(x=>/Yapıldı\s/.test(x.querySelector('.pd').innerText)).length;
    document.querySelector('[data-hpay]').click();o.pay=window._sgSonPaylas||'';return o});
   await p.reload();await p.waitForTimeout(600);
   const tu2=await E(async()=>{var o={},B=sgBugun();o.kart=document.querySelectorAll('details.hk').length;document.querySelector('details.hk').open=true;var y=[...document.querySelectorAll('details.hk .pr')].filter(x=>/Yapıldı\s/.test(x.querySelector('.pd').innerText));o.yap=y.length;o.gun=y[0]?y[0].innerText.indexOf(sgTr(B))>=0:false;
-   y[0].querySelector('[data-yap]').click();o.geri=JSON.stringify(JSON.parse(localStorage.getItem('saglik-v1')).asi[0].done);var c=window.confirm;window.confirm=()=>false;document.querySelector('[data-hsil]').click();o.iptal=document.querySelectorAll('details.hk').length;window.confirm=()=>true;document.querySelector('[data-hsil]').click();window.confirm=c;o.sil=[document.querySelectorAll('details.hk').length,JSON.parse(localStorage.getItem('saglik-v1')).asi.length];return o});
-  ok('Kişisel aşı takvimi — kullanım: ad/küpe ve doğum tarihi girilince takvim kuruluyor (boş form kayıt açmıyor), zamanı gelen aşı üstte ve tarihiyle; "Yapıldı" işareti bugünün tarihiyle kaydediliyor ve sayfa yenilenince duruyor, "Geri al" kaldırıyor; takvim metin olarak paylaşılıyor; hayvan onay sorularak siliniyor',
-   tu.bos===0&&tu.kart===1&&/TR 0001/.test(tu.oz)&&/zamanı geldi/.test(tu.oz)&&/Zamanı geldi/.test(tu.ilk)&&tu.tarih&&tu.kayit[0]===1&&tu.kayit[1]==='TR 0001'&&tu.kayit[2]&&/"\w+:0":"\d{4}-\d\d-\d\d"/.test(tu.kayit[3])&&tu.yap===1&&/Aşı takvimi — TR 0001 \(Buzağı\)/.test(tu.pay)&&/yapıldı \(/.test(tu.pay)&&/prospektüse göre/.test(tu.pay)&&tu2.kart===1&&tu2.yap===1&&tu2.gun&&tu2.geri==='{}'&&tu2.iptal===1&&JSON.stringify(tu2.sil)==='[0,0]',JSON.stringify([tu,tu2]).slice(0,900));
+   var c=window.confirm,soru='';window.confirm=m=>{soru=m;return false};y[0].querySelector('[data-yap]').click();o.geriIptal=JSON.stringify(JSON.parse(localStorage.getItem('saglik-v1')).asi[0].done)!=='{}'&&/tarihli "yapıldı" kaydı silinsin mi/.test(soru);window.confirm=()=>true;y[0].querySelector('[data-yap]').click();o.geri=JSON.stringify(JSON.parse(localStorage.getItem('saglik-v1')).asi[0].done);window.confirm=()=>false;document.querySelector('[data-hsil]').click();o.iptal=document.querySelectorAll('details.hk').length;window.confirm=()=>true;document.querySelector('[data-hsil]').click();window.confirm=c;o.sil=[document.querySelectorAll('details.hk').length,JSON.parse(localStorage.getItem('saglik-v1')).asi.length];return o});
+  ok('Kişisel aşı takvimi — kullanım: ad/küpe ve doğum tarihi girilince takvim kuruluyor (boş form kayıt açmıyor), zamanı gelen aşı üstte ve tarihiyle; "Yapıldı" önce günü soruyor (varsayılan bugün, ileri tarih seçilemez), Kaydet ile kaydediliyor ve sayfa yenilenince duruyor, "Geri al" onay sorarak kaldırıyor (iptalde tarih kalıyor); takvim metin olarak paylaşılıyor; hayvan onay sorularak siliniyor',
+   tu.bos===0&&tu.kart===1&&tu.ytVar.every(Boolean)&&tu2.geriIptal&&/TR 0001/.test(tu.oz)&&/zamanı geldi/.test(tu.oz)&&/Zamanı geldi/.test(tu.ilk)&&tu.tarih&&tu.kayit[0]===1&&tu.kayit[1]==='TR 0001'&&tu.kayit[2]&&/"\w+:0":"\d{4}-\d\d-\d\d"/.test(tu.kayit[3])&&tu.yap===1&&/Aşı takvimi — TR 0001 \(Buzağı\)/.test(tu.pay)&&/yapıldı \(/.test(tu.pay)&&/prospektüse göre/.test(tu.pay)&&tu2.kart===1&&tu2.yap===1&&tu2.gun&&tu2.geri==='{}'&&tu2.iptal===1&&JSON.stringify(tu2.sil)==='[0,0]',JSON.stringify([tu,tu2]).slice(0,900));
+  /* --- V255 (denetim 08.12.2026): hayvanı düzenleme, yapıldığı günü seçme, rapel "önceki doz bekleniyor", gelecek tarih, arınma kutusu, gün değişimi --- */
+  const v5=await E(async()=>{var o={},W=ms=>new Promise(r=>setTimeout(r,ms)),B=sgBugun(),S=sgVeri(),C=window.confirm,msg=()=>document.getElementById('sgMsg').textContent,bul=(P,k)=>P.filter(x=>x.key===k)[0];
+   /* rapel: ilk doz yapılmadıysa gecikti değil; yapılınca yapıldığı günden */
+   var a={grup:'buzagi',sex:'d',dob:sgEk(B,-200),done:{}},P=sgPlan(a);o.bek=[bul(P,'solunum:0').durum,bul(P,'solunum:1').durum];a.done['solunum:0']=sgEk(B,-30);P=sgPlan(a);o.bek.push(bul(P,'solunum:1').durum,bul(P,'solunum:1').bas===sgEk(B,-9));
+   o.bekMetin=/önceki dozdan 21–35 gün sonra/.test(sgPlanMetin({ad:'X',grup:'buzagi',sex:'d',dob:sgEk(B,-200),done:{}}));
+   S.asi.length=0;S.defter.length=0;sgTab('asi');document.querySelector('[data-asig="duve"]').click();document.querySelector('[data-hfa]').click();
+   var hf=()=>document.getElementById('sgHF');document.getElementById('hfAd').value='TR 0500';document.getElementById('hf_dob').value=sgEk(B,3);hf().requestSubmit();await W(20);o.gelecek=[S.asi.length,/bugünden sonra olamaz/.test(msg()),document.getElementById('hf_dob').max===B];
+   document.getElementById('hf_dob').value='1950-01-01';hf().requestSubmit();o.eski=[S.asi.length,/çok eski/.test(msg())];
+   document.getElementById('hf_dob').value=sgEk(B,-420);hf().requestSubmit();await W(20);var h=S.asi[0];o.eklendi=[S.asi.length,h&&h.ad,h&&!h.calv];
+   o.eksik=/Beklenen doğum tarihi girilmedi/.test(document.querySelector('details.hk').innerText);
+   /* "Yapıldı": gün seçilir; ileri tarih kabul edilmez; rapel seçilen günden */
+   var pk=document.querySelector('details.hk .pr [data-yap]').getAttribute('data-yap'),key=pk.split('|')[1];document.querySelector('[data-yap="'+pk+'"]').click();var yt=document.getElementById('ytT');o.yt=[!!yt,yt&&yt.value===B,yt&&yt.max===B];
+   yt.value=sgEk(B,2);document.querySelector('[data-ytk]').click();o.ytIleri=[!h.done[key],/bugünden sonra olamaz/.test(msg())];
+   document.getElementById('ytT').value=sgEk(B,-12);document.querySelector('[data-ytk]').click();await W(20);o.ytGun=h.done[key]===sgEk(B,-12)&&!document.getElementById('ytT');
+   /* düzenle: beklenen doğum sonradan eklenir, ad değişir, işaret korunur */
+   document.querySelector('[data-hduz="'+h.id+'"]').click();o.duzForm=[document.getElementById('hfAd').value,document.getElementById('hf_dob').value===h.dob,/Hayvanı düzenle/.test(hf().innerText),/Kaydet/.test(hf().querySelector('[type=submit]').textContent)];
+   document.getElementById('hfAd').value='TR 0500 Sarıkız';document.getElementById('hf_calv').value=sgEk(B,100);hf().requestSubmit();await W(20);
+   o.duz=[S.asi.length,S.asi[0].id===h.id,S.asi[0].ad,S.asi[0].calv===sgEk(B,100),S.asi[0].done[key]===sgEk(B,-12),!/Beklenen doğum tarihi girilmedi/.test(document.querySelector('details.hk').innerText),JSON.parse(localStorage.getItem('saglik-v1')).asi[0].calv===sgEk(B,100)];
+   /* süt ineğinde yeni doğum dönemi: doğuma bağlı işaretler sorularak kaldırılabilir */
+   S.asi.push({id:2,ad:'TR 0600',grup:'sut',calv:sgEk(B,-300),done:{'ishal:0':sgEk(B,-350),'sap:0':sgEk(B,-100)}});sgTab('asi');var soru='';window.confirm=m=>{soru=m;return true};
+   document.querySelector('[data-hduz="2"]').click();document.getElementById('hf_calv').value=sgEk(B,60);hf().requestSubmit();await W(20);window.confirm=C;var s6=S.asi.filter(x=>x.id===2)[0];o.sut=[/Yeni doğum dönemi/.test(soru),!s6.done['ishal:0'],!!s6.done['sap:0'],s6.calv===sgEk(B,60)];
+   /* defter: arınma kutusu ve tarih */
+   o.ar=['3','3 gün','2,4','2.5','72 saat','36 saat','','0','abc','-2','1000'].map(v=>{var x=sgArGun(v);return x.hata?'H':x.g+(x.yuv?'↑':'')}).join(',');
+   sgTab('def');var V=(id,v)=>{document.getElementById(id).value=v},df=()=>document.getElementById('sgDF');document.querySelector('[data-dfa]').click();V('dfH','TR 0700');V('dfSG','abc');df().requestSubmit();o.dfHata=[S.defter.length,/rakamla yazın/.test(msg()),document.activeElement&&document.activeElement.id];
+   V('dfSG','3 gün');V('dfEG','2,4');V('dfT',sgEk(B,1));df().requestSubmit();o.dfIleri=[S.defter.length,/bugünden sonra olamaz/.test(msg()),document.getElementById('dfT').max===B];
+   V('dfT',B);df().requestSubmit();await W(20);o.dfKayit=S.defter.map(r=>[r.sutG,r.etG])[0];o.dfYuv=/yukarı|üst güne/.test(msg());
+   /* gün değişince bant ve durumlar yenilenir (uygulama açık kalmışken) */
+   S.defter.push({id:9,t:sgEk(B,-2),hayvan:'TR 0800',sutG:5,etG:0});o.bant0=/TR 0800/.test(document.getElementById('sgBant').innerText);sgDurum().gun='2000-01-01';document.dispatchEvent(new Event('visibilitychange'));await W(20);
+   o.gunDeg=[/TR 0800/.test(document.getElementById('sgBant').innerText),sgDurum().gun===B];
+   S.asi.length=0;S.defter.length=0;localStorage.removeItem('saglik-v1');sgTab('asi');return o});
+  ok('Aşı takvimi (V255): rapel, önceki doz yapılmadıkça "Gecikti" değil "Önceki doz bekleniyor" (önceki dozdan 21–35 gün sonra), yapılınca yapıldığı günden hesaplanıyor; doğum tarihi bugünden sonra ya da çok eski olamaz (uyarı, kayıt yok); "Yapıldı" günü seçtiriyor (bugün varsayılan, ileri tarih reddediliyor) ve seçilen gün kaydediliyor',
+   JSON.stringify(v5.bek)==='["gecikti","bekliyor","zamani",true]'&&v5.bekMetin&&JSON.stringify(v5.gelecek)==='[0,true,true]'&&JSON.stringify(v5.eski)==='[0,true]'&&JSON.stringify(v5.eklendi)==='[1,"TR 0500",true]'&&v5.eksik&&v5.yt.every(Boolean)&&v5.ytIleri.every(Boolean)&&v5.ytGun,JSON.stringify(v5));
+  ok('Aşı takvimi (V255): hayvan "Adı ve tarihleri düzenle" ile düzenleniyor (düvede beklenen doğum sonradan ekleniyor, ad değişiyor, kimlik ve "yapıldı" işaretleri korunuyor, kayıt kalıcı); süt ineğine yeni doğum dönemi girilince doğuma bağlı eski işaretler sorularak kaldırılıyor, doğuma bağlı olmayanlar kalıyor',
+   JSON.stringify(v5.duzForm)==='["TR 0500",true,true,true]'&&JSON.stringify(v5.duz)==='[1,true,"TR 0500 Sarıkız",true,true,true,true]'&&v5.sut.every(Boolean),JSON.stringify([v5.duzForm,v5.duz,v5.sut]));
+  ok('Defter (V255): arınma kutusu "3", "3 gün", "72 saat" okunuyor; küsurat bir üst güne yuvarlanıyor (2,4 → 3, 36 saat → 2) ve uyarılıyor; "abc", eksi ve 999 üstü kaydedilmiyor, uyarı veriyor; uygulama tarihi bugünden sonra olamaz; uygulama açık kalıp gün değişince arınma bandı ve durumlar yenileniyor',
+   v5.ar==='3,3,3↑,3↑,3,2↑,0,0,H,H,H'&&v5.dfHata[0]===0&&v5.dfHata[1]&&v5.dfHata[2]==='dfSG'&&JSON.stringify(v5.dfIleri)==='[0,true,true]'&&JSON.stringify(v5.dfKayit)==='[3,3]'&&v5.dfYuv&&!v5.bant0&&v5.gunDeg.every(Boolean),JSON.stringify([v5.ar,v5.dfHata,v5.dfIleri,v5.dfKayit,v5.dfYuv,v5.bant0,v5.gunDeg]));
+  /* --- V255: telefonun geri tuşu — açık pencere/form kapanır, önceki bölüme dönülür; yazılmış form sorulmadan kaybolmaz --- */
+  {const gs=()=>p.evaluate(()=>({tab:sgDurum().tab,st:JSON.stringify(history.state),soz:!document.getElementById('sgSoz').hidden,tam:!document.getElementById('anTam').hidden,s3:!document.getElementById('sg3').hidden,df:!!document.getElementById('sgDF'),hf:!!document.getElementById('sgHF')}));
+   const gr={};let soru=[];const dh=async d=>{soru.push(d.message());await (gr.kabul?d.accept():d.dismiss())};p.on('dialog',dh);
+   await p.evaluate(()=>{sgDurum().gecmis.length=0;sgTab('asi');document.querySelector('[data-tab="ana"]').click()});await p.waitForTimeout(60);gr.a=await gs();
+   await p.evaluate(()=>{anAc('iskembe');document.querySelector('#anD button[data-antam]').click()});await p.waitForTimeout(60);gr.b=await gs();
+   await p.goBack();await p.waitForTimeout(150);gr.c=await gs();
+   await p.evaluate(()=>{document.querySelector('#anD [data-s3ac="mide"]').click()});await p.waitForTimeout(100);gr.d=await gs();
+   await p.goBack();await p.waitForTimeout(150);gr.e=await gs();
+   await p.evaluate(()=>{sgAc('asidoz')});await p.waitForTimeout(200);await p.evaluate(()=>{var t=document.querySelector('#t-has .tz');if(t)t.click()});await p.waitForTimeout(60);gr.f=await gs();
+   await p.goBack();await p.waitForTimeout(150);gr.g=await gs();await p.goBack();await p.waitForTimeout(150);gr.h=await gs();
+   /* defter formu: boşken geri kapanır; yazılıyken sorar — Vazgeç (iptal) formu korur, Tamam kapatır; bölüm değiştirirken de sorar */
+   await p.evaluate(()=>{document.querySelector('[data-tab="def"]').click()});await p.waitForTimeout(60);await p.evaluate(()=>document.querySelector('[data-dfa]').click());await p.waitForTimeout(60);gr.i=await gs();
+   await p.goBack();await p.waitForTimeout(150);gr.j=await gs();
+   await p.evaluate(()=>{document.querySelector('[data-dfa]').click();document.getElementById('dfS').value='Yarım kalan kayıt'});await p.waitForTimeout(60);gr.kabul=false;soru=[];
+   await p.goBack();await p.waitForTimeout(200);gr.k=Object.assign(await gs(),{soru:soru.slice(),deger:await p.evaluate(()=>document.getElementById('dfS')&&document.getElementById('dfS').value)});
+   soru=[];await p.evaluate(()=>document.querySelector('[data-tab="asi"]').click());await p.waitForTimeout(60);gr.l=Object.assign(await gs(),{soru:soru.slice()});
+   gr.kabul=true;soru=[];await p.goBack();await p.waitForTimeout(200);gr.m=Object.assign(await gs(),{soru:soru.slice(),kayit:await p.evaluate(()=>sgVeri().defter.length)});
+   await p.goBack();await p.waitForTimeout(200);gr.n=await gs();
+   p.off('dialog',dh);
+   ok('Geri tuşu (V255): bölüm değişince geri önceki bölüme döner; tam ekran çizim, 3B model ve terim penceresi açıkken geri yalnız pencereyi kapatır (uygulamadan çıkmaz); boş form geri ile kapanır; yazılmış formda geri ve bölüm değiştirme onay sorar (iptalde yazı kalır, onayda kayıt yapılmadan kapanır); geri gidecek bir şey kalmayınca geçmişte fazladan kayıt bırakmaz',
+    gr.a.tab==='ana'&&/sgGeri/.test(gr.a.st)&&gr.b.tam&&!gr.c.tam&&gr.c.tab==='ana'&&gr.d.s3&&!gr.e.s3&&gr.e.tab==='ana'&&gr.f.tab==='has'&&gr.f.soz&&!gr.g.soz&&gr.g.tab==='has'&&gr.h.tab==='ana'&&gr.i.df&&!gr.j.df&&gr.j.tab==='def'
+    &&gr.k.df&&gr.k.tab==='def'&&gr.k.soru.length===1&&/kaydedilmedi/.test(gr.k.soru[0])&&gr.k.deger==='Yarım kalan kayıt'&&gr.l.tab==='def'&&gr.l.df&&gr.l.soru.length===1&&!gr.m.df&&gr.m.tab==='def'&&gr.m.soru.length===1&&gr.m.kayit===0&&gr.n.tab==='ana',JSON.stringify(gr));
+   await p.evaluate(()=>{sgDurum().gecmis.length=0;sgTab('asi')});await p.waitForTimeout(100);}
   /* --- hastalık kartları --- */
   const ZOR=['Nedir?','Nedenleri','Belirtileri','Nasıl anlaşılır?','Tedavi süreci','Tedavi yöntemleri','Korunma','Acil işaretler'];
   const hs=await E(async(ZOR)=>{var o={},H=window.SG_H,W=ms=>new Promise(r=>setTimeout(r,ms));sgTab('has');o.n=H.length;o.g={};H.forEach(h=>h.g.forEach(g=>o.g[g]=(o.g[g]||0)+1));o.es=new Set(H.map(h=>h.k)).size;
