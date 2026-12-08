@@ -16,7 +16,8 @@ Q.simit=function(x,y,z,c,R,r){x-=c[0];y-=c[1];z-=c[2];var q=Math.sqrt(x*x+z*z)-R
 Q.smin=function(a,b,k){if(!(k>0))return Math.min(a,b);var h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
 Q.smax=function(a,b,k){return -Q.smin(-a,-b,k)};
 /* içi boş organ duvarı: dış yüz d=0'da kalır, duvar içe doğru t kalınlığında */
-Q.duvar=function(d,t){return Math.max(d,-d-t)};
+/* Q.kat: ızgara seyreltme oranı (hazırlık sırasında); ince duvar ve yapraklar aynı oranda kalınlaşır ki ızgaradan kaçıp delik açmasın */
+Q.kat=1;Q.duvar=function(d,t){return Math.max(d,-d-t*Q.kat)};
 /* yuvarlak koni parçası (iq) */
 function seg(a,b,r1,r2){var bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],l2=bx*bx+by*by+bz*bz||1e-9,rr=r1-r2,a2=l2-rr*rr;return [a[0],a[1],a[2],bx,by,bz,l2,rr,a2,1/l2,r1,r2,b[0],b[1],b[2]]}
 function segD(s,px,py,pz){var ax=px-s[0],ay=py-s[1],az=pz-s[2];
@@ -59,6 +60,10 @@ function agOrAdim(G,son){var B=G.B,h=G.h,nx=G.n[0],ny=G.n[1],nz=G.n[2],V=G.V,E=G
     if(uzak){if(V[q]!==V[q])V[q]=d}else{V[q]=f(o[0]+i*h,o[1]+j*h,o[2]+k*h);E[q]=1}}}
   G.bz+=B;if(Date.now()>son)return false}
  return true}
+/* ızgaradan uzaklık (üç doğrusal ara değer); ızgara dışında asıl işlev */
+function izD(G,x,y,z,f){var h=G.h,n=G.n,fx=(x-G.o[0])/h,fy=(y-G.o[1])/h,fz=(z-G.o[2])/h,i=Math.floor(fx),j=Math.floor(fy),k=Math.floor(fz);
+ if(i<0||j<0||k<0||i>=n[0]-1||j>=n[1]-1||k>=n[2]-1)return f(x,y,z);var u=fx-i,v=fy-j,w=fz-k,V=G.V,nx=n[0],sx=nx*n[1],q=i+nx*j+sx*k;
+ var c00=V[q]+(V[q+1]-V[q])*u,c10=V[q+nx]+(V[q+nx+1]-V[q+nx])*u,c01=V[q+sx]+(V[q+sx+1]-V[q+sx])*u,c11=V[q+sx+nx]+(V[q+sx+nx+1]-V[q+sx+nx])*u,c0=c00+(c10-c00)*v,c1=c01+(c11-c01)*v;return c0+(c1-c0)*w}
 function agOrBitir(G){var nx=G.n[0],ny=G.n[1],nz=G.n[2],V=G.V,h=G.h,o=G.o,P=[],I=[],C=new Int32Array((nx-1)*(ny-1)*(nz-1)).fill(-1),i,j,k,e;
  var cor=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]],ed=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],v=new Float64Array(8);
  for(k=0;k<nz-1;k++)for(j=0;j<ny-1;j++)for(i=0;i<nx-1;i++){var m=0,c;for(c=0;c<8;c++){var w=cor[c];v[c]=V[(i+w[0])+nx*((j+w[1])+ny*(k+w[2]))];if(v[c]<0)m|=1<<c}
@@ -74,22 +79,42 @@ function agOrBitir(G){var nx=G.n[0],ny=G.n[1],nz=G.n[2],V=G.V,h=G.h,o=G.o,P=[],I
  return {p:new Float32Array(P),i:new Uint32Array(I)}}
 
 /* ================= model hazırlama (parça parça, telefonu dondurmadan) ================= */
-var ONB={};
-function hazirla(k,M,ilerle,bitti){if(ONB[k]){bitti(ONB[k]);return}
- var P=M.parca,n=P.length,durum={i:0,G:null,faz:0,mesh:[],vi:0},dil=M.hiz||1;
- function genel(x,y,z,haric){var d=1e9;for(var i=0;i<n;i++){if(P[i].ic&&!P[i].aoIc)continue;if(i===haric&&!P[i].aoKendi)continue;d=Math.min(d,P[i].sdf(x,y,z))}return d}
- function adim(){var son=Date.now()+28;
+/* V255 (denetim 08.12.2026: dört mide telefonda ~32 s hazırlanıyordu, ~486 bin üçgen): ızgara telefona göre seyrektir (KAL; ince parçalar p.hEnCok ile korunur),
+   gölge (AO) için uzaktaki parçalar kutularından elenir, yüzey yönü 4 noktadan bulunur; kapatınca hazırlık durur ve yeniden açılınca kaldığı yerden sürer
+   (aynı model iki kez paralel hazırlanmaz); biten model telefonda (IndexedDB) saklanır, sonraki açılışlarda yeniden hazırlanmaz (sürüm değişince yenilenir). */
+var ONB={},BEK={},KAL=1.5,SURUM="";
+try{var _sc=typeof document!=="undefined"&&document.currentScript;SURUM=(/[?&]v=(\d+)/.exec(_sc&&_sc.src||"")||[])[1]||""}catch(e){}
+var DB=null;
+function dbAc(cb){if(DB!==null){cb(DB);return}try{var r=indexedDB.open("yemakil-3b",1);r.onupgradeneeded=function(){r.result.createObjectStore("ag")};r.onsuccess=function(){DB=r.result;cb(DB)};r.onerror=r.onblocked=function(){DB=false;cb(false)}}catch(e){DB=false;cb(false)}}
+function dbImza(k,M){return [k,SURUM,KAL,M.parca.length].join("|")}
+function dbOku(k,M,cb){if(typeof indexedDB==="undefined"){cb(null);return}var bitti=false,son=function(v){if(!bitti){bitti=true;cb(v)}};setTimeout(function(){son(null)},1500);
+ dbAc(function(db){if(!db){son(null);return}try{var q=db.transaction("ag").objectStore("ag").get(k);q.onsuccess=function(){var v=q.result;son(v&&v.imza===dbImza(k,M)&&Array.isArray(v.mesh)&&v.mesh.length===M.parca.length&&v.mesh.every(function(m){return m&&m.p instanceof Float32Array&&m.n instanceof Float32Array&&m.a instanceof Float32Array&&m.i instanceof Uint32Array})?v.mesh:null)};q.onerror=function(){son(null)}}catch(e){son(null)}})}
+function dbYaz(k,M,mesh){if(typeof indexedDB==="undefined")return;dbAc(function(db){if(!db)return;try{db.transaction("ag","readwrite").objectStore("ag").put({imza:dbImza(k,M),mesh:mesh},k)}catch(e){}})}
+/* bitti(mesh) önbellekteyse hemen çağrılır. Döner: {iptal} — iptalde hazırlık durur, yapılan iş saklanır. */
+function hazirla(k,M,ilerle,bitti){var cb={ilerle:ilerle,bitti:bitti},el={iptal:function(){var B=BEK[k];if(B&&B.cb===cb)B.cb=null}};
+ if(ONB[k]){bitti(ONB[k]);return el}
+ var B=BEK[k]||(BEK[k]=yeniIs(k,M));B.cb=cb;if(!B.calis){B.calis=true;B.surdur()}return el}
+function yeniIs(k,M){var P=M.parca,n=P.length,durum={i:0,G:null,faz:0,mesh:[],vi:0},dil=(M.hiz||1)*KAL,ao=M.ao||0.35,B={cb:null,calis:false,db:false};
+ var KT=P.map(function(p){var kb=p.kutu,pd=(p.pay!=null?p.pay:0.15)+0.05;return [kb[0][0]-pd,kb[0][1]-pd,kb[0][2]-pd,kb[1][0]+pd,kb[1][1]+pd,kb[1][2]+pd]});
+ function hAl(p){var h=(p.h||M.h||0.07)*dil;return p.hEnCok?Math.min(h,p.hEnCok):h}
+ function oran(){return (durum.i+(durum.faz===1&&durum.G?durum.G.bz/durum.G.n[2]*0.7:durum.faz===2?0.7+0.3*durum.vi/(durum.m.p.length/3):0))/n}
+ function adim(){if(!B.cb){B.calis=false;return}var son=Date.now()+28;Q.kat=dil;
   while(Date.now()<son){var p=P[durum.i];
-   if(durum.faz===0){var h=(p.h||M.h||0.07)*dil;var kb=p.kutu,pd=p.pay!=null?p.pay:0.15;durum.G=agOrBasla(p.sdf,[[kb[0][0]-pd,kb[0][1]-pd,kb[0][2]-pd],[kb[1][0]+pd,kb[1][1]+pd,kb[1][2]+pd]],h);durum.G.guv=p.guv||M.guv||3;durum.faz=1}
-   if(durum.faz===1){if(!agOrAdim(durum.G,son))break;var m=agOrBitir(durum.G);m.n=new Float32Array(m.p.length);m.a=new Float32Array(m.p.length/3*2);durum.m=m;durum.vi=0;durum.faz=2;durum.G=null}
-   if(durum.faz===2){var m2=durum.m,f=p.sdf,e=(p.h||M.h||0.07)*0.5,ao=M.ao||0.35,nv=m2.p.length/3,ki=p.icMi,ic=p.ic;
+   if(durum.faz===0){var h=hAl(p),kb=p.kutu,pd=p.pay!=null?p.pay:0.15;durum.G=agOrBasla(p.sdf,[[kb[0][0]-pd,kb[0][1]-pd,kb[0][2]-pd],[kb[1][0]+pd,kb[1][1]+pd,kb[1][2]+pd]],h);durum.G.guv=p.guv||M.guv||3;durum.faz=1}
+   if(durum.faz===1){if(!agOrAdim(durum.G,son))break;var m=agOrBitir(durum.G);m.n=new Float32Array(m.p.length);m.a=new Float32Array(m.p.length/3*2);durum.m=m;durum.vi=0;durum.faz=2}
+   if(durum.faz===2){var m2=durum.m,f=p.sdf,G=durum.G,e=hAl(p)*0.5,nv=m2.p.length/3,ki=p.icMi,C=[],j,b;
     while(durum.vi<nv&&Date.now()<son){var v=durum.vi,x=m2.p[v*3],y=m2.p[v*3+1],z=m2.p[v*3+2];
-     var gx=f(x+e,y,z)-f(x-e,y,z),gy=f(x,y+e,z)-f(x,y-e,z),gz=f(x,y,z+e)-f(x,y,z-e),gl=L(gx,gy,gz)||1;gx/=gl;gy/=gl;gz/=gl;m2.n[v*3]=gx;m2.n[v*3+1]=gy;m2.n[v*3+2]=gz;
-     var o=0,s;for(s=1;s<=4;s++){var dd=ao*s/4,g=Math.min(genel(x+gx*dd,y+gy*dd,z+gz*dd,durum.i),f(x+gx*dd,y+gy*dd,z+gz*dd));o+=Math.max(0,dd-g)/dd/s}
+     /* yüzey yönü: ızgarada zaten hesaplanmış uzaklık değerlerinden (ek hesap yok) */
+     var gx=izD(G,x+e,y,z,f)-izD(G,x-e,y,z,f),gy=izD(G,x,y+e,z,f)-izD(G,x,y-e,z,f),gz=izD(G,x,y,z+e,f)-izD(G,x,y,z-e,f),gl=L(gx,gy,gz)||1;gx/=gl;gy/=gl;gz/=gl;m2.n[v*3]=gx;m2.n[v*3+1]=gy;m2.n[v*3+2]=gz;
+     /* gölge: kendi parçası ızgaradaki hazır değerlerden; komşulardan yalnız kutusu bu noktaya "ao" kadar yakın olan komşu parçalar */
+     C.length=0;for(j=0;j<n;j++){if(j===durum.i||(P[j].ic&&!P[j].aoIc))continue;b=KT[j];var dx=Math.max(b[0]-x,0,x-b[3]),dy=Math.max(b[1]-y,0,y-b[4]),dz=Math.max(b[2]-z,0,z-b[5]);if(dx*dx+dy*dy+dz*dz<ao*ao)C.push(j)}
+     var o=0,s;for(s=1;s<=4;s++){var dd=ao*s/4,qx=x+gx*dd,qy=y+gy*dd,qz=z+gz*dd,g=izD(G,qx,qy,qz,f);for(j=0;j<C.length;j++)g=Math.min(g,P[C[j]].sdf(qx,qy,qz));o+=Math.max(0,dd-g)/dd/s}
      m2.a[v*2]=Math.max(0.25,1-o*0.9);var kv=ki?ki(x,y,z):0;m2.a[v*2+1]=kv===true?1:(+kv||0);durum.vi++}
-    if(durum.vi>=nv){durum.mesh.push(m2);durum.i++;durum.faz=0;if(durum.i>=n){ONB[k]=durum.mesh;ilerle(1);bitti(durum.mesh);return}}}}
-  ilerle((durum.i+(durum.faz===1&&durum.G?durum.G.bz/durum.G.n[2]*0.7:durum.faz===2?0.7+0.3*durum.vi/(durum.m.p.length/3):0))/n);setTimeout(adim,0)}
- setTimeout(adim,0)}
+    if(durum.vi>=nv){durum.G=null;durum.mesh.push(m2);durum.i++;durum.faz=0;if(durum.i>=n){ONB[k]=durum.mesh;delete BEK[k];B.calis=false;dbYaz(k,M,durum.mesh);var c=B.cb;if(c){c.ilerle(1);c.bitti(durum.mesh)}return}}}}
+  if(B.cb)B.cb.ilerle(oran());setTimeout(adim,0)}
+ B.surdur=function(){if(B.db){if(B.cb)B.cb.ilerle(oran());setTimeout(adim,0);return}
+  dbOku(k,M,function(mesh){B.db=true;if(mesh){ONB[k]=mesh;delete BEK[k];B.calis=false;var c=B.cb;if(c){c.ilerle(1);c.bitti(mesh)}return}if(!B.cb){B.calis=false;return}setTimeout(adim,0)})};
+ return B}
 
 /* ================= çizici ================= */
 var VS="attribute vec3 aP,aN;attribute vec2 aA;uniform mat4 uPV;varying vec3 vW,vN;varying vec2 vA;void main(){vW=aP;vN=aN;vA=aA;gl_Position=uPV*vec4(aP,1.);}";
@@ -169,7 +194,7 @@ function tampon(gl,M,mesh){var u32=gl.getExtension("OES_element_index_uint");
   o.d=[dk(p.doku),p.derin!=null?p.derin:.35,p.olcek||6,p.puruz||.42];o.d2=[dk(p.doku2!=null?p.doku2:p.doku),p.derin2!=null?p.derin2:(p.derin!=null?p.derin:.35),p.olcek2||p.olcek||6,p.puruz2||p.puruz||.42];
   o.vs=m.p.length/3;return o})}
 /* S: saglik3.js durum nesnesi; pick: seçim çizimi */
-function ciz(S,pick,gorunur){var gl=S.gl,R=S.R,u=R.u,a=R.a;gl.useProgram(R.pr);gl.viewport(0,0,S.cv.width,S.cv.height);
+function ciz(S,pick,gorunur){var gl=S.gl,R=S.R,u=R.u,a=R.a;gl.useProgram(R.pr);gl.viewport(0,0,pick&&S.pw?S.pw:S.cv.width,pick&&S.pw?S.ph:S.cv.height);
  if(pick)gl.clearColor(1,1,1,1);else gl.clearColor(S.bg[0],S.bg[1],S.bg[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
  gl.uniformMatrix4fv(u.PV,false,S.PV);gl.uniform3fv(u.Eye,S.goz);gl.uniform1f(u.Pick,pick?1:0);
  var yon=S.goz[2]<S.hedef[2]?-1:1;S.parts.forEach(function(o){if(!gorunur(o))return;var kz=typeof o.p.kz==="number"?o.p.kz:(o.p.kes===2?S.M.kesZ-(S.M.kesFark||2.1):S.M.kesZ);

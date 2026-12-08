@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-saglik-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-saglik.png">
 <link rel="manifest" href="manifest-saglik.json"><title>YemAkıl Sağlık</title>
-<script src="yedek.js?v=254"></script>
+<script src="yedek.js?v=255"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1eeef;--card:#fdfcfc;--tx:#1f1a1c;--mu:#6a6064;--ac:#ff3b5c;--on:#fff;--bd:#d9d0d3;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -54,7 +54,8 @@ details.hc.ac{border-left:4px solid var(--bad)}
 .hb{padding:0 0 12px;font-size:14.5px}
 .ozs{display:flex;gap:4px;flex-wrap:wrap}
 .dr{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent)}
-.dr.gecikti{color:var(--bad)}.dr.zamani{color:var(--wa)}.dr.yaklasiyor{color:var(--ac)}.dr.yapildi{color:var(--ok)}.dr.planli,.dr.kampanya,.dr.eksik{color:var(--mu)}
+.dr.gecikti{color:var(--bad)}.dr.zamani{color:var(--wa)}.dr.yaklasiyor{color:var(--ac)}.dr.yapildi{color:var(--ok)}.dr.planli,.dr.kampanya,.dr.eksik,.dr.bekliyor{color:var(--mu)}
+.yt{padding:2px 0 10px}.yt .bt2 .btn{margin-top:6px}
 .pr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--bd)}.pt{flex:1;min-width:0;font-size:14px}.pd{margin-top:3px;font-size:13px}
 .ty{padding:8px 0;border-top:1px solid var(--bd)}.tyl{margin:6px 0 0;padding-left:18px}.tyl li{margin:4px 0}.ty:first-of-type{border-top:0}
 .dz{border:1px solid var(--wa);border-radius:12px;padding:10px 12px;margin:12px 0;background:color-mix(in srgb,var(--wa) 6%,var(--card))}.dz h4{margin-top:0;color:var(--wa)}
@@ -118,8 +119,9 @@ ol.anp li:before{counter-increment:anp;content:counter(anp);position:absolute;le
 #anTamB{flex:none;margin-top:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;max-height:32vh;overflow:auto;font-size:14.5px}#anTamB p{margin:4px 0 0}#anTamB b{color:var(--ac)}
 #sg3{position:fixed;inset:0;z-index:41;background:var(--bg);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px))}
 .antu .s3k{width:auto;padding:0 14px;font-size:15px}.antu .s3k.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
-.s3v{display:flex;gap:6px;margin-bottom:6px;overflow-x:auto}
-.s3v button{flex:1 0 auto;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14.5px;font-weight:600}
+/* V255: 360 px'te son düğme (Renkli) kesilmesin: sığmazsa alt satıra geçer */
+.s3v{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.s3v button{flex:1 0 auto;min-height:44px;padding:0 9px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14.5px;font-weight:600}
 .s3v button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .s3y{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}.s3y canvas{width:100%;height:100%;display:block;touch-action:none}
 .s3e{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--bg);background:var(--tx);color:var(--bg);font:700 12px inherit;font-family:inherit;line-height:1}
@@ -130,7 +132,7 @@ ol.anp li:before{counter-increment:anp;content:counter(anp);position:absolute;le
 </style>
 </head>
 <body><main>
-<h1 aria-label="YemAkıl Sağlık" style="display:flex;align-items:center;gap:10px"><img src="icon-saglik-192.png" width="64" height="64" alt="yemakıl Sağlık" style="border-radius:14px"><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v254</span></h1>
+<h1 aria-label="YemAkıl Sağlık" style="display:flex;align-items:center;gap:10px"><img src="icon-saglik-192.png" width="64" height="64" alt="yemakıl Sağlık" style="border-radius:14px"><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v255</span></h1>
 <div id="sgBant" role="alert" hidden></div>
 <section id="t-asi"></section>
 <section id="t-has" hidden></section>
@@ -151,13 +153,13 @@ ol.anp li:before{counter-increment:anp;content:counter(anp);position:absolute;le
 <div id="sg3" role="dialog" aria-label="3 boyutlu model" hidden></div>
 <div id="anTam" role="dialog" aria-label="Çizimi büyüterek incele" hidden></div>
 <div id="sgSoz" role="dialog" aria-label="Terim açıklaması" hidden></div>
-<script src="saglikv.js?v=254"></script>
-<script src="saglika.js?v=254"></script>
-<script src="saglikc.js?v=254"></script>
-<script src="saglik3.js?v=254"></script>
-<script src="saglik3g.js?v=254"></script>
-<script src="saglik3r.js?v=254"></script>
-<script src="saglik3m.js?v=254"></script>
-<script src="saglikm.js?v=254"></script>
+<script src="saglikv.js?v=255"></script>
+<script src="saglika.js?v=255"></script>
+<script src="saglikc.js?v=255"></script>
+<script src="saglik3.js?v=255"></script>
+<script src="saglik3g.js?v=255"></script>
+<script src="saglik3r.js?v=255"></script>
+<script src="saglik3m.js?v=255"></script>
+<script src="saglikm.js?v=255"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body></html>

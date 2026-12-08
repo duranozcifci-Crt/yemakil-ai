@@ -62,7 +62,7 @@ var MA=window.sg3Model;MA("mide",{gercekci:true,ad:"Dört mide bölmesi",hedef:[
  {ad:"Börkenek oluğu",ac:"Yemek borusu ağzından kırkbayır ağzına inen, iki kalın dudaklı oluk. Emen buzağıda dudaklar kapanıp boru oluşturur; süt işkembeye düşmeden doğrudan kırkbayır üzerinden şirdene akar.",ic:1,kes:1,et:[-2.1,-0.2,1.6],
   kutu:[[-2.5,-0.9,-1.0],[-1.5,0.6,0.4]],h:0.04,sdf:function(x,y,z){return Math.min(Q.yolD(DD[0],x,y,z),Q.yolD(DD[1],x,y,z))},renk:"#a7836c",ogret:"#ff6f91",doku:"kas",olcek:8,derin:.3,puruz:.45,kesRenk:"#9a6c5c"},
  {ad:"Kırkbayır yaprakları",ac:"Kırkbayırın içini dolduran, dört boyda dizilmiş ince yapraklar (büyük, orta, küçük, en küçük sırayla). Yem bu yaprakların arasında sıkışır; suyu ve tuzları emilir. Yaprakların serbest kenarı ortadaki kanala bakar.",ic:2,kes:2,et:[-1.55,-0.55,-0.4],
-  kutu:[[-2.6,-1.65,-2.8],[-0.4,0.45,-0.9]],h:0.03,sdf:function(x,y,z){var w=omas(x,y,z),r=w+0.07,q=x+1.5,n=Math.round(q/0.11),m=q-0.11*n,dz=[0.85,0.15,0.38,0.15,0.6,0.15,0.38,0.15][((n%8)+8)%8];return Math.max(r,Math.abs(m)-0.02,-(w+dz))},
+  kutu:[[-2.6,-1.65,-2.8],[-0.4,0.45,-0.9]],h:0.03,sdf:function(x,y,z){var w=omas(x,y,z),r=w+0.07,q=x+1.5,n=Math.round(q/0.11),m=q-0.11*n,dz=[0.85,0.15,0.38,0.15,0.6,0.15,0.38,0.15][((n%8)+8)%8];return Math.max(r,Math.abs(m)-0.02*Q.kat,-(w+dz))},
   renk:"#767a5c",ogret:"#5b8def",doku:"tanecik",olcek:12,derin:.6,puruz:.5,kesRenk:"#6a6c52"}
  ]});
 })();
