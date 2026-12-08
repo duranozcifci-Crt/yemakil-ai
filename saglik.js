@@ -26,7 +26,7 @@ var HZ={sut:[
   t:[["Ağızdan antasit / alkalileştirici (magnezyum oksit veya hidroksit)","V","Hafif–orta akut vakada veteriner yönlendirmesiyle; aşırı ve tekrarlı kullanım alkaloz yapar."],["Damardan sıvı ve sodyum bikarbonat","V","Susuzluk ve kan asidozunda."],["Rumen boşaltma (sondayla yıkama) veya rumenotomi","V","Ağır vakada."],["Tiamin (B1 vitamini)","V","Destek; PEM gelişimini önlemek için."],["Antibiyotik","V","Rumen duvarı hasarı ve karaciğer apsesi riskinde, veteriner kararıyla; reçeteli, arınma süresine uyun."],["Ağrı kesici / iltihap giderici (NSAID)","V","Laminit için; reçeteli."],["Sağlıklı inekten rumen sıvısı nakli","V","İyileşmeyi hızlandırır."]],
   h:["Antasiti bol ve tekrar tekrar vermek (alkaloz).","İyileşti diye tahılı aynı gün geri vermek: 2–3 haftada kademeli dönülmeli.","SARA'yı ilaçla çözmeye çalışmak: kalıcı çözüm rasyondadır."],
   q:["Rumen sıvısında pH ölçüldü mü?","Susuzluk ne düzeyde, sıvı tedavisi gerekli mi?","Laminit için ağrı kesici planı var mı?"],
-  o:["peNDF ≥ %22, kaba yem NDF'si ≥ %19, rumende yıkılan nişasta ≤ %20–22.","Kesif geçişini 2–3 haftaya yayın; TMR elek analizi; yemlik düzeni; tampon.","Program: asidoz risk kartı ve 'bu riske göre çözüm'."],
+  o:["peNDF ≥ %22, kaba yem NDF'si ≥ %21, rumende yıkılan nişasta ≤ %21.","Kesif geçişini 2–3 haftaya yayın; TMR elek analizi; yemlik düzeni; tampon.","Program: asidoz risk kartı ve 'bu riske göre çözüm'."],
   a:"Kaçak tahıl yeme: belirti çıkmadan veteriner (ilk 6–12 saat).",s:"Merck Veterinary Manual (Grain Overload); Oetzel 2007; Plaizier 2008; Zebeli 2012"},
  {k:"da",n:"Abomazum kayması (deplasmanı)",rk:"",sg:{dogum:2,ist:1,kesif:1,sut:1,ping:6,aseton:1,kuru:1},
   w:"Vakaların çoğu doğumdan sonraki ilk 4 haftada; çoğunlukla sola kayar.",
