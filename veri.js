@@ -519,7 +519,7 @@ function OGR(k){var R=REF,P=PRE,F=function(x){return String(x).replace(".",",")}
   oku:["Üst elekte çok fazla: hayvan yemi ayıklar. Çok az: geviş ve tükürük azalır, asidoz riski artar."]},
  cozum:{t:"Çözüm asistanı",ne:"Mevcut rasyonunuzu en az değişiklikle referans aralıklarına getirir.",
   adim:["\"Çözüm öner\"e basın.","Program önce mevcut yemlerin miktarını değiştirir; yetmezse kütüphaneden yem ekler.","Önerilen kg'ları ve maliyet farkını okuyun; beğenirseniz uygulayın. Çiftlik rasyonunuz kayıtlı kalır, \"Çiftlik rasyonuna dön\" ile geri dönebilirsiniz."],
-  oku:["Sonuç tablosu eski ve yeni rasyonu yan yana gösterir; kaç ölçünün uygun hâle geldiği ve günlük maliyet farkı yazılır.","\"Enerji açığını da kapat\" seçilirse rasyon daha pahalı olabilir."]},
+  oku:["Sonuç tablosu eski ve yeni rasyonu yan yana gösterir; kaç ölçünün uygun hâle geldiği ve günlük maliyet farkı yazılır.","Süt açığı varsa program onu da kapatır; bu durumda rasyon daha pahalı olabilir.","Sütü artırmak istiyorsanız düğmenin üstündeki \"Hedef süt\" kutusuna hedefi yazıp aynı düğmeye basın."]},
  sifir:{t:"Sıfırdan en ucuz karışım",ne:"Mevcut rasyonu yok sayar; hedeflere göre seçili hammaddelerden en ucuz yeni karışımı kurar (doğrusal programlama: en düşük maliyet hesabı).",
   adim:["Hammaddeler listesinde kullanılacak yemleri işaretleyin, fiyatlarını yazın.","\"Hedefleri düzenle\" değerlerini kontrol edin.","\"Karışımı hesapla\"ya basın."],
   oku:["Sonuç yüzde ve kg olarak verilir; fiyatı girilmemiş yemde tahmini fiyat kullanılır ve bu sonuçta yazılır."]},
