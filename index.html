@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json"><title>YemAkıl Rasyon</title>
-<script src="yedek.js?v=260"></script>
+<script src="yedek.js?v=261"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3efeb;--card:#fdfcfb;--tx:#1f1a17;--mu:#6b625b;--ac:#d9580a;--on:#fff;--bd:#dcd3cb;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -108,7 +108,7 @@ details.ogrB{border-left:3px solid var(--ac);padding:0 0 2px 10px;margin:8px 0}d
 body:not(.ogr-on) .ogrB,body:not(.ogr-on) .ogrL{display:none!important}
 table.ogrT{width:100%;table-layout:fixed;font-size:12px;margin:4px 0 6px;border-collapse:collapse}table.ogrT th,table.ogrT td{text-align:left;white-space:normal;overflow-wrap:anywhere;padding:4px 3px;vertical-align:top}table.ogrT th:nth-child(1),table.ogrT td:nth-child(1){width:34%}table.ogrT th:nth-child(3),table.ogrT td:nth-child(3){width:25%}table.ogrT tr.ogrG td{font-weight:600;color:var(--ac);padding-top:8px}details.ogrP{border-bottom:1px dashed var(--bd);padding:1px 0}details.ogrP summary{font-size:13px;padding:6px 0;cursor:pointer}details.ogrP p.s{margin:3px 0 3px 8px}.ogrB p.ogrKy{font-size:12px;color:var(--mu)}
 </style></head><body><main>
-<h1 aria-label="YemAkıl Rasyon" style="display:flex;align-items:center;gap:10px;background:#fff;color:#111;border-bottom:1px solid #e3e3e3;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px"><img src="logo-rasyon-yuvarlak.png" width="64" height="64" alt="yemakıl Rasyon" style="border-radius:14px"><button type="button" id="ogrTgl" aria-pressed="false" title="Öğretici mod: her bölümde ne işe yaradığını ve sonuçların nasıl okunduğunu anlatır">🎓 Öğretici</button><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="color:#555;font-size:11px;font-weight:400;opacity:.75">v260</span></h1>
+<h1 aria-label="YemAkıl Rasyon" style="display:flex;align-items:center;gap:10px;background:#fff;color:#111;border-bottom:1px solid #e3e3e3;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px"><img src="logo-rasyon-yuvarlak.png" width="64" height="64" alt="yemakıl Rasyon" style="border-radius:14px"><button type="button" id="ogrTgl" aria-pressed="false" title="Öğretici mod: her bölümde ne işe yaradığını ve sonuçların nasıl okunduğunu anlatır">🎓 Öğretici</button><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="color:#555;font-size:11px;font-weight:400;opacity:.75">v261</span></h1>
 
 <div class="seg" id="seg"></div>
 <div id="sutPanel" style="scroll-margin-top:8px"><h2>Irk ve verim</h2>
@@ -1166,7 +1166,7 @@ function pregMP(dp){return dp>=190?Math.max(0,(0.69*dp-69.2)/0.33)*cbwF():0}
 function DRYT(){var c=wkToCalv()<=3;return c?{n:"Kuru dönem, yakın (doğuma 3 hafta ve az)",cp:14,ca:0.40,p:0.25,nm:30,nx:45,km:55,kx:85,cax:0.6,px:0.35}:{n:"Kuru dönem, uzak (doğuma 3 haftadan fazla)",cp:12,ca:0.35,p:0.22,nm:33,nx:60,km:70,kx:100,cax:0.6,px:0.35}}
 /* Sağmal fosfor hedefi (denetim 08.12.2026, kullanıcı onayı 09.12.2026): sabit %0,35–0,39 yerine NASEM 2021 faktöriyel ihtiyacı — idame 1 g/kg KM tüketimi + 0,0006 g/kg CA,
    süt 0,90 g/kg, emilim 0,72 (Pereira ve ark. 2024, PLoS One, PMC11361663: NASEM 2021 ve NRC 2001 formülleri). 650 kg / 35 kg süt / 23,7 kg KM → %0,33 (NRC 2001 ile ≈ %0,35); eski sabit %0,39 gereksiz DCP önerisine yol açıyordu. */
-function pSut(){var b=S.b,R=REQ(),d=R.dmi,m=+b.milk||0;if(!(d>0)||!(b.bw>0))return null;return Math.round((d+0.0006*b.bw+0.90*m)/0.72/(d*10)*100)/100}
+function pSut(){if(isHf())return null;var b=S.b,R=REQ(),d=R.dmi,m=+b.milk||0;if(!(d>0)||!(b.bw>0))return null;return Math.round((d+0.0006*b.bw+0.90*m)/0.72/(d*10)*100)/100}
 function SG(){if(isDry())return DRYT();var s=stg(S.b.wk),p=pSut();return p?Object.assign({},s,{p:p}):s}
 function STR(){var t=ref4(isDry()?r4Cls():"sagmal","sta");return [t.as,t.us]} /* alt sınır–üst sınır (REF4: sağmal, kuruYakin, kuruUzak) */
 function REQ(){bDef();var b=S.b,w=Math.pow(b.bw,0.75),mt=0.10*w,dp=dpK(),pg=pregNEL(dp),mk=milkE(b),par=b.par>=2?1:0,bcs=b.bcs,dmi,cp,req;
@@ -1905,9 +1905,12 @@ function hedefSync(){try{var bx=$s("hedefBox");if(!bx)return;var sut=S.type==="s
  $s("hedefLb").textContent=sut?'Hedef süt, kg/gün':'Hedef günlük artış, g';inp.placeholder=sut?f(Math.round(cur)+4,0):f(Math.round(cur/50)*50+200,0);inp.step=sut?"0.5":"50";if(bx.getAttribute("data-ty")!==S.type){bx.setAttribute("data-ty",S.type);inp.value="";$s("hedefMsg").textContent=""}}catch(e){}}
 window.hedefSync=hedefSync;
 function hedefKart(H){var L=last||{},mb=L.mb,ma=L.ma,bb=L.bb,ba=L.ba;if(!mb||!ma||!bb||!ba)return'';var li=[],d=H.v-H.old,dc=ma.cost-mb.cost,np=(ma.nop&&ma.nop.length)||!(mb.cost>0),uy=[];
- if(H.sut){var b=S.b;li.push('Mevcut rasyonun enerjisi ≈ <b>'+f(bb.allow,1)+' kg</b> süt taşıyor; önerilen rasyon ≈ <b>'+f(ba.allow,1)+' kg</b> taşır (hedef '+f(H.v,1)+').');
+ if(H.sut){var b=S.b,T0=sutTasir(mb,bb.allow),T1=sutTasir(ma,ba.allow),zaten=T0.lim>=H.v-0.5;bb={allow:T0.lim};ba={allow:T1.lim};
+  li.push('Mevcut rasyon ≈ <b>'+f(bb.allow,1)+' kg</b> süt karşılıyor'+T0.neden+'; önerilen rasyon ≈ <b>'+f(ba.allow,1)+' kg</b> karşılar'+T1.neden+' (hedef '+f(H.v,1)+').');
+  if(zaten)li.push('<b>Mevcut rasyon hedef sütü zaten karşılıyor.</b> Süt yine de '+f(H.old,1)+' kg ise sınırlayan rasyonun besini değildir: ineğin gerçekte yediği miktar, sağlık (meme, ayak), laktasyon dönemi, su, sıcaklık ve genetik kapasiteye bakın. Aşağıdaki öneri rasyonu yalnız dengeler; süt artışı beklenmez.');
   if(ba.allow<H.v-0.5)uy.push('Bu hammaddelerle rasyon hedefi tam taşımıyor (≈ '+f(ba.allow,1)+' kg). Daha kaliteli kaba yem ya da enerjisi yüksek kesif yem gerekir; ineğin yem tüketim kapasitesi de sınırlayıcıdır.');
   if(np)li.push('Yem gideri: bazı yemlerin fiyatı girilmediği için ek gider ve kâr hesaplanamadı. Fiyatları girip yeniden hesaplayın.');
+  else if(zaten)li.push('Yem gideri: '+f(mb.cost)+' → '+f(ma.cost)+' TL/gün (baş başına '+(dc>=0?'+':'−')+f(Math.abs(dc))+' TL).');
   else{li.push('Yem gideri: '+f(mb.cost)+' → '+f(ma.cost)+' TL/gün (baş başına '+(dc>=0?'+':'−')+f(Math.abs(dc))+' TL).');
    var de=Math.min(H.v,ba.allow)-H.old,kn=ba.allow<H.v-0.5?' (rasyonun taşıdığı '+f(ba.allow,1)+' kg üzerinden)':'';
    if(!(de>0.05))li.push('Önerilen rasyon şimdi alınan sütün üstünde süt taşımıyor; ek gelir hesaplanmadı.');
@@ -1918,11 +1921,13 @@ function hedefKart(H){var L=last||{},mb=L.mb,ma=L.ma,bb=L.bb,ba=L.ba;if(!mb||!ma
   if(b.wk>10)uy.push('İnek laktasyonun '+b.wk+'. haftasında. Pik dönemi (yaklaşık 4–10. hafta) geçtikten sonra süt doğal olarak azalır; bu dönemde rasyonla alınacak artış sınırlıdır ve her inekte gerçekleşmez.');
   uy.push('Değişikliği 1–2 haftada kademeli yapın. 2–3 hafta sonra süt artmadıysa eski rasyona dönün: karşılığı alınmayan enerji yağlanmaya gider.');
   uy.push('Öneriyi uygularsanız, süt arttıkça "Süt, kg/gün" kutusunu yeni değerle güncelleyin.')}
- else{var a0=Math.min(bb.adg,bb.adgp),a1=Math.min(ba.adg,ba.adgp),pr=S.bb&&S.bb.price>0?+S.bb.price:0;li.push('Mevcut rasyon ≈ <b>'+f(a0,0)+' g</b> günlük artış taşıyor; önerilen rasyon ≈ <b>'+f(a1,0)+' g</b> taşır (hedef '+f(H.v,0)+').');
+ else{var a0=Math.min(bb.adg,bb.adgp),a1=Math.min(ba.adg,ba.adgp),pr=S.bb&&S.bb.price>0?+S.bb.price:0;var zatenB=a0>=H.v*0.98;li.push('Mevcut rasyon ≈ <b>'+f(a0,0)+' g</b> günlük artış taşıyor; önerilen rasyon ≈ <b>'+f(a1,0)+' g</b> taşır (hedef '+f(H.v,0)+').');
+  if(zatenB)li.push('<b>Mevcut rasyon hedef artışı zaten karşılıyor.</b> Tartımda artış daha düşükse sınırlayan rasyonun besini değildir: hayvanın gerçekte yediği miktar, sağlık, su, sıcaklık ve barınak koşullarına bakın. Aşağıdaki öneri rasyonu yalnız dengeler.');
+  if(a1<a0-20)uy.push('Öneri mevcut rasyondan daha az artış taşıyor: verilen yem miktarı bu ağırlıktaki hayvanın beklenen tüketiminin üstünde olduğu için öneri gerçekçi tüketime göre kuruldu. Hayvan gerçekten bu kadar yiyorsa sonucu tartımla doğrulayın.');
   if(a1<H.v*0.95)uy.push('Bu hammaddelerle rasyon hedefi tam taşımıyor (≈ '+f(a1,0)+' g). Enerjisi daha yüksek yem gerekir; asidoz sınırları daha fazla tahıla izin vermiyor olabilir.');
   if(np)li.push('Yem gideri: bazı yemlerin fiyatı girilmediği için ek gider hesaplanamadı. Fiyatları girip yeniden hesaplayın.');
   else{li.push('Yem gideri: '+f(mb.cost)+' → '+f(ma.cost)+' TL/gün (baş başına '+(dc>=0?'+':'−')+f(Math.abs(dc))+' TL).');if(bb.ckg&&ba.ckg)li.push('Kg canlı ağırlık artışı maliyeti: '+f(bb.ckg)+' → '+f(ba.ckg)+' TL.');
-   if(pr>0&&a1>a0){var g2=(a1-a0)/1000*pr,n2=g2-dc;li.push('Ek artış geliri: '+f(a1-a0,0)+' g × '+f(pr)+' TL/kg = '+f(g2)+' TL/gün → net <b class="'+(n2>=0?'ok':'no')+'">'+(n2>=0?'+'+f(n2)+' TL/gün kâr':f(Math.abs(n2))+' TL/gün zarar')+'</b> (baş başına, yalnız yem gideri).')}
+   if(pr>0&&a1>a0&&!zatenB){var g2=(a1-a0)/1000*pr,n2=g2-dc;li.push('Ek artış geliri: '+f(a1-a0,0)+' g × '+f(pr)+' TL/kg = '+f(g2)+' TL/gün → net <b class="'+(n2>=0?'ok':'no')+'">'+(n2>=0?'+'+f(n2)+' TL/gün kâr':f(Math.abs(n2))+' TL/gün zarar')+'</b> (baş başına, yalnız yem gideri).')}
    else if(!(pr>0))li.push('Kâr / zarar için hayvan bilgilerindeki "Canlı ağırlık fiyatı" kutusunu doldurun.')}
   uy.push('Rasyon bu artışı taşıyacak besini sağlar; gerçek artış ırka, yaşa, sağlığa, suya ve barınak koşullarına da bağlıdır.');
   uy.push('Kesif yemi kademeli artırın (günde en fazla %10–15); hızlı geçiş asidoz yapar. 2–3 hafta sonra tartımla doğrulayın.');
@@ -1939,8 +1944,13 @@ $s("hedefBtn").onclick=function(){var sut=S.type==="sut",obj=sut?S.b:B_def(),key
   finally{obj[key]=old;if(fc)fc.checked=fo;window.HEDEFX=null}
   var kart=okR&&last?hedefKart(H):'';try{renderCmp()}catch(e){}save();if(kart)o.insertAdjacentHTML("afterbegin",kart);bt.disabled=false;if(o.scrollIntoView)o.scrollIntoView({behavior:"smooth",block:"start"})})};
 /* V260 (kullanıcı isteği 09.12.2026): "bunları çözüm asistanı kolaylık olarak sunmalı" — süt karşılama kartındaki tek tuş düğmeler: açığı kapat (enerji açığı da kapatılır), bu süte en uygun rasyon, hedef süt için çöz. Sonuç düğmenin altında açılır. */
+function sutTasir(m,allow){var pa=null;try{var Q=MPsut(m);if(Q&&Q.mpl>0&&S.b.milk>0)pa=Math.max(0,(Q.mp-(Q.req-Q.mpl))/(Q.mpl/S.b.milk))}catch(e){}var en=Math.max(0,allow||0),pl=pa!==null&&pa<en;return{en:en,pa:pa,lim:pl?pa:en,neden:pa===null?'':' (sınırlayan: '+(pl?'protein':'enerji')+')'}}
+function karsOzet(k){try{var L=last||{};if(!L.mb||!L.ma||!L.bb||!L.ba)return'';var T0=sutTasir(L.mb,L.bb.allow),T1=sutTasir(L.ma,L.ba.allow),mk=S.b.milk,kal=mk-T1.lim,dc=L.ma.cost-L.mb.cost,np=(L.ma.nop&&L.ma.nop.length)||!(L.mb.cost>0);
+ var t='Rasyonun karşıladığı süt: <b>'+f(T0.lim,1)+' → '+f(T1.lim,1)+' kg</b> (alınan '+f(mk,1)+' kg).'+(np?'':' Yem gideri: '+f(L.mb.cost)+' → '+f(L.ma.cost)+' TL/gün ('+(dc>=0?'+':'−')+f(Math.abs(dc))+' TL).');
+ if(k==="acik")t+=kal>1?' <b class="wa">Açık tam kapanmıyor: '+f(kal,1)+' kg kalıyor.</b> Bu yemlerle ve ineğin yiyebileceği miktarla daha fazlası karşılanamıyor; daha kaliteli kaba yem ya da enerjisi yüksek yem gerekir. Alınan süt ölçümünü ve verilen yem miktarlarını da kontrol edin.':' <b class="ok">Açık kapanıyor.</b>';
+ return '<div class="card" id="karsOzet" style="border-color:var(--ac);margin:10px 0"><p class="s" style="margin:0">'+t+'</p></div>'}catch(e){return''}}
 window.solveSk=function(k,btn){var o=$s("solOut");if(k==="hedef"){var hi=$s("hedefIn"),hb=$s("hedefBtn"),si=document.getElementById("skHedef"),sm=document.getElementById("skMsg");if(!hi||!hb)return;hi.value=si?si.value:"";window.HEDEFAT=1;hb.click();window.HEDEFAT=null;var ms=$s("hedefMsg").textContent;if(sm)sm.textContent=ms;if(ms)$s("hedefMsg").textContent="";return}
- RFOCUS=null;FORCE=null;RHOLD=k;var fc=$s("solFull");if(fc&&k==="acik")fc.checked=true;placeSol();if(o)o.innerHTML=BUSYH;afterPaint(function(){try{run()}catch(e){o.innerHTML='<div class="err">Hesaplama sırasında hata oluştu.</div>'}if(o&&o.scrollIntoView)o.scrollIntoView({behavior:"smooth",block:"start"})})};
+ RFOCUS=null;FORCE=null;RHOLD=k;var fc=$s("solFull");if(fc&&k==="acik")fc.checked=true;placeSol();if(o)o.innerHTML=BUSYH;last=null;afterPaint(function(){try{run();if(last&&S.type==="sut"&&!isDry()&&!isHf())o.insertAdjacentHTML("afterbegin",karsOzet(k))}catch(e){o.innerHTML='<div class="err">Hesaplama sırasında hata oluştu.</div>'}if(o&&o.scrollIntoView)o.scrollIntoView({behavior:"smooth",block:"start"})})};
 window.solClose=function(){var o=$s("solOut");RHOLD=null;RFOCUS=null;FORCE=null;if(o)o.innerHTML="";parkSol()};
 $s("solBtn").onclick=function(){var b=this;FORCE=null;RFOCUS=null;RHOLD=null;parkSol();b.textContent="Hesaplanıyor...";$s("solOut").innerHTML=BUSYH;afterPaint(function(){try{run()}catch(e){$s("solOut").innerHTML='<div class="err">Hesaplama sırasında hata oluştu.</div>'}b.textContent="Çözüm öner"})}; /* B11: gösterge boyandıktan sonra hesap başlar */
 window.metrics=metrics;window.rupOf=rupOf;window.pfrOf=pfrOf;window.cfrOf=cfrOf;window.stDeg=stDeg;window.carbOf=carbOf;window.CFR=CFR;window.PFR=PFR;window.kpCalc=kpCalc;window.isMin=isMin;window.solve=solve;window.setLock=function(v){LOCKOWN=v};
@@ -2348,7 +2358,7 @@ $("cin").oninput=function(e){var q=e.target.dataset.cc;if(q){var v=e.target.valu
 if(S.type==="koyun"){renderKIn();applyRefK(S.t.koyun);renderTargets()}
 if(S.type==="buzagi"){renderCIn();applyRefC(S.t.buzagi);renderTargets()}
 </script>
-<script src="veri.js?v=260"></script><script>
+<script src="veri.js?v=261"></script><script>
 /* ===== ÖĞRETİCİ MOD (V206): tek anahtar "yemakil-ogretici" ("1"/"0") — ortak arayüz tercihi (Fiyatlar ve Sipariş de okur), uygulama verisi değildir.
    Açıkken her bölüme "Öğretici · …" kutusu (ne işe yarar / nasıl kullanılır / sonuçlar nasıl okunur) ve riskli kartlara tek satır "neden → sonuç → ne yapmalı" eklenir.
    Hesaplamalara dokunmaz: kutular yalnız görünüme eklenir, raporda yer almaz. Eski Çiftlik yemi "Öğretici mod" kutucuğu (S.ym.teach) bu anahtara taşınır. ===== */
@@ -2752,7 +2762,7 @@ function repEko(m){var o=[],np=m.nop&&m.nop.length,ek=np?' (toplam eksik; fiyat�
   else o.push('• Kâr / zarar: hesaplanamadı — süt fiyatı girilmedi (hayvan bilgilerindeki "Süt fiyatı, TL/kg" kutusunu doldurun)');return o}
  var pr=0,seen={};try{[].forEach.call(document.querySelectorAll('#cmp .sum > div'),function(dv){if(dv.closest('.ogrB')||dv.closest('#solOut'))return;var bb=dv.querySelector('b'),sp=dv.querySelector('span');if(!bb||!sp)return;var lb=sp.textContent.replace(/\s+/g,' ').trim(),v=bb.textContent.replace(/\s+/g,' ').trim();if(!/maliyeti|kazanç|gelir|dönüşüm/i.test(lb)||/günlük yem maliyeti/.test(lb)||seen[lb]||v==='—')return;seen[lb]=1;
    if(/kazanç|gelir/i.test(lb)){pr=1;var neg=/^[-−]/.test(v);o.push('• '+(neg?'ZARAR':'Kâr')+' ('+lb.replace(/\s*\(.*$/,'')+'): '+v.replace(/^[-−]\s*/,'')+'/gün','  (Yalnız yem gideri düşülmüştür; diğer giderler hariç.)')}else o.push('• '+lb.charAt(0).toLocaleUpperCase('tr')+lb.slice(1).replace(/\s*\(.*$/,'')+': '+v)})}catch(e){}
- if(!pr&&(S.type==="besi"||S.type==="koyun"))o.push('• Kâr / zarar: hesaplanamadı — satış fiyatı girilmedi (hayvan bilgilerindeki fiyat kutusunu doldurun)');return o}
+ if(!pr&&(S.type==="besi"||S.type==="koyun")){var fy=S.type==="besi"?(S.bb&&S.bb.price>0):(S.k&&S.k.price>0);o.push(fy?'• Kâr / zarar: hesaplanamadı — rasyon bu hâliyle ölçülebilir bir verim (artış/süt) taşımıyor ya da yem maliyeti eksik':'• Kâr / zarar: hesaplanamadı — satış fiyatı girilmedi (hayvan bilgilerindeki fiyat kutusunu doldurun)')}return o}
 /* rapor/paylaşım: sınır dışı ölçüler ekrandaki tabloyla aynı sözcüklerle (düşük / yüksek / kritik düşük / kritik yüksek) */
 function r4Rapor(){var K=[],D=[];try{[].forEach.call(document.querySelectorAll('#cmp tr[data-r4s]'),function(tr){var st=tr.getAttribute('data-r4s');if(st==="normal"||(tr.closest&&(tr.closest('.ogrB')||tr.closest('#solOut'))))return;var c=tr.cells,nm=((c[0].firstChild&&c[0].firstChild.textContent)||c[0].textContent).trim(),v=c[1].textContent.trim();if(/^Kesif/.test(nm))return;var ln=nm.replace(/, %$/,'')+' '+v+' ('+st+')',LL=/kritik/.test(st)?K:D;if(LL.indexOf(ln)<0)LL.push(ln)})}catch(e){} /* V224 (D4): aynı satır iki tabloda varsa raporda bir kez yazılır */
  var B=function(a){return a.map(function(x){return '• '+x.replace(/ (\S+ \([^)]*\))$/,': $1')}).join('\n')};return (K.length?'\n\nKRİTİK SINIRIN DIŞINDA\n'+B(K):'')+(D.length?'\n\nSINIR DIŞINDA (dikkat)\n'+B(D):'')}
@@ -2782,7 +2792,7 @@ function shareReport(){shareTxt("YemAkıl Rasyon raporu",reportText())}
  renderSaved();
 })();
 renderCmp();
-</script><script src="saglik.js?v=260"></script>
+</script><script src="saglik.js?v=261"></script>
 <script>
 /* ===== YEM YAP: çiftlikte karma yem formülasyonu (en düşük maliyet, hedef analiz) ===== */
 var YPRE={"Süt 19":{cp:19,sta:27,me:2725,ndf:24,ca:[0.8,1.2],p:[0.45,0.7]},"Süt 21":{cp:21,sta:27,me:2875,ndf:22,ca:[0.8,1.2],p:[0.45,0.7]},"Süt 23 (pik)":{cp:23,sta:27,me:2975,ndf:22,ca:[0.8,1.2],p:[0.45,0.7]},"Kuru dönem 16":{cp:16,sta:26,me:2625,ndf:28,ca:[0.3,0.6],p:[0.3,0.5]},"Düve 16":{cp:16,sta:26,me:2625,ndf:28,ca:[0.6,1.0],p:[0.4,0.6]},"Besi başlangıç 16":{cp:16,sta:28,me:2725,ndf:24,ca:[0.6,1.0],p:[0.35,0.55]},"Besi geliştirme 15":{cp:15,sta:30,me:2675,ndf:24,ca:[0.6,1.0],p:[0.35,0.55]},"Besi bitiş 14":{cp:14,sta:39,me:2775,ndf:20,ca:[0.6,1.0],p:[0.3,0.5]},"Toklu besi 13":{cp:13,sta:40,me:2800,ndf:20,ca:[0.9,1.3],p:[0.3,0.42]},"Kuzu büyütme 17":{cp:17,sta:30,me:2800,ndf:20,ca:[0.9,1.3],p:[0.3,0.42]},"Koyun süt 16":{cp:16,sta:25,me:2650,ndf:26,ca:[0.7,1.1],p:[0.4,0.6]},"Buzağı başlangıç 18":{cp:18,sta:27,me:2812,ndf:20,ca:[0.7,1.0],p:[0.45,0.65]},"Buzağı büyütme 17":{cp:17,sta:27,me:2762,ndf:22,ca:[0.7,1.0],p:[0.4,0.6]}};
