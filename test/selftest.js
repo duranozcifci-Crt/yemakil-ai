@@ -375,6 +375,8 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
  ok('Dinamik: daha çok nişasta → rumende sindirilen nişasta artar; daha çok KM tüketimi → sindirim oranı düşer',nr.moreSt&&nr.moreDmi);
  ok('Analizde rumen özeti (NASEM 2021): sindirilen nişasta/NDF, bakteri proteini, MP dengesi; formüller yalnız açıklamalar açıkken',/Rumen: sindirim ve bakteri proteini/.test(nr.txt)&&/Metabolik protein = bakteri/.test(nr.txt),'');
  /* V111: yem protein parçaları (A/B/C, kd, RUP sindirimi) → yem başına bypass protein */
+ const pS=await E(()=>{var b0=JSON.stringify(S.b);Object.assign(S.b,{bw:650,milk:35});var o={p:pSut(),sg:SG().p,dry:isDry()};S.b=JSON.parse(b0);return o});
+ ok('Sağmal fosfor hedefi NASEM 2021 faktöriyel (650 kg, 35 kg süt → ≈ %0,33; eski sabit %0,39 değil)',pS.dry||(pS.p>=0.30&&pS.p<=0.36&&pS.sg===pS.p),JSON.stringify(pS));
  const pf=await E(()=>{var o={},kp={f:4.87,c:5.28},R=function(n){var x=S.feeds.filter(y=>y.n.indexOf(n)===0)[0];return rupOf(x,mx(x),kp)};o.sbm=R("Soya küspesi");o.corn=R("Mısır tane");o.barley=R("Arpa");o.cgm=R("Mısır gluteni");
   var x=S.feeds.filter(y=>y.n.indexOf("Soya küspesi")===0)[0],keep=JSON.stringify(x.ext||{});x.ext=Object.assign({},x.ext,{pA:15,pB:80,kd:4});o.user=rupOf(x,mx(x),kp);x.ext=JSON.parse(keep);o.ed=XL.map(a=>a[0]).join(',');
   o.pfr=Object.keys(PFR).length;return o});
