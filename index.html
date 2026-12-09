@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json"><title>YemAkıl Rasyon</title>
-<script src="yedek.js?v=258"></script>
+<script src="yedek.js?v=259"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3efeb;--card:#fdfcfb;--tx:#1f1a17;--mu:#6b625b;--ac:#d9580a;--on:#fff;--bd:#dcd3cb;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -108,7 +108,7 @@ details.ogrB{border-left:3px solid var(--ac);padding:0 0 2px 10px;margin:8px 0}d
 body:not(.ogr-on) .ogrB,body:not(.ogr-on) .ogrL{display:none!important}
 table.ogrT{width:100%;table-layout:fixed;font-size:12px;margin:4px 0 6px;border-collapse:collapse}table.ogrT th,table.ogrT td{text-align:left;white-space:normal;overflow-wrap:anywhere;padding:4px 3px;vertical-align:top}table.ogrT th:nth-child(1),table.ogrT td:nth-child(1){width:34%}table.ogrT th:nth-child(3),table.ogrT td:nth-child(3){width:25%}table.ogrT tr.ogrG td{font-weight:600;color:var(--ac);padding-top:8px}details.ogrP{border-bottom:1px dashed var(--bd);padding:1px 0}details.ogrP summary{font-size:13px;padding:6px 0;cursor:pointer}details.ogrP p.s{margin:3px 0 3px 8px}.ogrB p.ogrKy{font-size:12px;color:var(--mu)}
 </style></head><body><main>
-<h1 aria-label="YemAkıl Rasyon" style="display:flex;align-items:center;gap:10px;background:#fff;color:#111;border-bottom:1px solid #e3e3e3;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px"><img src="logo-rasyon-yuvarlak.png" width="64" height="64" alt="yemakıl Rasyon" style="border-radius:14px"><button type="button" id="ogrTgl" aria-pressed="false" title="Öğretici mod: her bölümde ne işe yaradığını ve sonuçların nasıl okunduğunu anlatır">🎓 Öğretici</button><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="color:#555;font-size:11px;font-weight:400;opacity:.75">v258</span></h1>
+<h1 aria-label="YemAkıl Rasyon" style="display:flex;align-items:center;gap:10px;background:#fff;color:#111;border-bottom:1px solid #e3e3e3;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px"><img src="logo-rasyon-yuvarlak.png" width="64" height="64" alt="yemakıl Rasyon" style="border-radius:14px"><button type="button" id="ogrTgl" aria-pressed="false" title="Öğretici mod: her bölümde ne işe yaradığını ve sonuçların nasıl okunduğunu anlatır">🎓 Öğretici</button><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="color:#555;font-size:11px;font-weight:400;opacity:.75">v259</span></h1>
 
 <div class="seg" id="seg"></div>
 <div id="sutPanel" style="scroll-margin-top:8px"><h2>Irk ve verim</h2>
@@ -1521,6 +1521,11 @@ function risks(dm,me,cp,kb,fn,ndf,adf,ca,ph){
  +card('Ketozis (asetonemi)',k,kw,'Enerji yoğunluğunu ve yem tüketimini artırın; yem masasını boş bırakmayın; şüphede süt veya kan BHB testi için veterinere danışın.',kn)
  +(b.dp>=60?'<div class="rk"><h3>Döl tutma ve kızgınlık<em class="ok">Gebe</em></h3><small>İnek gebe ('+b.dp+'. gün); döl tutma riski değerlendirilmedi. Gebeliğin korunması için enerji dengesini ve kondisyonu izleyin.</small></div>':card('Döl tutma ve kızgınlık (boğaya gelme)',d,dw,'Enerji dengesini düzeltin, fazla proteini azaltın, fosforu tamamlayın; selenyum, E ve A vitamini, bakır, çinko ve kondisyon puanını da kontrol edin.','Hesaba katılmayanlar: vitamin ve iz mineraller, kondisyon puanı, doğum sorunları, boğa, sıcak stresi. Bu bir risk göstergesidir, teşhis değildir.'))
 }
+/* V259 (kullanıcı isteği 09.12.2026): "Bu rasyon gerçekten kaç kg süt karşılıyor, ne kadar açık var?" — enerjiye göre (NEL arzı − yaşama − gebelik) ve proteine göre (NASEM 2021 MP arzı − yaşama − gebelik; 1 kg süt = süt proteini × 0,93 × 10 ÷ 0,69 g MP);
+   düşük olan sınırlar. Alınan sütle farkı açık/fazla olarak yazılır. Özet kutusundaki "Rasyonun taşıdığı süt" ile aynı enerji rakamı. */
+function sutKars(allow){try{var b=S.b;if(!(b.milk>0))return'';var Q=null;try{Q=MPsut(metrics(curItems()))}catch(e){}var pa=Q&&Q.mpl>0?Math.max(0,(Q.mp-(Q.req-Q.mpl))/(Q.mpl/b.milk)):null,en=Math.max(0,allow),lim=pa!==null&&pa<en?pa:en,pl=pa!==null&&pa<en,d=lim-b.milk,ad=Math.abs(d);
+ var sonuc=d<-0.5?'<b class="no">Açık: '+f(ad,1)+' kg süt.</b> Alınan süt rasyonun karşıladığından fazla; fark ineğin vücut rezervinden çıkıyor (zayıflama) ve böyle sürerse süt düşer, döl tutma zorlaşır. '+(pl?'Sınırlayan protein: protein yemini artırın.':'Sınırlayan enerji: enerji yoğunluğunu ya da yem tüketimini artırın.')+' Açığı kapatmak için Çözüm asistanında "Enerji açığını da kapat" kutusunu işaretleyip çözün.':d>0.5?'<b class="ok">Fazla: '+f(ad,1)+' kg süt.</b> Rasyon alınan sütten fazlasını karşılıyor; inek bu farkı süte çeviremiyorsa kilo alır (yağlanma) ve yem parası boşa gider. Süt artmıyorsa kesif yemi azaltmayı düşünün.':'<b class="ok">Dengeli.</b> Rasyon alınan sütü karşılıyor (fark '+f(ad,1)+' kg).';
+ return '<div class="card" id="sutKars" style="margin:8px 0;border-color:var(--'+(d<-0.5?'no':'ok')+')"><b>Bu rasyon kaç kg süt karşılıyor?</b><table class="c" style="margin:6px 0"><tr><td>Enerjiye göre</td><td><b>'+f(en,1)+' kg</b></td></tr>'+(pa!==null?'<tr><td>Proteine göre</td><td><b>'+f(pa,1)+' kg</b></td></tr>':'')+'<tr><td>Rasyonun karşıladığı süt'+(pa!==null?' (düşük olan)':'')+'</td><td><b>'+f(lim,1)+' kg</b></td></tr><tr><td>Alınan süt</td><td><b>'+f(b.milk,1)+' kg</b></td></tr></table><p class="s" id="sutKarsS" style="margin:0">'+sonuc+'</p><p class="s mn" style="margin:4px 0 0">Hesap ineğin yaşama ve gebelik ihtiyacı düşüldükten sonra süte kalan enerji ve proteindir (NASEM 2021). Kısa süreli açığı inek rezervinden kapatabilir; bu yüzden alınan süt bir süre rasyonun karşıladığından yüksek olabilir.</p></div>'}catch(e){return''}}
 function diag(dm,me,cp,cost,ca_,ph_){
  var b=S.b,R=refSut(),D=isDry(),mk=R.mk,
  sup=KL*fLv(me)*me,mt=R.mt+R.pg,req=R.req,bal=sup-req,ratio=sup/req,
@@ -1566,7 +1571,7 @@ function diag(dm,me,cp,cost,ca_,ph_){
  else sol.push('Tüm rasyonu en düşük maliyetle dengelemek için Çözüm asistanını kullanın.');
  var crit=D?(wkToCalv()<=3?'Kritik dönem (doğuma son 3 hafta): yem tüketimi düşer, kalsiyum dengesi ve enerji doğum sonrasını belirler. Süt humması ve ketozis önlemleri bu haftalarda alınır.':''):b.wk<=3?'Kritik dönem (doğum sonrası ilk 3 hafta): enerji dengesi en düşük, ketozis, kalsiyum ve döl tutma riski en yüksek. Yem tüketimini ve enerji yoğunluğunu yakından izleyin.':b.wk<=12?'Kritik dönem (süt zirvesi ve tohumlama, 4-12. hafta): süt verimi tüketimden hızlı artar, enerji açığı ve asidoz riski yüksektir; döl tutma bu dönemdeki enerji dengesine bağlıdır.':'';
  var dpN=dpVars()?'<p class="wa" style="margin:0 0 6px;font-size:13px">Gebelik günü girilmedi (ya da 190\'dan küçük): kuru inek gebeliğin son iki ayında olduğundan hesapta <b>250. gün</b> varsayıldı. Gerçek gebelik gününü girin.</p>':(!D&&(+b.dp||0)>=222)?'<p class="wa" style="margin:0 0 6px;font-size:13px"><b>Gebelik '+f(+b.dp,0)+'. gün: doğuma yaklaşık '+f(Math.max(0,282-b.dp),0)+' gün kaldı.</b> İnek doğumdan 45–60 gün önce kuruya çıkarılmalıdır; kuruya çıkardıysanız yukarıdan “Kuru dönem” modunu seçin (bu ekran sağmal inek hedefleriyle değerlendirir).</p>':'';
- return '<h2>Durum</h2><p class="'+vd[1]+'" id="durumAna" style="margin:0 0 4px;font-weight:600">'+vd[0]+' <span style="font-weight:400;font-size:13px;color:var(--mu)">'+(D?'kuru dönem, doğuma yaklaşık '+f(wkToCalv(),0)+' hafta':SN+' laktasyon, '+b.wk+'. hafta')+'</span></p>'+(crit?'<p class="wa" style="margin:0 0 6px;font-size:13px"><b>'+crit+'</b></p>':'')+dpN
+ return '<h2>Durum</h2><p class="'+vd[1]+'" id="durumAna" style="margin:0 0 4px;font-weight:600">'+vd[0]+' <span style="font-weight:400;font-size:13px;color:var(--mu)">'+(D?'kuru dönem, doğuma yaklaşık '+f(wkToCalv(),0)+' hafta':SN+' laktasyon, '+b.wk+'. hafta')+'</span></p>'+(crit?'<p class="wa" style="margin:0 0 6px;font-size:13px"><b>'+crit+'</b></p>':'')+dpN+(D?'':sutKars(allow))
  +'<div class="sum"><div><b>'+(bal>0?'+':'')+f(bal,1)+' Mcal</b><span>Enerji dengesi (alınan '+f(sup,1)+', ihtiyaç '+f(req,1)+')</span></div>'
  +(D?'':'<div><b>'+f(allow,1)+' kg</b><span>Rasyonun taşıdığı süt (alınan '+f(b.milk,1)+')</span></div>')
  +'<div id="bwTile">'+BWP.tile+'<span>30 günde canlı ağırlık (tahmin, aralık'+(D?'; ineğin kendi vücudu, yavru hariç':'')+')</span></div>'
@@ -2338,7 +2343,7 @@ $("cin").oninput=function(e){var q=e.target.dataset.cc;if(q){var v=e.target.valu
 if(S.type==="koyun"){renderKIn();applyRefK(S.t.koyun);renderTargets()}
 if(S.type==="buzagi"){renderCIn();applyRefC(S.t.buzagi);renderTargets()}
 </script>
-<script src="veri.js?v=258"></script><script>
+<script src="veri.js?v=259"></script><script>
 /* ===== ÖĞRETİCİ MOD (V206): tek anahtar "yemakil-ogretici" ("1"/"0") — ortak arayüz tercihi (Fiyatlar ve Sipariş de okur), uygulama verisi değildir.
    Açıkken her bölüme "Öğretici · …" kutusu (ne işe yarar / nasıl kullanılır / sonuçlar nasıl okunur) ve riskli kartlara tek satır "neden → sonuç → ne yapmalı" eklenir.
    Hesaplamalara dokunmaz: kutular yalnız görünüme eklenir, raporda yer almaz. Eski Çiftlik yemi "Öğretici mod" kutucuğu (S.ym.teach) bu anahtara taşınır. ===== */
@@ -2725,6 +2730,7 @@ function reportText(){var it=curItems(),m=metrics(it),cmp=cmpNoSol("innerText"),
  it.forEach(function(o){L.push('• '+o.x.n.replace(/,.*$/,'')+': '+repKg(o.x.kg)+' — '+(o.p>0?f(o.x.kg*o.p)+' TL':'fiyat girilmedi'))});if(suOf().w>0)L.push('• Su (mikserde): '+f(suOf().w,1)+' kg');
  L.push('Toplam: '+f(m.dm_*100/(m.dmp||1),1)+' kg yaş ('+f(m.dm_,1)+' kg kuru madde)','','EKONOMİ');L=L.concat(repEko(m));
  L.push('','BESİN DEĞERLERİ (kuru maddede)','• Ham protein: %'+f(m.cp,1),'• Enerji (ME): '+f(m.me,2)+' Mcal/kg','• NDF: %'+f(m.ndf,1),'• Nişasta: %'+f(m.sta,1),'• Kaba yem payı: %'+f(m.kaba,0),'','DEĞERLENDİRME','Durum: '+st);
+ try{var sk=document.getElementById('sutKars');if(sk&&!sk.closest('.ogrB')){[].forEach.call(sk.querySelectorAll('tr'),function(tr){L.push('• '+tr.cells[0].textContent+': '+tr.cells[1].textContent)});var ss=document.getElementById('sutKarsS');if(ss)L.push('  '+ss.textContent.split('. ')[0].replace(/\.$/,'')+'.')}}catch(e){}
  if(ok[1])L.push('Uygun: '+ok[1]+' parametreden '+ok[2]+' tanesi');
  if(pri){var pp=pri.split(/\s+(?=Ahırda belirtisi:|Ne yapmalı:)/);L.push('Öncelik: '+pp[0]);pp.slice(1).forEach(function(x){L.push('  '+x)})}
  var r4=r4Rapor();if(r4)L.push(r4.replace(/^\n/,''));
@@ -2771,7 +2777,7 @@ function shareReport(){shareTxt("YemAkıl Rasyon raporu",reportText())}
  renderSaved();
 })();
 renderCmp();
-</script><script src="saglik.js?v=258"></script>
+</script><script src="saglik.js?v=259"></script>
 <script>
 /* ===== YEM YAP: çiftlikte karma yem formülasyonu (en düşük maliyet, hedef analiz) ===== */
 var YPRE={"Süt 19":{cp:19,sta:27,me:2725,ndf:24,ca:[0.8,1.2],p:[0.45,0.7]},"Süt 21":{cp:21,sta:27,me:2875,ndf:22,ca:[0.8,1.2],p:[0.45,0.7]},"Süt 23 (pik)":{cp:23,sta:27,me:2975,ndf:22,ca:[0.8,1.2],p:[0.45,0.7]},"Kuru dönem 16":{cp:16,sta:26,me:2625,ndf:28,ca:[0.3,0.6],p:[0.3,0.5]},"Düve 16":{cp:16,sta:26,me:2625,ndf:28,ca:[0.6,1.0],p:[0.4,0.6]},"Besi başlangıç 16":{cp:16,sta:28,me:2725,ndf:24,ca:[0.6,1.0],p:[0.35,0.55]},"Besi geliştirme 15":{cp:15,sta:30,me:2675,ndf:24,ca:[0.6,1.0],p:[0.35,0.55]},"Besi bitiş 14":{cp:14,sta:39,me:2775,ndf:20,ca:[0.6,1.0],p:[0.3,0.5]},"Toklu besi 13":{cp:13,sta:40,me:2800,ndf:20,ca:[0.9,1.3],p:[0.3,0.42]},"Kuzu büyütme 17":{cp:17,sta:30,me:2800,ndf:20,ca:[0.9,1.3],p:[0.3,0.42]},"Koyun süt 16":{cp:16,sta:25,me:2650,ndf:26,ca:[0.7,1.1],p:[0.4,0.6]},"Buzağı başlangıç 18":{cp:18,sta:27,me:2812,ndf:20,ca:[0.7,1.0],p:[0.45,0.65]},"Buzağı büyütme 17":{cp:17,sta:27,me:2762,ndf:22,ca:[0.7,1.0],p:[0.4,0.6]}};
