@@ -68,98 +68,125 @@ var MA=window.sg3Model;MA("mide",{gercekci:true,ad:"Dört mide bölmesi",hedef:[
 })();
 
 /* --- agiz (gerçekçi) --- */
-/* Ağız ve yutak — gerçekçi model: sığır başının ön yarısı. Eksenler: -x hayvanın önü (burun ucu), +y yukarı, +z hayvanın sol yanı. Kesit başı tam ortadan (z=0) açar. İlaç ve doz yazılmaz. */
+/* Ağız ve yutak — gerçekçi model: sığır başı (burun ucundan enseye) ve boyun başlangıcı. Eksenler: -x hayvanın önü (burun ucu), +y yukarı, +z hayvanın sol yanı. Kesit başı tam ortadan (z=0) açar. İlaç ve doz yazılmaz. */
 (function(){if(!window.sg3Model||!window.sg3SDF)return;var Q=window.sg3SDF,E=Q.elips,K=Q.kure,sm=Q.smin,sx=Q.smax,F=Q.fbm;
 function kl(t){return t<0?0:t>1?1:t}
 function ss(a,b,x){var t=kl((x-a)/(b-a));return t*t*(3-2*t)}
-/* başın dış biçimi: burun ucu dar, arkaya doğru yükselen kama; çene köşesi aşağıda */
-function bas0(x,y,z){var a=Math.abs(z),d=E(x,y,z,[-3.25,0.5,0],[1.2,1.5,1.12]);d=sm(d,E(x,y,z,[-1.0,0.9,0],[3.1,1.7,1.36]),0.6);d=sm(d,E(x,y,z,[2.0,0.7,0],[3.0,2.7,1.6]),0.7);
- d=sm(d,E(x,y,a,[1.7,2.5,1.05],[0.8,0.55,0.45]),0.3);                                  /* göz çukuru kemeri */
- d=sx(d,-K(x,y,a,[1.7,2.4,1.5],0.26),0.07);                                           /* göz yuvası */
- d=sx(d,-E(x,y,a,[-4.2,1.25,0.48],[0.42,0.17,0.25]),0.07);                              /* burun deliği */
- d=sx(d,-E(x,y,a,[-0.6,-1.05,0],[2.4,0.25,0.25]),0.25);                                   /* çene altı oluğu */
+/* başın dış biçimi: geniş ıslak burun ucu, uzun yüz, düz alın, ense tümseği, çene köşesinde çiğneme kası, kulak, boyun */
+function boyunK(x,y,z){return 3.3-Q.L(x-9.25,y-0.4,z)}                                     /* boyun kesiği: içbükey yüz */
+function basA(x,y,z){var a=Math.abs(z),d=E(x,y,z,[-3.3,0.45,0],[1.25,1.3,1.2]);d=sx(d,-(x+4.42),0.35);
+ d=sm(d,E(x,y,z,[-0.8,0.85,0],[3.3,1.6,1.3]),0.6);d=sm(d,E(x,y,a,[0.4,0.15,0.6],[2.2,1.1,0.6]),0.9);   /* yüz ve yanak dolgunluğu */
+ d=sm(d,E(x,y,z,[3.0,1.5,0],[2.7,2.1,1.8]),0.9);                                            /* kafa */
+ d=sm(d,E(x,y,z,[-0.8,-0.62,0],[3.2,0.62,0.9]),0.4);                                         /* alt çene gövdesi */
+ d=sm(d,E(x,y,a,[2.6,-0.1,0.75],[1.7,1.75,0.8]),1.0);                                       /* çene köşesi ve çiğneme kası */
+ d=sm(d,E(x,y,z,[2.4,-0.8,0],[1.9,1.05,0.8]),0.6);                                           /* çene arası ve boğaz */
+ d=sm(d,E(x,y,z,[5.4,0.5,0],[2.0,2.3,1.55]),0.7);                                            /* boyun */
+ d=sx(d,-0.186*(x+4.2)+0.983*(y-1.85),0.4);                                                  /* düz burun sırtı ve alın */
+ d=sm(d,E(x,y,z,[4.75,3.25,0],[0.6,0.4,1.15]),0.45);                                         /* ense tümseği */
+ return d}
+var GZ=(function(){var lo=0.5,hi=3,i,m;for(i=0;i<30;i++){m=(lo+hi)/2;if(basA(1.6,2.3,m)<0)lo=m;else hi=m}return lo})();  /* göz hizasında yüzün yarı genişliği */
+function bas0(x,y,z){var a=Math.abs(z),d=basA(x,y,z);
+ d=sm(d,E(x,y,a,[1.6,2.34,GZ-0.3],[0.72,0.55,0.42]),0.3);                                    /* göz çukuru kemeri */
+ d=sx(d,-E(x,y,a,[1.6,2.3,GZ+0.12],[0.42,0.2,0.3]),0.05);                                  /* göz aralığı (kapaklar arası) */
+ var k=sm(E(x,y,a,[4.9,2.55,1.95],[0.22,0.4,0.6]),E(x,y,a,[5.05,2.42,2.75],[0.15,0.3,0.62]),0.25);
+ k=sx(k,-E(x,y,a,[4.6,2.5,2.45],[0.3,0.26,0.75]),0.08);d=sm(d,k,0.2);                        /* kulak: öne bakan kepçe */
+ d=sx(d,-E(x,y,a,[-4.32,1.0,0.6],[0.5,0.17,0.3]),0.07);                                      /* burun deliği */
+ d=sx(d,boyunK(x,y,z),0.12);
  return d<0.4?d+0.05*(F(x*0.9,y*0.9,z*0.9,3)-0.5):d}
-/* boşluklar (içi eksi): ağız boşluğu, diş sıralarının yeri, dil kökü, burun boşluğu, yutak, borular */
-function agizB(x,y,z){return E(x,y,z,[-0.9,0.02,0],[3.35,0.62,0.98])}
+/* boşluklar (içi eksi) */
+function agizB(x,y,z){return E(x,y,z,[-0.9,0.02,0],[3.35,0.62,0.8])}
 function yutakB(x,y,z){return sm(E(x,y,z,[2.9,0.25,0],[0.75,0.62,0.55]),E(x,y,z,[2.3,0.98,0],[1.05,0.36,0.48]),0.15)}
-function yemekD(x,y,z){return Q.kapsul(x,y,z,[3.3,0.3,0],[5.3,0.6,0],0.28)}
-function girtD(x,y,z){return sm(E(x,y,z,[3.2,-0.55,0],[0.58,0.5,0.46]),Q.kapsul(x,y,z,[3.5,-0.62,0],[5.3,-0.8,0],0.38),0.2)}
-function burunB(x,y,z){var a=Math.abs(z);return sm(E(x,y,z,[-0.9,1.5,0],[3.0,0.48,0.5]),Math.min(Q.kapsul(x,y,a,[-4.4,1.25,0.45],[-3.1,1.45,0.25],0.13),Q.kapsul(x,y,z,[1.6,1.35,0],[2.2,1.05,0],0.3)),0.1)}
-function delik(x,y,z){var d=Math.min(agizB(x,y,z),E(x,y,z,[-3.55,0.0,0],[0.55,0.5,0.85]),E(x,y,z,[0.65,0.02,0],[1.9,0.66,1.1]),E(x,y,z,[1.7,-0.35,0],[0.95,0.75,0.62]));
- return Math.min(d,burunB(x,y,z),yutakB(x,y,z),yemekD(x,y,z)-0.02,girtD(x,y,z)-0.02)}
-function bas(x,y,z){return Math.max(bas0(x,y,z),x-4.4,-delik(x,y,z))}
-/* ağız çizgisi: dudak aralığı; ağız köşesinden sonra çene çizgisi boyunca aşağı iner */
-function ym(x){return 0.33+0.06*ss(-2.4,-1.5,x)-2.4*ss(1.1,3.5,x)}
-function ustC(x,y,z){return sx(bas(x,y,z),ym(x)-y,x<-1.5?0.12:0.012)}
-function altC(x,y,z){return sx(bas(x,y,z),y-ym(x),x<-1.5?0.12:0.012)}
-function mukoza(x,y,z){return delik(x,y,z)<0.05||x>4.37||(Math.abs(y-ym(x))<0.06&&bas0(x,y,z)<-0.08)}
-function merme(x,y,z){var h=bas0(x,y,z);return sx(sx(Math.max(h-0.03,-(h+0.13)),x+3.7-0.25*Math.abs(y-0.75)+0.25*ss(0.3,-0.9,y),0.1),0.04-Math.abs(y-0.33)-0.05*ss(-4.2,-3.6,x),0.03)+0.012*(F(x*9,y*9,z*9,2)-0.5)}
-function yanak(x,y,z){var h=bas0(x,y,z);return sx(sx(Math.max(h-0.018,-(h+0.1)),E(x,y,0,[-0.15,0.2,0],[1.75,1.05,1]),0.12),0.5-Math.abs(z),0.05)}
-function goz(x,y,z){return K(x,y,Math.abs(z),[1.7,2.4,1.43],0.23)}
-/* dil: ince kürek uç, gövde, arkada kabarık dil yastığı, aşağı inen kök */
-function dil(x,y,z){var d=E(x,y,z,[-1.35,-0.2,0],[2.2,0.33,0.56]);d=sm(d,E(x,y,z,[-2.85,-0.2,0],[0.62,0.17,0.44]),0.25);d=sm(d,E(x,y,z,[0.85,-0.02,0],[1.0,0.42,0.56]),0.3);d=sm(d,E(x,y,z,[1.75,-0.42,0],[0.75,0.5,0.48]),0.3);
- d=sx(d,-E(x,y,z,[-0.2,0.22,0],[0.3,0.1,0.4]),0.12);                                     /* yastığın önündeki çukur */
- d+=0.02*Math.exp(-z*z/0.003)*ss(0.0,-1,x);return d<0.3?d+0.03*(F(x*2,y*2,z*2,2)-0.5):d}
-/* sert damak: enine kabartılar (dişsiz ön bölümde belirgin), ortada boyuna çizgi */
-function damak(x,y,z){var c=agizB(x,y,z),a=Math.abs(z),r=0.075*Math.max(0,Math.sin(x*13))*ss(0.62,0.4,a)*ss(1.25,0.8,x)*ss(-3.35,-3.0,x)-0.03*Math.exp(-z*z/0.004);
- return sx(sx(sx(Math.max(c-0.1,-(c+0.06+r)),0.25-y,0.05),x-1.35,0.08),-3.25-x,0.08)}
+function yemekD(x,y,z){return Q.kapsul(x,y,z,[3.3,0.3,0],[7.2,0.55,0],0.28)}
+function girtD(x,y,z){return sm(E(x,y,z,[3.2,-0.55,0],[0.58,0.5,0.46]),Q.kapsul(x,y,z,[3.5,-0.62,0],[7.2,-0.8,0],0.38),0.2)}
+function burunB(x,y,z){var a=Math.abs(z);return sm(E(x,y,z,[-0.9,1.5,0],[3.0,0.45,0.5]),Math.min(Q.kapsul(x,y,a,[-4.5,1.18,0.58],[-3.1,1.45,0.25],0.13),Q.kapsul(x,y,z,[1.6,1.35,0],[2.2,1.05,0],0.3)),0.1)}
+var BZ=[[[5.2,1.75,-0.1],[0.4,0.62,0.2]],[[4.0,-1.4,-0.1],[0.7,0.3,0.2]]];
+function bezB(x,y,z,s){return Math.min(E(x,y,z,BZ[0][0],[BZ[0][1][0]+s,BZ[0][1][1]+s,BZ[0][1][2]+s]),E(x,y,z,BZ[1][0],[BZ[1][1][0]+s,BZ[1][1][1]+s,BZ[1][1][2]+s]))}
+function delik(x,y,z){var d=Math.min(agizB(x,y,z),E(x,y,z,[-3.55,0.12,0],[0.55,0.38,0.82]),E(x,y,z,[0.65,0.02,0],[1.9,0.66,0.93]),E(x,y,z,[1.7,-0.35,0],[0.95,0.75,0.6]));
+ return Math.min(d,burunB(x,y,z),yutakB(x,y,z),yemekD(x,y,z)-0.02,girtD(x,y,z)-0.02,bezB(x,y,z,0.14),E(x,y,z,[3.55,2.4,0],[1.15,0.62,0.7]))}
+function bas(x,y,z){return Math.max(bas0(x,y,z),-delik(x,y,z))}
+/* alt dudak ve çene ucu: ağız çizgisinin altı, ağız köşesine kadar */
+function ustC(x,y,z){var h=bas0(x,y,z);return sx(Math.max(h,-delik(x,y,z)),-Math.max(Math.abs(y-0.33)-0.03,x+2.55,-h-0.3),0.04)}
+function mukoza(x,y,z){return bas0(x,y,z)<-0.045||boyunK(x,y,z)>-0.07}
+/* deri üstü kaplama: kenarı deriye gömülerek biter, böylece sınır çizgisi oluşmaz */
+function kaplama(x,y,z,r){var h=bas0(x,y,z);return Math.max(h-(-0.02+0.06*ss(0,-0.8,r)),-(h+0.12),r-0.1,0.3-Math.abs(z))}
+function altBolge(x,y){var a=x-0.1,b=y+1.0,u=a*0.974-b*0.225,v=a*0.225+b*0.974;return Math.max(E(u,v,0,[0,0,0],[3.7,0.95,1]),0.4*(-3.35-x))}
+function altC(x,y,z){return kaplama(x,y,z,altBolge(x,y))}
+function yanak(x,y,z){return kaplama(x,y,z,E(x,y,0,[-0.1,0.2,0],[1.6,0.72,1]))}
+function merme(x,y,z){var h=bas0(x,y,z);return sx(sx(Math.max(h-0.03,-(h+0.13)),x+3.95-0.3*Math.abs(y-0.8)+0.5*ss(0.25,-0.3,y)+0.6*ss(1.45,1.8,y),0.1),0.04-Math.abs(y-0.33)-0.05*ss(-4.2,-3.6,x),0.03)+0.012*(F(x*9,y*9,z*9,2)-0.5)}
+function goz(x,y,z){return K(x,y,Math.abs(z),[1.6,2.3,GZ-0.16],0.34)}
+var BN=Q.yol([[4.8,3.05,1.15],[4.75,3.42,1.75],[4.5,3.9,2.1],[4.15,4.35,2.15]],function(t){return 0.34-0.25*t},false,8);
+function boynuz(x,y,z){var a=Math.abs(z);if(x<3.75||x>5.2||y<2.65||y>4.5||a<0.75||a>2.55)return 0.3;var d=Q.yolD(BN,x,y,a);return d+0.01*Math.sin((y+a*0.8)*22)}
+/* dil */
+function dil(x,y,z){var d=E(x,y,z,[-1.35,-0.2,0],[2.2,0.33,0.46]);d=sm(d,E(x,y,z,[-2.8,-0.18,0],[0.55,0.15,0.4]),0.25);d=sm(d,E(x,y,z,[0.85,-0.02,0],[1.0,0.42,0.46]),0.3);d=sm(d,E(x,y,z,[1.75,-0.42,0],[0.75,0.5,0.44]),0.3);
+ d=sx(d,-E(x,y,z,[-0.2,0.22,0],[0.3,0.1,0.4]),0.12);d+=0.02*Math.exp(-z*z/0.003)*ss(0.0,-1,x);return d<0.3?d+0.03*(F(x*2,y*2,z*2,2)-0.5):d}
+function damak(x,y,z){var c=agizB(x,y,z),a=Math.abs(z),r=0.075*Math.max(0,Math.sin(x*13))*ss(0.55,0.35,a)*ss(1.25,0.8,x)*ss(-3.2,-2.9,x)-0.03*Math.exp(-z*z/0.004);
+ return sx(sx(sx(Math.max(c-0.1,-(c+0.06+r)),0.25-y,0.05),x-1.35,0.08),-3.1-x,0.08)}
 function yumusak(x,y,z){var a=x-1.3,b=y-0.6,u=a*0.953-b*0.303,v=a*0.303+b*0.953;return E(u,v,z,[0.68,0,0],[0.78,0.1,0.5])}
-function yastikD(x,y,z){return E(x,y,z,[-3.62,0.42,0],[0.42,0.14,0.76])+0.015*(F(x*6,y*6,z*6,2)-0.5)}
-/* alt kesici dişler: kürek biçimli sekiz diş, öne yatık, yay biçiminde dizili */
-function kesici(x,y,z){var a=Math.abs(z),d=1e9,i;for(i=0;i<4;i++){var zc=(i+0.5)*0.2,xc=-3.6+Math.pow(zc,1.6)*0.55,p=x-(xc+0.16),q=y+0.62,u=-p*0.54+q*0.84,v=p*0.84+q*0.54,w=a-zc;
-  d=Math.min(d,sx(E(u,v,w,[0.3,0,0],[0.4,0.075,0.07+0.045*kl(u/0.6)]),u-0.66,0.03))}return d}
-/* azı dişleri: altı dişlik sıralar; çiğneme yüzü hilal biçimli sırtlarla pürüzlü */
-function sira(x,y,z,yc,zc,yon){var a=Math.abs(z),i=Math.max(0,Math.min(5,Math.round((x+0.55)/0.46))),cx=-0.55+i*0.46,d=Q.kutu(x,y,a,[cx,yc,zc],[0.2+0.006*i,0.27,0.16+0.012*i],0.06);
- return d+0.03*Math.sin(x*27.3)*Math.cos((a-zc)*17)*ss(0.05,0.2,(yc-y)*yon)}
-function azi(x,y,z){return Math.min(sira(x,y,z,0.34,0.8,1),sira(x,y,z,-0.26,0.7,-1))}
-function yutak(x,y,z){var c=yutakB(x,y,z);return Math.max(c-0.05,-(c+0.05*Q.kat),-agizB(x,y,z)-0.02,-(yemekD(x,y,z)-0.03),-(girtD(x,y,z)-0.03),-E(x,y,z,[1.7,-0.35,0],[0.95,0.75,0.62]),-burunB(x,y,z))}
-function yemek(x,y,z){var d=yemekD(x,y,z);return sx(sx(Math.max(d,-(d+0.09*Q.kat)),x-5.0,0.03),3.35-x,0.03)+(d>-0.03?0.012*Math.sin(Math.atan2(z,y-0.45)*8):0)}
-function girtlak(x,y,z){var d=girtD(x,y,z);if(d>-0.05)d+=0.03*Math.sin(x*19)*ss(3.7,3.9,x);var ic=Math.min(Q.kapsul(x,y,z,[2.95,-0.2,0],[3.5,-0.62,0],0.22),Q.kapsul(x,y,z,[3.5,-0.62,0],[5.4,-0.81,0],0.26));
- d=sx(Math.max(d,-ic),x-5.0,0.03);var a=x-2.95,b=y+0.42,u=a*0.5+b*0.866,v=-a*0.866+b*0.5;                 /* gırtlak kapağı: öne-yukarı uzanan yaprak */
+function yastikD(x,y,z){return E(x,y,z,[-3.6,0.47,0],[0.48,0.17,0.74])+0.015*(F(x*6,y*6,z*6,2)-0.5)}
+/* alt kesici dişler: kürek biçimli sekiz diş; hafif yay üzerinde, öne yatık, uçları diş yastığına değer */
+function kesici(x,y,z){var a=Math.abs(z),d=1e9,i;for(i=0;i<4;i++){var zc=(i+0.5)*0.19,xc=-3.62+zc*zc*0.32,p=x-(xc+0.12),q=y+0.42,u=-p*0.42+q*0.908,v=p*0.908+q*0.42,w=a-zc;
+  d=Math.min(d,sx(E(u,v,w,[0.3,0.01,0],[0.42,0.07,0.06+0.035*kl(u/0.6)]),u-0.7,0.03))}return d}
+/* azı dişleri: altışar dişlik sıralar; her dişin iki sivri tümseği vardır, alt ve üst sıra birbirine geçer */
+function sira(x,y,z,yoc,zc,yon){var a=Math.abs(z),i=Math.max(0,Math.min(5,Math.round((x+0.55)/0.46))),cx=-0.55+i*0.46,hw=0.2+0.005*i,t=(x-cx)/hw,
+  d=Q.kutu(x,y,a,[cx,yoc-yon*0.3,zc],[hw,0.36,0.15+0.012*i],0.07),c=yon>0?Math.abs(Math.sin(Math.PI*t)):Math.abs(Math.cos(Math.PI*t));
+ d=sx(d,yon*(y-yoc)-0.11*c+0.02,0.03);return d+0.012*Math.cos(t*2*Math.PI)*ss(0.02,0.12,Math.abs(a-zc))}
+function azi(x,y,z){return Math.min(sira(x,y,z,-0.02,0.62,1),sira(x,y,z,0.07,0.72,-1))}
+function yutak(x,y,z){var c=yutakB(x,y,z);return Math.max(c-0.05,-(c+0.05*Q.kat),-agizB(x,y,z)-0.02,-(yemekD(x,y,z)-0.03),-(girtD(x,y,z)-0.03),-E(x,y,z,[1.7,-0.35,0],[0.95,0.75,0.6]),-burunB(x,y,z))}
+function yemek(x,y,z){var d=yemekD(x,y,z);return sx(sx(Math.max(d,-(d+0.09*Q.kat)),x-6.55,0.03),3.35-x,0.03)+(d>-0.03?0.012*Math.sin(Math.atan2(z,y-0.45)*8):0)}
+function girtlak(x,y,z){var d=girtD(x,y,z);if(d>-0.05)d+=0.03*Math.sin(x*19)*ss(3.7,3.9,x);var ic=Math.min(Q.kapsul(x,y,z,[2.95,-0.2,0],[3.5,-0.62,0],0.22),Q.kapsul(x,y,z,[3.5,-0.62,0],[7.3,-0.81,0],0.26));
+ d=sx(Math.max(d,-ic),x-6.55,0.03);var a=x-2.95,b=y+0.42,u=a*0.5+b*0.866,v=-a*0.866+b*0.5;
  return Math.min(d,E(u,v,z,[0.38,0.04,0],[0.5,0.07,0.3]))}
-function bez(x,y,z){var a=Math.abs(z),h=bas0(x,y,z),d=Math.min(E(x,y,a,[3.35,1.2,1.45],[0.5,0.95,0.3]),E(x,y,a,[3.05,-0.95,1.2],[0.7,0.42,0.32]));
- return sx(sx(d,h-0.06,0.05),x-4.38,0.02)+0.04*(F(x*5,y*5,z*5,2)-0.5)}
-function cene(x,y,z){var d=E(x,y,z,[-1.3,0.98,0],[2.75,0.16,0.8]);d=Math.min(d,E(x,y,z,[-1.2,2.08,0],[2.6,0.13,0.6]),E(x,y,z,[-3.3,-0.78,0],[0.55,0.13,0.4]),E(x,y,z,[2.7,2.75,0],[1.5,0.2,0.9]));return d}
-function boynuzcuk(x,y,z){var d=Math.min(E(x,y,z,[-0.9,1.66,-0.22],[2.1,0.17,0.2]),E(x,y,z,[-1.3,1.33,-0.22],[1.9,0.12,0.2]));return d+0.02*Math.sin(x*6+y*8)}
-var DERI="#9a6a49",MUK="#d48d8a",ET="#cf9a90";
-window.sg3Model("agiz",{gercekci:true,ad:"Ağız ve yutak",hedef:[0.2,0.6,0],uzak:18,yaw:-0.42,pitch:0.14,kesZ:0,h:0.05,ao:0.1,
- bakis:[{ad:"Sol yan",yaw:-0.42,pitch:0.14},{ad:"Önden",yaw:-1.25,pitch:0.1,uzak:17,hedef:[-1.5,0.6,0]},{ad:"İçi",yaw:0.06,pitch:0.1,kes:true,uzak:18.5}],
- not:"Başın sol yanından bakış: burun ucu solda, boğaz sağdadır. İçi bakışı başı tam ortadan açar: dil, damak, diş yastığı, dişler, burun boşluğu, yutak, gırtlak ve boruların başlangıcı görünür.",
+function bez(x,y,z){return bezB(x,y,z,0)+0.045*(F(x*5,y*5,z*5,2)-0.5)}
+/* kesit yüzünde görünen kemikler: burun sırtı–alın kemiği (dış çizgiyi izler), damak kemiği, kafa tabanı, alt çene ucu */
+function cene(x,y,z){var h=bas0(x,y,z),d=Math.max(h+0.14,-(h+0.36),0.189*(x+4.2)+1.2-y,-3.5-x,x-5.0,Math.abs(z)-0.7);
+ var b=E(x,y,z,[3.55,2.4,0],[1.15,0.62,0.7]);
+ return Math.min(d,E(x,y,z,[-1.3,0.98,0],[2.75,0.15,0.75]),E(x,y,z,[-3.3,-0.62,0],[0.5,0.13,0.4]),Math.max(b-0.2,-b))}
+function beyin(x,y,z){var d=sm(E(x,y,z,[3.4,2.45,0],[0.85,0.5,0.6]),E(x,y,z,[4.3,2.2,0],[0.36,0.3,0.42]),0.1)+0.03;return d+0.02*(F(x*4,y*4,z*4,2)-0.5)}
+function boynuzcuk(x,y,z){var d=Math.min(E(x,y,z,[-0.9,1.64,-0.22],[2.1,0.16,0.2]),E(x,y,z,[-1.3,1.33,-0.22],[1.9,0.12,0.2]));return d+0.02*Math.sin(x*6+y*8)}
+var DERI="#ece4d6",MUK="#d48d8a",ET="#cf9a90",DK={doku:"deri",olcek:4.5,derin:.16,puruz:.6};
+function deri(o){o.renk=DERI;o.doku=DK.doku;o.olcek=DK.olcek;o.derin=DK.derin;o.puruz=DK.puruz;o.renk2=MUK;o.doku2="parlak";o.olcek2=3;o.derin2=.15;o.puruz2=.3;o.kesRenk=ET;return o}
+window.sg3Model("agiz",{gercekci:true,ad:"Ağız ve yutak",hedef:[1.0,0.9,0],uzak:22,yaw:-0.5,pitch:0.14,kesZ:0,h:0.05,ao:0.1,
+ bakis:[{ad:"Sol yan",yaw:-0.5,pitch:0.14},{ad:"Önden",yaw:-1.2,pitch:0.1,uzak:17,hedef:[-1.5,0.9,0]},{ad:"İçi",yaw:0.06,pitch:0.1,kes:true,uzak:21.5}],
+ not:"Başın sol yanından bakış: burun ucu solda, ense ve boyun sağdadır. İçi bakışı başı tam ortadan açar: dil, damak, diş yastığı, dişler, burun boşluğu, yutak, gırtlak, boruların başlangıcı ve tükürük bezleri görünür.",
  parca:[
- {ad:"Üst çene ve baş",ac:"Başın üst bölümü. Altında ağzın tavanı (sert damak), önünde diş yastığı, yanlarında üst azı dişleri bulunur; içinden burun boşluğu geçer.",kes:1,et:[-0.6,2.45,0.75],
-  kutu:[[-4.5,-0.3,-1.7],[4.42,3.5,1.7]],h:0.06,sdf:ustC,icMi:mukoza,renk:DERI,ogret:"#c9a27a",doku:"tanecik",olcek:22,derin:.5,puruz:.65,renk2:MUK,doku2:"parlak",olcek2:3,derin2:.15,puruz2:.3,kesRenk:ET},
- {ad:"Alt çene",ac:"Dili ve alt dişleri taşıyan çene. Çiğnerken yana doğru kaydırılır; yem azı dişlerinin arasında böyle ezilir.",kes:1,et:[-1.6,-0.7,0.85],
-  kutu:[[-4.4,-2.1,-1.7],[3.6,0.55,1.7]],h:0.06,sdf:altC,icMi:mukoza,renk:DERI,ogret:"#b88a5e",doku:"tanecik",olcek:22,derin:.5,puruz:.65,renk2:MUK,doku2:"parlak",olcek2:3,derin2:.15,puruz2:.3,kesRenk:ET},
- {ad:"Merme ve dudaklar",ac:"Burnun ucundaki nemli, tüysüz bölge (merme) ile kalın dudaklar. Sığırın dudakları at ya da koyundaki kadar oynak değildir; yemi asıl dil toplar. Sağlıklı hayvanda merme nemli ve serindir; üzeri ter damlacıklarıyla kaplıdır.",kes:1,et:[-4.25,0.8,0.62],
-  kutu:[[-4.55,-0.75,-1.2],[-3.2,2.0,1.2]],h:0.04,sdf:merme,icMi:function(x,y,z){return bas0(x,y,z)<-0.1},renk:"#a5787a",ogret:"#ff6f91",doku:"tuy",olcek:16,derin:.45,puruz:.22,renk2:MUK,doku2:"parlak",olcek2:3,derin2:.1,puruz2:.3,kesRenk:"#c9958f"},
- {ad:"Yanak",ac:"Azı dişlerini dışarıdan örten kaslı yanak. İç yüzü geriye bakan sivri çıkıntılarla kaplıdır; bunlar yemin ağızdan dökülmesini önler. Kesit açılınca arkasındaki dişler ve dil görünür.",kes:1,et:[-0.15,0.2,1.5],
-  kutu:[[-2.0,-0.95,-1.6],[1.7,1.35,1.6]],h:0.045,sdf:yanak,icMi:function(x,y,z){return bas0(x,y,z)<-0.05},renk:DERI,ogret:"#e07a5f",doku:"tanecik",olcek:22,derin:.5,puruz:.65,renk2:MUK,doku2:"parlak",olcek2:3,derin2:.15,puruz2:.3,kesRenk:ET},
- {ad:"Diş yastığı",ac:"Üst çenenin önünde kesici diş yoktur; onların yerinde sert, nasırlaşmış bir et yastığı bulunur. Alt kesici dişler otu bu yastığa bastırarak koparır.",ic:1,kes:1,et:[-3.62,0.3,-0.3],
-  kutu:[[-4.1,0.25,-0.8],[-3.15,0.6,0.8]],h:0.03,sdf:yastikD,renk:"#e2b9ad",ogret:"#f6d55c",doku:"tanecik",olcek:10,derin:.3,puruz:.4,kesRenk:"#e6c3b8"},
- {ad:"Alt kesici dişler",ac:"Alt çenenin ucunda yay biçiminde dizilmiş, kürek biçimli sekiz diş. Öne doğru yatıktır ve hafifçe oynar; otu kesmez, diş yastığına sıkıştırıp koparır. Hayvanın yaşı bu dişlerin değişmesine ve aşınmasına bakılarak tahmin edilir.",ic:1,kes:1,et:[-3.85,-0.2,-0.3],
-  kutu:[[-4.1,-0.75,-0.9],[-3.2,0.1,0.9]],h:0.022,sdf:kesici,renk:"#f1ead6",ogret:"#ffffff",doku:"kemik",olcek:6,derin:.15,puruz:.25,kesRenk:"#f1ead6"},
- {ad:"Azı dişleri",ac:"Yanakların içinde, altta ve üstte altışar dişlik sıralar: önde üç küçük, arkada üç büyük azı. Çiğneme yüzleri hilal biçimli sert sırtlarla törpü gibidir. Çene yana doğru kaydırılarak yem bu dişlerin arasında ezilir; geviş de burada çiğnenir.",ic:1,kes:1,et:[0.6,0.3,-0.62],
-  kutu:[[-0.85,-0.6,-1.05],[2.05,0.68,1.05]],h:0.03,sdf:azi,renk:"#ece3c8",ogret:"#ffffff",doku:"kemik",olcek:8,derin:.3,puruz:.35,kesRenk:"#ece3c8"},
+ deri({ad:"Üst çene ve baş",ac:"Başın üst bölümü: burun sırtı, alın, göz, kulak ve ense. Altında ağzın tavanı (sert damak), önünde diş yastığı, yanlarında üst azı dişleri bulunur; içinden burun boşluğu geçer.",kes:1,et:[-0.5,2.52,0.5],
+  kutu:[[-4.55,-2.5,-3.5],[6.3,4.0,3.5]],h:0.06,sdf:ustC,icMi:mukoza,ogret:"#c9a27a"}),
+ deri({ad:"Alt çene",ac:"Dili ve alt dişleri taşıyan çene. Çiğnerken yana doğru kaydırılır; yem azı dişlerinin arasında böyle ezilir. Arka köşesindeki kalın çiğneme kası çeneyi kapatır.",kes:1,et:[0.4,-1.15,1.3],
+  kutu:[[-3.6,-2.5,-1.85],[4.1,0.6,1.85]],h:0.055,sdf:altC,icMi:function(x,y,z){return bas0(x,y,z)<-0.06},ogret:"#b88a5e"}),
+ {ad:"Merme ve dudaklar",ac:"Burnun ucundaki nemli, tüysüz bölge (merme) ile kalın dudaklar. Sığırın dudakları at ya da koyundaki kadar oynak değildir; yemi asıl dil toplar. Sağlıklı hayvanda merme nemli ve serindir; üzeri ter damlacıklarıyla kaplıdır.",kes:1,et:[-4.3,0.75,0.6],
+  kutu:[[-4.6,-0.95,-1.3],[-3.2,2.0,1.3]],h:0.04,sdf:merme,icMi:function(x,y,z){return bas0(x,y,z)<-0.035},renk:"#5e4a4c",ogret:"#ff6f91",doku:"tuy",olcek:16,derin:.25,puruz:.2,renk2:MUK,doku2:"parlak",olcek2:3,derin2:.1,puruz2:.3,kesRenk:"#c9958f"},
+ deri({ad:"Yanak",ac:"Azı dişlerini dışarıdan örten kaslı yanak. İç yüzü geriye bakan sivri çıkıntılarla kaplıdır; bunlar yemin ağızdan dökülmesini önler. Kesit açılınca arkasındaki dişler ve dil görünür.",kes:1,et:[-0.1,0.2,1.52],
+  kutu:[[-1.9,-0.7,-1.7],[1.7,1.1,1.7]],h:0.05,sdf:yanak,icMi:function(x,y,z){return bas0(x,y,z)<-0.06},ogret:"#e07a5f"}),
+ {ad:"Diş yastığı",ac:"Üst çenenin önünde kesici diş yoktur; onların yerinde sert, nasırlaşmış bir et yastığı bulunur. Alt kesici dişler otu bu yastığa bastırarak koparır.",ic:1,kes:1,et:[-3.6,0.36,-0.3],
+  kutu:[[-4.1,0.25,-0.8],[-3.1,0.68,0.8]],h:0.03,sdf:yastikD,renk:"#e2b9ad",ogret:"#f6d55c",doku:"tanecik",olcek:10,derin:.3,puruz:.4,kesRenk:"#e6c3b8"},
+ {ad:"Alt kesici dişler",ac:"Alt çenenin ucunda yay biçiminde dizilmiş, kürek biçimli sekiz diş. Öne doğru yatıktır ve hafifçe oynar; otu kesmez, diş yastığına sıkıştırıp koparır. Hayvanın yaşı bu dişlerin değişmesine ve aşınmasına bakılarak tahmin edilir.",ic:1,kes:1,et:[-3.75,0.0,-0.3],
+  kutu:[[-4.05,-0.6,-0.85],[-3.2,0.32,0.85]],h:0.02,sdf:kesici,renk:"#f1ead6",ogret:"#ffffff",doku:"kemik",olcek:6,derin:.15,puruz:.25,kesRenk:"#f1ead6"},
+ {ad:"Azı dişleri",ac:"Yanakların içinde, altta ve üstte altışar dişlik sıralar: önde üç küçük, arkada üç büyük azı. Çiğneme yüzleri sivri, hilal biçimli sırtlarla törpü gibidir; alt ve üst sıra birbirine geçer. Çene yana doğru kaydırılarak yem bu dişlerin arasında ezilir; geviş de burada çiğnenir.",ic:1,kes:1,et:[0.6,0.3,-0.6],
+  kutu:[[-0.85,-0.7,-1.0],[2.05,0.78,1.0]],h:0.028,sdf:azi,renk:"#ece3c8",ogret:"#ffffff",doku:"kemik",olcek:8,derin:.3,puruz:.35,kesRenk:"#ece3c8"},
  {ad:"Sert damak",ac:"Ağzın tavanı. Üzerindeki enine kabartılar geriye doğru bakar; dil yemi arkaya iterken lokmanın geri kaçmasını önler. Ortasından boyuna ince bir çizgi geçer.",ic:1,kes:1,et:[-2.0,0.5,-0.2],
-  kutu:[[-3.4,0.2,-0.7],[1.5,0.8,0.7]],h:0.03,sdf:damak,renk:"#e0aaa0",ogret:"#9fd3e6",doku:"tanecik",olcek:12,derin:.2,puruz:.3,kesRenk:"#e7b9af"},
- {ad:"Dil",ac:"Uzun, güçlü ve pürüzlü bir kas. Otu sarıp ağza çeker, lokmayı dişlerin arasına yerleştirir ve yutağa doğru iter. Üstü geriye bakan sert, sivri çıkıntılarla kaplıdır; arka kısmındaki kabarıklık (dil yastığı) lokmayı damağa bastırır.",ic:1,et:[-1.6,0.05,0.35],
-  kutu:[[-3.55,-1.0,-0.65],[2.55,0.5,0.65]],h:0.035,sdf:dil,renk:"#c07f7c",ogret:"#c44536",doku:"tuy",olcek:15,derin:.7,puruz:.4},
+  kutu:[[-3.25,0.2,-0.7],[1.5,0.8,0.7]],h:0.03,sdf:damak,renk:"#e0aaa0",ogret:"#9fd3e6",doku:"tanecik",olcek:12,derin:.2,puruz:.3,kesRenk:"#e7b9af"},
+ {ad:"Dil",ac:"Uzun, güçlü ve pürüzlü bir kas. Otu sarıp ağza çeker, lokmayı dişlerin arasına yerleştirir ve yutağa doğru iter. Üstü geriye bakan sert, sivri çıkıntılarla kaplıdır; arka kısmındaki kabarıklık (dil yastığı) lokmayı damağa bastırır.",ic:1,et:[-1.6,0.05,0.3],
+  kutu:[[-3.4,-1.0,-0.55],[2.55,0.5,0.55]],h:0.035,sdf:dil,renk:"#c07f7c",ogret:"#c44536",doku:"tuy",olcek:15,derin:.7,puruz:.4},
  {ad:"Yutak",ac:"Ağzın arkasında, yemek ve hava yollarının kesiştiği huni biçimli bölge. Üst bölümü burun boşluğundan gelen havayı gırtlağa, alt bölümü lokmayı yemek borusuna yönlendirir.",ic:1,kes:1,et:[2.75,0.75,-0.3],
   kutu:[[1.2,-0.45,-0.7],[3.75,1.45,0.7]],h:0.035,sdf:yutak,renk:"#b9545a",ogret:"#9b5de5",doku:"tanecik",olcek:8,derin:.3,puruz:.3,kesRenk:"#c2626a"},
- {ad:"Yemek borusu girişi",ac:"Yutağın arkasından başlayıp işkembeye uzanan kaslı borunun başlangıcı. Lokma aşağı, geviş lokması ve gaz yukarı bu borudan geçer.",kes:1,et:[4.75,0.8,0.1],
-  kutu:[[3.3,-0.1,-0.4],[5.05,1.0,0.4]],h:0.03,sdf:yemek,renk:"#c98d85",ogret:"#d8c27a",doku:"tanecik",olcek:8,derin:.25,puruz:.38,kesRenk:"#c98d85"},
- {ad:"Gırtlak kapağı ve soluk borusu",ac:"Soluk borusu yemek borusunun altında uzanır; kıkırdak halkaları onu hep açık tutar. Yutma anında gırtlak kapağı soluk borusunun ağzını örter; böylece yem ve su akciğere kaçmaz.",kes:1,et:[4.75,-0.45,0.2],
-  kutu:[[2.5,-1.25,-0.55],[5.05,0.5,0.55]],h:0.03,sdf:girtlak,renk:"#dccfc0",ogret:"#3d85c6",doku:"parlak",olcek:3,derin:.1,puruz:.3,kesRenk:"#e6dccf"},
- {ad:"Tükürük bezleri",ac:"Kulağın altında ve çene köşesinde (ayrıca dilin altında) bulunan salgı bezleri; burada derinin altındaki yerleri gösterilmiştir. Sığır günde 100 litreden fazla tükürük üretir; tükürük lokmayı kayganlaştırır ve işkembedeki asidi dengeler.",kes:1,et:[3.35,1.2,1.62],
-  kutu:[[2.3,-1.45,-1.75],[4.4,2.2,1.75]],h:0.04,sdf:bez,renk:"#c9a184",ogret:"#f2a541",doku:"akciger",olcek:9,derin:.5,puruz:.4},
- {ad:"Çene ve yüz kemikleri (kesitte)",ac:"Kesit yüzünde görünen kemikler: damağın üstündeki kemik tavan, burun sırtı kemiği, alın kemiği ve alt çenenin iki yarısının önde birleştiği yer. Alt kesici dişlerin kökleri bu birleşme yerine gömülüdür.",ic:1,kes:1,et:[-1.3,2.08,0.0],
-  kutu:[[-4.1,-1.0,-0.95],[4.15,2.75,0.95]],h:0.06,sdf:cene,renk:"#eadfc5",ogret:"#e8e0c8",doku:"kemik",olcek:8,derin:.4,kesRenk:"#efe6cf"},
- {ad:"Burun boşluğu ve boynuzcuklar",ac:"Damağın üstündeki hava yolu. İçindeki kıvrımlı, bol damarlı ince kemik yaprakları (boynuzcuklar) solunan havayı ısıtır, nemlendirir ve tozunu tutar. Hava buradan yutağın üst bölümüne, oradan gırtlağa geçer.",ic:1,et:[-0.9,1.66,-0.02],
+ {ad:"Yemek borusu girişi",ac:"Yutağın arkasından başlayıp işkembeye uzanan kaslı borunun başlangıcı. Lokma aşağı, geviş lokması ve gaz yukarı bu borudan geçer.",kes:1,et:[6.3,0.82,0.1],
+  kutu:[[3.3,-0.1,-0.4],[6.6,1.0,0.4]],h:0.03,sdf:yemek,renk:"#c98d85",ogret:"#d8c27a",doku:"tanecik",olcek:8,derin:.25,puruz:.38,kesRenk:"#c98d85"},
+ {ad:"Gırtlak kapağı ve soluk borusu",ac:"Soluk borusu yemek borusunun altında uzanır; kıkırdak halkaları onu hep açık tutar. Yutma anında gırtlak kapağı soluk borusunun ağzını örter; böylece yem ve su akciğere kaçmaz.",kes:1,et:[6.3,-0.4,0.2],
+  kutu:[[2.5,-1.25,-0.55],[6.6,0.5,0.55]],h:0.03,sdf:girtlak,renk:"#dccfc0",ogret:"#3d85c6",doku:"parlak",olcek:3,derin:.1,puruz:.3,kesRenk:"#e6dccf"},
+ {ad:"Tükürük bezleri",ac:"Kulağın altında ve çene köşesinde (ayrıca dilin altında) bulunan salgı bezleri; gerçekte başın iki yanında durur, burada yerleri kesit yüzünün üstünde gösterilmiştir. Sığır günde 100 litreden fazla tükürük üretir; tükürük lokmayı kayganlaştırır ve işkembedeki asidi dengeler.",ic:1,et:[5.2,1.75,0.1],
+  kutu:[[3.2,-1.8,-0.4],[5.7,2.45,0.2]],h:0.035,sdf:bez,renk:"#d9a886",ogret:"#f2a541",doku:"akciger",olcek:9,derin:.5,puruz:.4},
+ {ad:"Çene ve yüz kemikleri (kesitte)",ac:"Kesit yüzünde görünen kemikler: burun sırtından alna uzanan kemik, damağın üstündeki kemik tavan, kafa tabanı ve alt çenenin iki yarısının önde birleştiği yer. Alt kesici dişlerin kökleri bu birleşme yerine gömülüdür.",ic:1,kes:1,et:[-1.3,2.1,0.0],
+  kutu:[[-4.1,-0.85,-0.85],[5.2,3.6,0.85]],h:0.055,sdf:cene,renk:"#eadfc5",ogret:"#e8e0c8",doku:"kemik",olcek:8,derin:.4,kesRenk:"#efe6cf"},
+ {ad:"Burun boşluğu ve boynuzcuklar",ac:"Damağın üstündeki hava yolu. İçindeki kıvrımlı, bol damarlı ince kemik yaprakları (boynuzcuklar) solunan havayı ısıtır, nemlendirir ve tozunu tutar. Hava buradan yutağın üst bölümüne, oradan gırtlağa geçer.",ic:1,et:[-0.9,1.64,-0.02],
   kutu:[[-3.1,1.15,-0.45],[1.3,1.9,0.0]],h:0.035,sdf:boynuzcuk,renk:"#c9666a",ogret:"#6c8ebf",doku:"kivrim",olcek:9,derin:.5,puruz:.3},
  {ad:"Yumuşak damak",ac:"Sert damağın arkasındaki etli perde. Ağız boşluğunu burun yolundan ayırır; yutma sırasında yukarı kalkarak lokmanın buruna kaçmasını önler.",ic:1,kes:1,et:[1.95,0.42,0.0],
   kutu:[[1.2,0.05,-0.55],[2.85,0.8,0.55]],h:0.035,sdf:yumusak,renk:"#cf8f8c",ogret:"#ff9f1c",doku:"parlak",olcek:3,derin:.1,kesRenk:"#d99a96"},
- {ad:"Göz",ac:"Başın yanında, hafif dışa bakan göz. Sığır çevresini çok geniş bir açıyla görür; bu yüzden arkadan sessizce yaklaşılırsa ürker.",et:[1.7,2.4,1.66],
-  kutu:[[1.4,2.1,-1.7],[2.0,2.7,1.7]],h:0.03,sdf:goz,renk:"#2a1d18",ogret:"#333333",doku:"duz",puruz:.12}
+ {ad:"Beyin",ac:"Alın kemiğinin arkasında, kalın kafatası kemiğinin içinde korunur. Sığırın beyni başına göre küçüktür; alnın büyük bölümü içi hava dolu kemik boşluklarından oluşur.",ic:1,et:[3.4,2.5,0.58],
+  kutu:[[2.4,1.75,-0.75],[4.8,3.1,0.75]],h:0.035,sdf:beyin,renk:"#d9b3a8",ogret:"#f4a7b9",doku:"beyin",olcek:5,derin:.5,puruz:.35},
+ {ad:"Göz",ac:"Başın yanında, hafif dışa bakan göz; üstten ve alttan göz kapaklarıyla örtülür. Sığır çevresini çok geniş bir açıyla görür; bu yüzden arkadan sessizce yaklaşılırsa ürker.",et:[1.6,2.3,GZ+0.17],
+  kutu:[[1.25,1.95,-2.1],[1.95,2.65,2.1]],h:0.03,sdf:goz,renk:"#241813",ogret:"#333333",doku:"duz",puruz:.1},
+ {ad:"Boynuz",ac:"Ense tümseğinin iki yanından çıkan boynuzlar. İçi canlı kemik çıkıntısıdır, dışını tırnakla aynı maddeden boynuz kılıf sarar. Buzağıda boynuz köreltilirse çıkmaz.",et:[4.5,3.9,2.3],
+  kutu:[[3.75,2.65,-2.55],[5.2,4.5,2.55]],h:0.035,sdf:boynuz,renk:"#cfc3a8",ogret:"#7d8a99",doku:"boynuz",olcek:6,derin:.12,puruz:.3}
  ]});
 })();
 
@@ -180,7 +207,7 @@ function govde(x,y,w){var rw=(w>0?0.86:0.72)*(1-0.24*ss(0.2,2.0,x)),d=E(x,y,w,[-
  if(w<0)d+=0.05*ss(0.1,0.5,-w)*ss(1.4,0.2,y)*ss(-1.6,0.4,x)*0; return sx(d,0.766*(x-1.95)+0.643*y,0.3)}
 function canak(x,w){return 0.11*Math.max(0,1-Math.pow((x+0.25)/1.25,2))*Math.max(0,1-Math.pow((w+0.3)/0.5,2))}
 function kapsul(x,y,w){var g=govde(x,y,w),pt=tac(x,y),d=sx(sx(g,pt,0.1),canak(x,w)-y,0.05);
- if(d<0.2&&d>-0.2){d+=0.004*Math.sin(pt*26+3*F(x*1.2,y*1.2,w*1.2,2))*ss(0.05,0.3,y)*ss(0.0,-0.25,pt)+0.02*(F(x*3,y*3,w*3+5,2)-0.5)}return d}
+ if(d<0.2&&d>-0.2){d+=0.0045*Math.sin(pt*21+9*F(pt*1.6,x*0.5,w*0.5,2)+2.5*F(x*1.2,y*1.2,w*1.2,2))*(0.25+1.1*F(pt*2.3+7,x*0.7,w*0.7,2))*ss(0.05,0.3,y)*ss(0.0,-0.25,pt)+0.02*(F(x*3,y*3,w*3+5,2)-0.5)}return d}
 function okce(x,y,w){var d=E(x,y,w,[-1.95,0.62,-0.03],[0.74,0.76,0.8]);d=sx(d,-y,0.14);return d<0.3?d+0.05*(F(x*2.2,y*2.2,w*2.2,2)-0.5):d}
 /* taban boşluğu: duvardan oyulur; içine taban ve beyaz çizgi oturur */
 function oyuk(x,y,w,g){return Math.min(Math.max(g+0.29,y-0.3),Math.max(g+0.18,y-0.15))}
@@ -663,76 +690,89 @@ var KKk=kutuAl(KIL),MA=window.sg3Model;MA("deri",{gercekci:true,ad:"Derinin katm
 (function(){if(!window.sg3Model||!window.sg3SDF)return;var Q=window.sg3SDF,E=Q.elips,K=Q.kure,sm=Q.smin,sx=Q.smax,F=Q.fbm;
 function kl(t){return t<0?0:t>1?1:t}
 function ss(a,b,x){var t=kl((x-a)/(b-a));return t*t*(3-2*t)}
-/* kemik yüzeyi: pürüz ve damar delikleri (uçlarda daha belirgin) */
-function goz(d,x,y,z,g){if(d>0.25)return d;d+=0.09*(F(x*0.9+3,y*0.7,z*0.9,2)-0.5);var n=F(x*8,y*8,z*8,2);return d+g*(F(x*2.5,y*2.5,z*2.5,2)-0.5)+0.03*ss(0.64,0.74,n)}
+/* kemik yüzeyi: ince pürüz ve damar delikleri (uçlarda daha belirgin) */
+function goz(d,x,y,z,g){if(d>0.25)return d;var n=F(x*8,y*8,z*8,2);return d+g*(F(x*2.5,y*2.5,z*2.5,2)-0.5)+0.03*ss(0.64,0.74,n)}
 /* üst kemiğin iki makarası (lokma) */
 function lokma(x,y,z,s){return sm(E(x,y,z,[0.56,0.58,0],[0.6+s,0.68+s,0.86+s]),E(x,y,z,[-0.56,0.58,0],[0.6+s,0.68+s,0.86+s]),0.1)}
-function ust0(x,y,z){var d=lokma(x,y,z,0);
- d=sm(d,E(x,y,z,[0,1.25,-0.02],[0.98,0.72,0.66]),0.3);                                   /* genişleyen uç */
- d=sm(d,K(x,y,z,[1.12,1.12,-0.05],0.27),0.18);d=sm(d,K(x,y,z,[-1.1,1.1,-0.05],0.3),0.18); /* yan çıkıntılar (bağların tutunduğu yer) */
- d=sm(d,Q.koni(x,y,z,[0,1.7,0],[0.05,5.6,-0.05],0.5,0.47),0.45);                          /* gövde */
- d=sm(d,Q.kapsul(x,y,z,[0.3,2.2,-0.42],[0.12,4.9,-0.45],0.1),0.2);                        /* arka kenar çizgisi */
- d=sx(d,-K(x,y,z,[0,1.32,0.86],0.36),0.15);                                               /* ön çukur */
- return sx(d,y-4.9,0.03)}
+/* üst kemik: hafif eğri gövde, aşağı doğru yayvanlaşan uç, iki yan çıkıntı, gövdede kas pürtüğü */
+function ust0(x,y,z){var t=kl((y-1.4)/3.5),xs=x-0.16*Math.sin(t*Math.PI),zs=z+0.12*t*t,d=lokma(x,y,z,0);
+ d=sm(d,E(x,y,z,[0,1.22,-0.02],[0.98,0.7,0.66]),0.3);
+ d=sm(d,K(x,y,z,[1.14,1.12,-0.08],0.3),0.16);d=sm(d,K(x,y,z,[-1.16,1.1,-0.08],0.35),0.16);          /* yan çıkıntılar: bağların tutunduğu yer */
+ d=sm(d,Q.koni(xs,y,zs,[0,1.7,0],[0,5.6,0],0.5,0.45),0.4);                                          /* gövde */
+ d=sm(d,Q.kapsul(x,y,z,[1.12,1.25,-0.1],[0.52,2.5,-0.05],0.13),0.35);d=sm(d,Q.kapsul(x,y,z,[-1.14,1.25,-0.1],[-0.42,2.6,-0.05],0.14),0.35); /* uca inen kenar sırtları */
+ d=sm(d,E(xs,y,zs,[0.42,3.45,0.22],[0.2,0.6,0.2]),0.22);                                            /* kas pürtüğü */
+ d=sm(d,Q.kapsul(xs,y,zs,[0.2,2.3,-0.44],[0.05,4.9,-0.44],0.1),0.35);                                /* arka kenar çizgisi */
+ d=sx(d,-K(x,y,z,[0,1.32,0.86],0.36),0.15);                                                         /* ön çukur */
+ d=sx(d,y-4.9,0.03);return d<0.4?d+0.07*(F(x*0.9+3,y*0.7,z*0.9,2)-0.5):d}
 function ust(x,y,z){return goz(ust0(x,y,z),x,y,z,0.02+0.02*ss(2.2,1.2,y))}
-function alt0(x,y,z){var d=E(x,y,z,[0,-0.72,0],[1.24,0.46,0.95]);
- d=sm(d,E(x,y,z,[0,-1.35,0],[0.85,0.7,0.7]),0.35);d=sm(d,Q.koni(x,y,z,[0,-1.8,0],[-0.04,-5.6,0.04],0.47,0.44),0.45);
- d=sm(d,E(x,y,z,[-0.5,-2.15,0.2],[0.26,0.4,0.3]),0.25);                                    /* kirişin yapıştığı pürtük */
- d=sm(d,Q.kapsul(x,y,z,[0.1,-2.4,0.42],[0,-4.8,0.44],0.09),0.2);                           /* ön kenar (kaval çizgisi) */
- d=sx(d,-lokma(x,y,z,0.27),0.06);                                                           /* makaraların oturduğu iki çukur; arada sırt kalır */
- return sx(d,-4.9-y,0.03)}
+/* alt kemik: üstte tabla, önde-yanda kirişin yapıştığı iri pürtük, ondan aşağı inen keskin ön kenar (gövde üç köşeli) */
+function alt0(x,y,z){var t=kl((-1.4-y)/3.5),xs=x+0.1*Math.sin(t*Math.PI),d=E(x,y,z,[0,-0.72,0],[1.24,0.46,0.95]);
+ d=sm(d,E(x,y,z,[0,-1.3,0],[0.88,0.7,0.72]),0.35);d=sm(d,Q.koni(xs,y,z,[0,-1.8,0],[0,-5.6,0],0.45,0.42),0.4);
+ d=sm(d,E(x,y,z,[-0.52,-2.05,0.3],[0.3,0.5,0.3]),0.22);                                             /* kiriş pürtüğü */
+ d=sm(d,Q.kapsul(xs,y,z,[-0.45,-2.4,0.38],[-0.08,-4.8,0.4],0.12),0.35);                             /* ön kenar */
+ d=sm(d,Q.kapsul(xs,y,z,[0.38,-2.0,-0.3],[0.3,-4.8,-0.28],0.12),0.38);
+ d=sm(d,K(x,y,z,[1.12,-0.98,-0.1],0.22),0.18);                                                      /* yan bağ çıkıntısı */
+ d=sx(d,-lokma(x,y,z,0.27),0.06);                                                                   /* makaraların oturduğu iki çukur; arada sırt kalır */
+ d=sx(d,-4.9-y,0.03);return d<0.4?d+0.07*(F(x*0.9+7,y*0.7,z*0.9,2)-0.5):d}
 function alt(x,y,z){return goz(alt0(x,y,z),x,y,z,0.02+0.02*ss(-2.2,-1.2,y))}
 /* kabuk kalınlığı: gövdede kalın sıkı kemik, uçlarda ince */
 function kab(y){var a=Math.abs(y);return 0.07+0.1*ss(1.6,2.4,a)}
 function ustK(x,y,z){var d=ust(x,y,z);return Math.max(d,-(d+kab(y)*Q.kat))}
 function altK(x,y,z){var d=alt(x,y,z);return Math.max(d,-(d+kab(y)*Q.kat))}
 function ikisi(x,y,z){return y>0.2?ust(x,y,z):alt(x,y,z)}
-function sunger(x,y,z){var a=Math.abs(y);return sx(ikisi(x,y,z)+kab(y)*Q.kat+0.03,a-2.15-0.12*F(x*3,y,z*3,2),0.05)}
-function ilik(x,y,z){var a=Math.abs(y);return sx(sx(ikisi(x,y,z)+kab(y)*Q.kat+0.03,2.15+0.12*F(x*3,y,z*3,2)-a,0.05),a-4.82,0.02)}
-function buyume(x,y,z){var yg=y>0?1.72+0.07*Math.sin(x*4.5):-1.5-0.06*Math.sin(x*4.5+1);return Math.max(ikisi(x,y,z)+kab(y)*Q.kat+0.06,Math.abs(y-yg)-0.05*Q.kat,Math.abs(z)-0.3)}
-function kikirdak(x,y,z){var u=sx(lokma(x,y,z,0.11),y-0.78,0.08),a=alt0(x,y,z),v=sx(sx(a-0.11,-0.9-y,0.06),E(x,y,z,[0,-0.55,0],[1.2,0.6,0.92]),0.05);return Math.max(Math.min(u,v),disK(x,y,z)+0.015)}
-/* kapsül: iki kemik ucunu saran kılıf; üstte ve altta kemiğe yapışır, arada torbalanır */
-function kap0(x,y,z){var a=Math.abs(y-0.1),d=sm(ust0(x,y,z),alt0(x,y,z),0.9)-(0.04+0.2*ss(1.5,0.8,a));return d}
-function kapD(x,y,z){var d=sx(kap0(x,y,z),Math.abs(y-0.1)-1.55,0.12);return d<0.3?d+0.035*(F(x*2.2,y*1.2,z*2.2,3)-0.5):d}
 function disK(x,y,z){return -Math.min(ust0(x,y,z),alt0(x,y,z))}
-function kapsul(x,y,z){return Math.max(Q.duvar(kapD(x,y,z),0.06),disK(x,y,z)+0.015)}
-function zar(x,y,z){return Math.max(Q.duvar(kapD(x,y,z)+0.065*Q.kat,0.045),disK(x,y,z)+0.015)}
-function sivi(x,y,z){return Math.max(disK(x,y,z)+0.02,sx(kapD(x,y,z)+0.115*Q.kat,Math.abs(y-0.1)-1.4,0.1))}
-var BG=[1,-1].map(function(s){return Q.yol([[1.22*s,1.25,-0.05],[1.44*s,0.75,-0.05],[1.5*s,0.1,-0.05],[1.44*s,-0.6,-0.05],[1.2*s,-1.3,-0.05]],function(t){return 0.085+0.04*Math.pow(Math.abs(t-0.5)*2,2)},false,6)});
-function baglar(x,y,z){var d=1e9,i;for(i=0;i<2;i++)d=Math.min(d,Q.yolD(BG[i],x,y,z-0.15),Q.yolD(BG[i],x,y,z+0.15),Q.yolD(BG[i],x,y,z));return d}
-var KS=Q.yol([[-0.95,4.85,-0.25],[-1.6,4.0,-0.15],[-1.95,3.1,-0.05],[-1.95,2.3,0],[-1.85,1.75,0]],function(t){return 0.12+0.6*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.08)),0.75)*(1-0.55*t*t)},false,8);
-function kas(x,y,z){if(x<KS.mn[0]+0.05||x>KS.mx[0]-0.05||y<KS.mn[1]+0.05||y>KS.mx[1]-0.05||z<KS.mn[2]+0.05||z>KS.mx[2]-0.05)return 0.2;var d=Q.yolD(KS,x,y,z,0.12);return d<0.25?d+0.03*Math.sin(Math.atan2(z,x+1.8)*9+2*F(x,y*0.3,z,2))*ss(4.7,4.2,y)+0.03*(F(x*2,y*2,z*2,2)-0.5):d}
-var KI=Q.yol([[-1.88,2.0,0],[-1.92,1.3,0.02],[-2.0,0.4,0.05],[-1.93,-0.5,0.1],[-1.6,-1.3,0.15],[-1.1,-1.85,0.2],[-0.62,-2.15,0.22]],function(t){return t<0.1?0.2-0.6*t:0.14},false,6);
-function kiris(x,y,z){return Math.min(Q.yolD(KI,x,y,z-0.07),Q.yolD(KI,x,y,z+0.07))}
+/* süngerimsi uç: kesit yüzü gerçek yüzeydir; gözenekler (kırmızı ilik) çukur, kemik kirişçikleri kabarık */
+function gozenek(x,y){return ss(0.34,0.43,F(x*13+0.37,y*13+0.21,3.3,2))}
+function sunger(x,y,z){var a=Math.abs(y),d=sx(ikisi(x,y,z)+kab(y)*Q.kat+0.03,a-2.15-0.12*F(x*3,y,z*3,2),0.05);return Math.max(d,z+0.015+0.07*gozenek(x,y))}
+function sungerIc(x,y,z){return z>-0.12&&gozenek(x,y)>0.45}
+function ilik(x,y,z){var a=Math.abs(y);return sx(sx(ikisi(x,y,z)+kab(y)*Q.kat+0.03,2.15+0.12*F(x*3,y,z*3,2)-a,0.05),a-4.82,0.02)}
+function buyume(x,y,z){var yg=y>0?1.72+0.07*Math.sin(x*4.5):-1.5-0.06*Math.sin(x*4.5+1);return Math.max(ikisi(x,y,z)+kab(y)*Q.kat+0.06,Math.abs(y-yg)-0.05*Q.kat,Math.abs(z+0.16)-0.2)}
+function kikirdak(x,y,z){var u=sx(lokma(x,y,z,0.11),y-0.78,0.08),a=alt0(x,y,z),v=sx(sx(a-0.11,-0.9-y,0.06),E(x,y,z,[0,-0.55,0],[1.2,0.6,0.92]),0.05);return Math.max(Math.min(u,v),disK(x,y,z)-0.22)}
+/* kapsül: yalnız eklem aralığını saran ince kılıf; eklem yüzlerinin hemen kenarına yapışır, yan çıkıntılar dışarıda kalır */
+function kapD(x,y,z){var a=Math.abs(y-0.02),d=sm(ust0(x,y,z),alt0(x,y,z),0.55)-(0.15+0.07*ss(0.98,0.45,a));d=sx(d,a-1.04,0.16);return d<0.3?d+0.02*(F(x*2.2,y*1.2,z*2.2,2)-0.5):d}
+function kapsul(x,y,z){return Math.max(Q.duvar(kapD(x,y,z),0.065),disK(x,y,z)+0.012)}
+function zar(x,y,z){return Math.max(Q.duvar(kapD(x,y,z)+0.07*Q.kat,0.035),disK(x,y,z)+0.012)}
+function sivi(x,y,z){return Math.max(disK(x,y,z)+0.02,sx(kapD(x,y,z)+0.11*Q.kat,Math.abs(y-0.02)-0.9,0.08))}
+/* yan bağlar: yassı, lifli şeritler (yan yana ince lif demetleri) */
+var BG=[1,-1].map(function(s){return Q.yol([[1.38*s,1.2,-0.08],[1.5*s,0.6,-0.06],[1.52*s,0.0,-0.05],[1.46*s,-0.55,-0.06],[1.24*s,-1.12,-0.08]],0.05,false,6)});
+function baglar(x,y,z){var i=x>0?0:1,Y=BG[i];if(x*(i?-1:1)<Y.mn[0]*(i?-1:1)-9)return 1;var d=1e9,j,w=0.2+0.1*Math.abs(y+0.0)/1.2;
+ if(y<Y.mn[1]+0.02||y>Y.mx[1]-0.02||z<Y.mn[2]-0.1||z>Y.mx[2]+0.1||x<Y.mn[0]+0.02||x>Y.mx[0]-0.02)return 0.25;
+ for(j=-2;j<=2;j++)d=Math.min(d,Q.yolD(Y,x,y,z-j*w*0.5));return d}
+/* kas: iğ biçimli gövde; üstte kemiğe yapışır, altta kirişe incelir; boyuna lif demetleri */
+var KS=Q.yol([[-0.5,4.75,-0.3],[-1.2,4.25,-0.2],[-1.75,3.4,-0.05],[-1.9,2.5,0],[-1.86,1.7,0.02]],function(t){return 0.1+0.6*Math.pow(Math.sin(Math.PI*Math.pow(t,0.85)),0.9)},false,12);
+function kas(x,y,z){if(x<KS.mn[0]+0.05||x>KS.mx[0]-0.05||y<KS.mn[1]+0.05||y>KS.mx[1]-0.05||z<KS.mn[2]+0.05||z>KS.mx[2]-0.05)return 0.2;var d=Q.yolD(KS,x,y,z);
+ return d<0.25?d+0.022*Math.sin(Math.atan2(z+0.05,x+1.72)*11+1.5*F(x,y*0.4,z,2))+0.03*(F(x*1.6,y*1.6,z*1.6,2)-0.5):d}
+var KI=Q.yol([[-1.87,1.95,0.02],[-1.86,1.3,0.05],[-1.83,0.4,0.12],[-1.7,-0.5,0.2],[-1.35,-1.25,0.28],[-0.95,-1.75,0.32],[-0.62,-2.0,0.33]],function(t){return t>0.85?0.11+0.2*(t-0.85):0.11},false,8);
+function kiris(x,y,z){return Q.yolD(KI,x,y,z)}
 var BK="#eadfc5";
-window.sg3Model("eklem",{gercekci:true,ad:"Eklemin yapısı",hedef:[-0.25,0,0],uzak:14.5,yaw:0.5,pitch:0.14,kesZ:0,h:0.04,ao:0.12,
+window.sg3Model("eklem",{gercekci:true,ad:"Eklemin yapısı",hedef:[-0.25,0,0],uzak:14.5,yaw:0.5,pitch:0.14,kesZ:0,h:0.04,ao:0.1,
  bakis:[{ad:"Önden",yaw:0.5,pitch:0.14},{ad:"Yandan",yaw:1.45,pitch:0.1},{ad:"İçi",yaw:0.14,pitch:0.03,kes:true,uzak:9.5,hedef:[-0.1,0.1,0]}],
  not:"Menteşe gibi çalışan bir bacak eklemine önden bakış: üst kemik üstte, alt kemik altta, eklem ortada; kas ve kirişi soldadır. İçi bakışı eklemi ve kemikleri ortadan açar: kıkırdak, eklem sıvısı, iç zar, süngerimsi kemik ucu, ilik ve büyüme kıkırdağı görünür.",
  parca:[
- {ad:"Üst kemik",ac:"Eklemi oluşturan iki kemikten üstteki. Ucu genişleyerek iki yuvarlak makara (lokma) oluşturur; bunlar alt kemiğin çukurlarına oturur. Yanlardaki pürüzlü çıkıntılara bağlar tutunur. Boru biçimli gövdesinin kabuğu kalın ve serttir, içinde kemik iliği bulunur.",kes:1,et:[0.3,3.6,0.47],
-  kutu:[[-1.5,-0.15,-1.0],[1.5,4.95,1.0]],h:0.036,sdf:ustK,icMi:function(x,y,z){return ust(x,y,z)<-0.03},renk:BK,ogret:"#e8e0c8",doku:"kemik",olcek:8,derin:.6,puruz:.55,renk2:"#d2a591",doku2:"tanecik",olcek2:14,derin2:.5,kesRenk:"#f1e9d4"},
- {ad:"Alt kemik",ac:"Eklemi oluşturan iki kemikten alttaki. Genişlemiş üst ucunda iki sığ çukur ve aralarında bir sırt vardır; üst kemiğin makaraları buraya oturur, aradaki kıkırdak ve sıvı sayesinde sürtünmeden kayarlar.",kes:1,et:[0.3,-3.4,0.44],
-  kutu:[[-1.4,-4.95,-1.05],[1.4,-0.2,1.05]],h:0.036,sdf:altK,icMi:function(x,y,z){return alt(x,y,z)<-0.03},renk:"#e6dabd",ogret:"#d8c27a",doku:"kemik",olcek:8,derin:.6,puruz:.55,renk2:"#d2a591",doku2:"tanecik",olcek2:14,derin2:.5,kesRenk:"#f1e9d4"},
- {ad:"Eklem kapsülü",ac:"Eklemi dıştan torba gibi saran sağlam, lifli kılıf. Üstte ve altta kemiğe yapışır; kemik uçlarını bir arada tutar ve eklem sıvısının dışarı sızmasını önler.",kes:1,et:[0.75,0.15,1.2],
-  kutu:[[-1.75,-1.75,-1.5],[1.75,1.95,1.5]],h:0.036,sdf:kapsul,renk:"#d8c3b2",ogret:"#c9b79c",doku:"seroza",olcek:2.4,derin:.3,puruz:.4,kesRenk:"#e3d0c0"},
- {ad:"Yan bağlar",ac:"Kemiği kemiğe bağlayan sert, az esneyen lif şeritleri. Eklemin iki yanında durur; eklemin yanlara açılmasını ve ters yöne bükülmesini engeller.",et:[1.6,0.1,0.1],
-  kutu:[[-1.85,-1.6,-0.4],[1.85,1.55,0.35]],h:0.03,sdf:baglar,renk:"#efe9dc",ogret:"#6c8ebf",doku:"tanecik",olcek:6,derin:.15,puruz:.3},
- {ad:"Kas",ac:"Kasılıp kısalarak hareketi üreten et. Kendisi eklemin üstünde durur, gücünü kirişiyle karşı kemiğe aktarır.",et:[-2.3,3.1,0.4],
-  kutu:[[-2.75,1.5,-0.85],[-0.6,5.0,0.75]],h:0.04,sdf:kas,renk:"#a8423d",ogret:"#c44536",doku:"kivrim",olcek:13,derin:.5,puruz:.35},
- {ad:"Kiriş (tendon)",ac:"Kası kemiğe bağlayan ip gibi sağlam, parlak beyaz bölüm. Kas kasıldığında kirişi çeker, kiriş de kemiği oynatır; eklem böyle bükülür ya da açılır.",et:[-2.0,0.3,0.25],
-  kutu:[[-2.3,-2.4,-0.3],[-0.4,2.25,0.5]],h:0.03,sdf:kiris,renk:"#f0ece2",ogret:"#f2a541",doku:"tanecik",olcek:6,derin:.12,puruz:.24},
- {ad:"Kemik uçlarının içi",ac:"Eklemi oluşturan kemiklerin genişlemiş uçlarının içi sünger gibi gözeneklidir; bu yapı hem hafiftir hem de darbeyi yayar. Gözeneklerin arası kırmızı ilikle doludur.",ic:1,kes:1,et:[0.5,1.25,0.0],
-  kutu:[[-1.4,-2.35,-0.95],[1.4,2.35,0.95]],h:0.045,sdf:sunger,renk:"#c9917c",ogret:"#e07a5f",doku:"petek",olcek:16,derin:.8,puruz:.6,kesRenk:"#d6a68d"},
+ {ad:"Üst kemik",ac:"Eklemi oluşturan iki kemikten üstteki. Ucu genişleyerek iki yuvarlak makara (lokma) oluşturur; bunlar alt kemiğin çukurlarına oturur. Yanlardaki pürüzlü çıkıntılara bağlar tutunur. Boru biçimli gövdesinin kabuğu kalın ve serttir, içinde kemik iliği bulunur.",kes:1,et:[0.25,3.9,0.45],
+  kutu:[[-1.6,-0.15,-1.0],[1.55,4.95,1.0]],h:0.038,sdf:ustK,icMi:function(x,y,z){return ust(x,y,z)<-0.03},renk:BK,ogret:"#e8e0c8",doku:"kemik",olcek:8,derin:.6,puruz:.55,renk2:"#d2a591",doku2:"tanecik",olcek2:14,derin2:.5,kesRenk:"#f1e9d4"},
+ {ad:"Alt kemik",ac:"Eklemi oluşturan iki kemikten alttaki. Genişlemiş üst ucunda iki sığ çukur ve aralarında bir sırt vardır; üst kemiğin makaraları buraya oturur, aradaki kıkırdak ve sıvı sayesinde sürtünmeden kayarlar. Önündeki iri pürtüğe kiriş yapışır.",kes:1,et:[0.3,-3.6,0.42],
+  kutu:[[-1.45,-4.95,-1.05],[1.45,-0.2,1.05]],h:0.038,sdf:altK,icMi:function(x,y,z){return alt(x,y,z)<-0.03},renk:"#e6dabd",ogret:"#d8c27a",doku:"kemik",olcek:8,derin:.6,puruz:.55,renk2:"#d2a591",doku2:"tanecik",olcek2:14,derin2:.5,kesRenk:"#f1e9d4"},
+ {ad:"Eklem kapsülü",ac:"Eklemi dıştan torba gibi saran ince ama sağlam, lifli kılıf. Eklem yüzlerinin hemen kenarında kemiğe yapışır; kemik uçlarını bir arada tutar ve eklem sıvısının dışarı sızmasını önler.",kes:1,et:[0.3,0.05,1.12],
+  kutu:[[-1.55,-1.25,-1.25],[1.55,1.3,1.25]],h:0.03,sdf:kapsul,renk:"#eadbd0",ogret:"#c9b79c",doku:"parlak",olcek:2.5,derin:.08,puruz:.26,kesRenk:"#ecdccf"},
+ {ad:"Yan bağlar",ac:"Kemiği kemiğe bağlayan sert, az esneyen yassı lif şeritleri. Eklemin iki yanında, üst kemiğin yan çıkıntısından alt kemiğe uzanır; eklemin yanlara açılmasını ve ters yöne bükülmesini engeller.",et:[1.57,0.0,-0.05],
+  kutu:[[-1.7,-1.25,-0.5],[1.7,1.35,0.4]],h:0.024,hEnCok:0.03,sdf:baglar,renk:"#f1ece0",ogret:"#6c8ebf",doku:"duz",puruz:.3},
+ {ad:"Kas",ac:"Kasılıp kısalarak hareketi üreten et. Üst ucu kemiğe yapışır; iğ biçimli gövdesi eklemin üstünde durur, gücünü ucundaki kirişle karşı kemiğe aktarır.",et:[-2.2,3.2,0.38],
+  kutu:[[-2.7,1.55,-0.85],[-0.3,4.95,0.75]],h:0.038,sdf:kas,renk:"#a3413c",ogret:"#c44536",doku:"tanecik",olcek:7,derin:.25,puruz:.33},
+ {ad:"Kiriş (tendon)",ac:"Kası kemiğe bağlayan ip gibi sağlam, parlak beyaz bölüm. Eklemin üzerinden geçip alt kemikteki pürtüğe yapışır. Kas kasıldığında kirişi çeker, kiriş de kemiği oynatır; eklem böyle bükülür ya da açılır.",et:[-1.83,0.4,0.24],
+  kutu:[[-2.05,-2.2,-0.15],[-0.4,2.1,0.55]],h:0.026,sdf:kiris,renk:"#f3efe6",ogret:"#f2a541",doku:"duz",puruz:.2},
+ {ad:"Kemik uçlarının içi",ac:"Eklemi oluşturan kemiklerin genişlemiş uçlarının içi sünger gibi gözeneklidir: ince kemik kirişçikleri bir ağ oluşturur, gözeneklerin arası kırmızı ilikle doludur. Bu yapı hem hafiftir hem de darbeyi yayar.",ic:1,et:[0.5,1.25,-0.02],
+  kutu:[[-1.4,-2.35,-0.95],[1.4,2.35,0.05]],h:0.026,hEnCok:0.034,sdf:sunger,icMi:sungerIc,renk:"#ecdfc6",ogret:"#e07a5f",doku:"tanecik",olcek:12,derin:.4,puruz:.5,renk2:"#8f3a33",doku2:"duz",puruz2:.4},
  {ad:"Eklem kıkırdağı",ac:"Kemik uçlarını kaplayan kaygan, parlak ve esnek tabaka. Kemiklerin birbirine sürtünmeden kaymasını sağlar. Damarı ve siniri yoktur; bu yüzden aşınınca kendini çok zor onarır.",ic:1,kes:1,et:[-0.56,-0.13,0.0],
-  kutu:[[-1.3,-0.95,-1.0],[1.3,0.85,1.0]],h:0.028,sdf:kikirdak,renk:"#dfe8ea",ogret:"#9fd3e6",doku:"parlak",olcek:3,derin:.06,puruz:.2,kesRenk:"#dbe9ee"},
- {ad:"Eklem boşluğu ve sıvısı",ac:"Kıkırdakların çevresindeki boşluk ve onu dolduran yumurta akı kıvamındaki berrak, sarımsı sıvı. Eklemi yağlar ve kıkırdağı besler. Sağlıklı eklemde azdır; iltihapta çoğalır, bulanır.",ic:1,kes:1,et:[1.38,0.15,0.0],
-  kutu:[[-1.6,-1.55,-1.35],[1.6,1.75,1.35]],h:0.045,sdf:sivi,renk:"#e6d488",ogret:"#f6d55c",doku:"parlak",olcek:2,derin:.05,puruz:.18,kesRenk:"#ecdc94"},
- {ad:"İç zar",ac:"Kapsülün iç yüzünü döşeyen ince, damarlı zar. Eklem sıvısını bu zar üretir. İltihaplanınca kalınlaşır, fazla sıvı yapar ve eklem şişer.",ic:1,kes:1,et:[-1.42,0.6,0.0],
-  kutu:[[-1.7,-1.7,-1.45],[1.7,1.9,1.45]],h:0.036,sdf:zar,renk:"#c4525c",ogret:"#ff6f91",doku:"villus",olcek:14,derin:.6,puruz:.4,kesRenk:"#c4525c"},
- {ad:"Kemik iliği",ac:"Kemiğin iç boşluğunu dolduran yumuşak doku. Kan hücreleri burada üretilir. Genç hayvanda kırmızıdır, yaşla birlikte uzun kemiklerin gövdesinde yağlı sarı iliğe döner.",ic:1,kes:1,et:[0,3.3,0.0],
-  kutu:[[-0.6,-4.85,-0.6],[0.6,4.85,0.6]],h:0.05,sdf:ilik,renk:"#e0b866",ogret:"#f2a541",doku:"yag",olcek:6,derin:.4,puruz:.35,kesRenk:"#e3bd70"},
- {ad:"Büyüme kıkırdağı (buzağıda)",ac:"Genç hayvanda kemik ucu ile gövdesi arasındaki dalgalı kıkırdak şerit. Kemik buradan uzar. Hayvan erginleşince kemikleşip kapanır ve boy uzaması durur.",ic:1,kes:1,et:[0.6,1.7,0.0],
-  kutu:[[-1.2,-1.75,-0.9],[1.2,1.95,0.9]],h:0.026,hEnCok:0.032,sdf:buyume,renk:"#cfe3ec",ogret:"#3d85c6",doku:"duz",puruz:.3,kesRenk:"#cfe3ec"}
+  kutu:[[-1.35,-1.0,-1.05],[1.35,0.9,1.05]],h:0.034,sdf:kikirdak,renk:"#dfe8ea",ogret:"#9fd3e6",doku:"parlak",olcek:3,derin:.06,puruz:.2,kesRenk:"#dbe9ee"},
+ {ad:"Eklem boşluğu ve sıvısı",ac:"Kıkırdakların çevresindeki dar boşluk ve onu dolduran yumurta akı kıvamındaki berrak, sarımsı sıvı. Eklemi yağlar ve kıkırdağı besler. Sağlıklı eklemde azdır; iltihapta çoğalır, bulanır.",ic:1,kes:1,et:[1.2,0.0,0.0],
+  kutu:[[-1.4,-1.0,-1.1],[1.4,1.05,1.1]],h:0.034,sdf:sivi,renk:"#e6d488",ogret:"#f6d55c",doku:"parlak",olcek:2,derin:.05,puruz:.18,kesRenk:"#ecdc94"},
+ {ad:"İç zar",ac:"Kapsülün iç yüzünü döşeyen ince, damarlı zar. Eklem sıvısını bu zar üretir. İltihaplanınca kalınlaşır, fazla sıvı yapar ve eklem şişer.",ic:1,kes:1,et:[-1.26,0.35,0.0],
+  kutu:[[-1.45,-1.15,-1.15],[1.45,1.2,1.15]],h:0.036,sdf:zar,renk:"#c4525c",ogret:"#ff6f91",doku:"villus",olcek:14,derin:.6,puruz:.4,kesRenk:"#c4525c"},
+ {ad:"Kemik iliği",ac:"Kemiğin iç boşluğunu dolduran yumuşak doku. Kan hücreleri burada üretilir. Genç hayvanda kırmızıdır, yaşla birlikte uzun kemiklerin gövdesinde yağlı sarı iliğe döner.",ic:1,kes:1,et:[-0.1,3.3,0.0],
+  kutu:[[-0.75,-4.85,-0.7],[0.75,4.85,0.6]],h:0.05,sdf:ilik,renk:"#e0b866",ogret:"#f2a541",doku:"yag",olcek:6,derin:.4,puruz:.35,kesRenk:"#e3bd70"},
+ {ad:"Büyüme kıkırdağı (buzağıda)",ac:"Genç hayvanda kemik ucu ile gövdesi arasındaki dalgalı kıkırdak şerit. Kemik buradan uzar. Hayvan erginleşince kemikleşip kapanır ve boy uzaması durur.",ic:1,et:[0.6,1.7,0.05],
+  kutu:[[-1.2,-1.75,-0.4],[1.2,1.95,0.08]],h:0.024,hEnCok:0.03,sdf:buyume,renk:"#cfe3ec",ogret:"#3d85c6",doku:"duz",puruz:.3}
  ]});
 })();
 
