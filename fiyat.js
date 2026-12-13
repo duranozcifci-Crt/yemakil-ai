@@ -20,10 +20,10 @@ function fpTekSapma(seri,i){var a=seri[i-1],x=seri[i],c=seri[i+1];if(!a||!x||!c|
  if(Math.abs(da)>0.06&&Math.abs(dc)>0.06&&da*dc>0&&Math.abs(a[1]/c[1]-1)<=0.03)return [x[0],a[1],'sapma'];return x}window.fpTekSapma=fpTekSapma;
 window.fpRef=function(seri,n){if(!seri||seri.length<2)return null;var last=seri[seri.length-1],lim=dAdd(last[0],-n),ref=null,ri=-1;for(var i=seri.length-1;i>=0;i--){if(seri[i][0]<=lim){ref=seri[i];ri=i;break}}if(!ref||!(ref[1]>0))return null;if(gunFark(lim,ref[0])>(n<=7?3:Math.round(n/4)))return null;return fpTekSapma(seri,ri)};
 window.fpChange=function(seri,n){var r=fpRef(seri,n);return r?(seri[seri.length-1][1]/r[1]-1)*100:null};
-function fpNeden(s,n,yd){if(!s||!s.length)return 'veri yok';var last=s[s.length-1][0],lim=dAdd(last,-n);if(s[0][0]>lim)return 'birikiyor';if(s.length>=2){var gs=[];for(var i=1;i<s.length;i++)gs.push(gunFark(s[i][0],s[i-1][0]));gs.sort(function(a,b){return a-b});if(gs[Math.floor(gs.length/2)]>20&&n<20)return 'aylık'}return yd?'fiyat yok':'işlem yok'}
+function fpNeden(s,n,yd){if(!s||!s.length)return 'veri yok';var last=s[s.length-1][0],lim=dAdd(last,-n);if(s[0][0]>lim)return 'birikiyor';if(s.length>=2){var gs=[];for(var i=1;i<s.length;i++)gs.push(gunFark(s[i][0],s[i-1][0]));gs.sort(function(a,b){return a-b});if(gs[Math.floor(gs.length/2)]>20&&n<20)return yd?'aylık':'seyrek işlem'}return yd?'fiyat yok':'işlem yok'}
 function renk(v){return v>=0.05?"var(--bad)":v<=-0.05?"var(--ok)":"inherit"}
 function yuzde(v){return (v>=0.05?"+":v<=-0.05?"−":"")+f(Math.abs(v),1)+'%'}
-function pcHucre(s,n,carp,dec,yd){var r=fpRef(s,n);if(!r)return '<td class="pn">—<br>'+fpNeden(s,n,yd)+'</td>';var v=(s[s.length-1][1]/r[1]-1)*100;return '<td class="pc">'+f(r[1]*carp,dec)+'<br><small style="color:'+renk(v)+'">'+yuzde(v)+'</small></td>'}
+function pcHucre(s,n,carp,dec,yd){var r=fpRef(s,n);if(!r)return '<td class="pn">—<br>'+fpNeden(s,n,yd)+'</td>';var v=(s[s.length-1][1]/r[1]-1)*100;return '<td class="pc"'+(r[2]==='sapma'?' data-sapma="1" title="O günkü kayıt tek günlük sapma olduğu için bir önceki fiyatla karşılaştırıldı"':'')+'>'+(r[2]==='sapma'?'≈':'')+f(r[1]*carp,dec)+'<br><small style="color:'+renk(v)+'">'+yuzde(v)+'</small></td>'}
 function pc(v){if(v===null||!isFinite(v))return '<td class="pc mu">—</td>';return '<td class="pc" style="color:'+renk(v)+'">'+yuzde(v)+'</td>'}
 /* Motorin (kullanıcı kararı 08.12.2026): her gün çekilen Mersin motorin pompa fiyatı kur tablosunun altında gösterilir (nakliye hesabı için); 3 günden eskiyse tarih uyarı renginde */
 function fpMotorinSatir(D){var m=D&&D.motorin,s=m&&Array.isArray(m.seri)?m.seri.filter(function(p){return p&&p[1]>0}):[];if(!s.length)return '';var l=s[s.length-1],yas=Math.round((Date.now()-Date.parse(l[0]+'T12:00:00Z'))/864e5);
@@ -123,7 +123,9 @@ function fpSupD(s){if(!s||s.length<2)return 0;var a=s[s.length-1],b=s[s.length-2
    Son SABK kaydın (en az 4) %70'i ve en son kayıt aynı fiyattaysa (±%0,15) [aynı sayısı, bakılan kayıt]; seri silinmez, "sabit fiyat olabilir" diye işaretlenir ve en ucuz seçimine alınmaz. */
 window.fpSabit=fpSabit;function fpSabit(s){if(!s||s.length<4)return 0;var w=s.slice(-SABK),l=w[w.length-1][1],n=0;if(!(l>0))return 0;for(var i=0;i<w.length;i++)if(Math.abs(w[i][1]/l-1)<=0.0015)n++;return n>=4&&n/w.length>=0.7?[n,w.length]:0}
 function fpBak(x,ctx){var yd=x.yer==="yd",s=yd?x.usd:x.seri;if(!s||!s.length)return null;var l=s[s.length-1],o={s:s,l:l};
- o.dur=yd?fpDurdu(s,ctx.ref,x.sem==="AB"?UYE.abDur:0):0;o.eski=yd?o.dur>0:!!(ctx.son&&l[0]<dAdd(ctx.son,-7));o.donuk=fpDonuk(s);o.oynak=!yd&&fpOynak(s);o.sicra=yd?0:fpSicra(s);
+ o.dur=yd?fpDurdu(s,ctx.ref,x.sem==="AB"?UYE.abDur:0):0;o.eski=yd?o.dur>0:!!(ctx.son&&l[0]<dAdd(ctx.son,-7));
+ /* V270 (denetim 13.12.2026): fiyat betiği bir kaynağı çekemeyince ürüne "eski" yazar; sayfa bunu okumuyordu, duran günlük kaynak 14 güne kadar güncel görünüyordu. İşaret varsa ve son fiyat 4 günden eskiyse (hafta sonu payı) dünya serisi eskimiş sayılır. */
+ if(yd&&x.eski&&!o.eski&&/^\d{4}-\d{2}-\d{2}$/.test(ctx.ref||'')&&gunFark(ctx.ref,l[0])>=4){o.eski=true;o.dur=gunFark(ctx.ref,l[0]);o.cekilemedi=1}o.donuk=fpDonuk(s);o.oynak=!yd&&fpOynak(s);o.sicra=yd?0:fpSicra(s);
  /* büyük partili gerçek fiyat (denetim 03.12.2026, 15): son günün işlem miktarı biliniyor ve MIKB (100) ton ve üstüyse "tek işlemde sıçrama" sayılmaz (Mersin kepek 13,70 TL, 430 ton) */
  if(o.sicra&&x.mik&&x.mik[0]===l[0]&&x.mik[1]>=MIKB){o.sicra=0;o.buyuk=x.mik[1]}
  o.sup=yd?fpSupD(s):0;o.yas=/^\d{4}-\d{2}-\d{2}$/.test(ctx.ref||'')?gunFark(ctx.ref,l[0]):0;
@@ -383,7 +385,7 @@ function fpNorm(a){return String(a||'').toLocaleLowerCase('tr').replace(/[^a-zç
 function fpUrunler(M){var P=[];M.forEach(function(m){if(m.h.ayir)m.h.k.forEach(function(k,j){P.push({ad:k,kisa:m.h.ayir[j],m:m,L:m.L.filter(function(x){return x.ad===k})})});else P.push({ad:m.ad,kisa:m.h.kisa||m.ad,m:m,L:m.L})});return P}
 /* en ucuz yurt içi fiyat: güncel ve temiz seriler arasından (yoksa güncel ama oynak olanlardan, "şüpheli" işaretli); L verilirse yalnız onlar */
 /* sabit fiyat görünümündeki seri (b.sabit; TÜRİB düşük vasıflı buğday) başka temiz fiyat varken "en ucuz" seçilmez (denetim 03.12.2026, 7) */
-function fpUcuz(L){var g=L.filter(function(x){return x.yer==="yi"&&x.b&&!x.b.gecersiz}),t=g.filter(fpTemiz),t2=t.filter(function(x){return !x.b.sabit}),A=t2.length?t2:t.length?t:g;if(!A.length)return null;
+function fpUcuz(L){var g=L.filter(function(x){return x.yer==="yi"&&x.b&&!x.b.gecersiz}),t=g.filter(fpTemiz),t2=t.filter(function(x){return !x.b.sabit}),t3=t2.filter(fpDuzenli),A=t3.length?t3:t2.length?t2:t.length?t:g; /* V270: son 30 günde düzenli işlem gören (≥6 kayıt) borsa varken seyrek işlemli borsa (ör. Erzurum arpa: 30 günde 4 işlem) "en ucuz" seçilmez */if(!A.length)return null;
  var x=A.slice().sort(function(a,b){return a.b.l[1]-b.b.l[1]})[0];return {x:x,tl:x.b.l[1]*1000,et:fpEt(x),hf:fpChange(x.b.s,7),supheli:!t.length,az:!fpDuzenli(x)}}
 /* Sınır rakamı: sayı ya da yazı ("15.500", "15500", TL/kg olarak "15,5") → TL/ton; boş → null; okunamazsa NaN */
 function fpSinir(v){if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?(v>0&&v<200?v*1000:v):NaN;return fpUyTl(v)}
@@ -394,7 +396,7 @@ function fpUyDeger(e,P,kur,YL){var uu=fpUyUrun(e.urun,P);if(!uu.p)return uu;var 
  if(b==='ithal'||b==='ithalmersin'){var r=fpIthal(p.L);return {p:p,v:r?Math.round(r.mn*kur):null,et:'ithal (Mersin ≈)',it:1,fob:r?r.et:'',kaynakYok:!p.L.some(function(x){return x.yer==="yd"&&x.koken})}}
  var hep=b==='enucuz'||!b,K=hep?(YL?YL(p.L):p.L):p.L.filter(function(x){return x.yer==="yi"&&fpNorm(fpEt(x)).indexOf(b)===0});
  if(!hep&&!K.length)return {p:p,v:null,et:e.borsa,borsaYok:p.L.filter(function(x){return x.yer==="yi"}).map(fpEt)};
- var u=fpUcuz(K);return {p:p,v:u?Math.round(u.tl):null,et:u?(hep?'en ucuz borsa ('+u.et+')':u.et):e.borsa,sup:u&&u.supheli?fpSupNeden(u.x.b):''}}
+ var u=fpUcuz(K);return {p:p,v:u?Math.round(u.tl):null,et:u?(hep?'en ucuz borsa ('+u.et+')':u.et):e.borsa,sup:u&&u.supheli?fpSupNeden(u.x.b):'',az:!!(u&&u.az&&!u.supheli),tar:u?u.x.b.l[0]:''}}
 /* şüpheli fiyatın nedeni (bildirim tablosu ve kullanıcı sınırı aynı sözü kullanır) */
 function fpSupNeden(b){return b.sicra&&!b.oynak?'tek işlemde '+yuzde(b.sicra)+' sıçrama':'fiyat çok oynuyor'}window.fpSupNeden=fpSupNeden;
 window.fpUyDeger=fpUyDeger;
@@ -431,7 +433,7 @@ window.fpDikkat=function(D,uy,opt){opt=opt||{};var esik=opt.esik!=null&&isFinite
   if((alt!==null&&!(alt>0))||(ust!==null&&!(ust>0))){sorun.push(kim+': sınır rakamı okunamadı');return}
   if(alt===null&&ust===null){sorun.push(kim+': alt ya da üst sınır yazılmamış');return}
   if(r.v==null)return;var a=alt!==null&&r.v<=alt,u=ust!==null&&r.v>=ust;if(!a&&!u)return;
-  var vt=r.it?TT(r.v):T(r.v);I.push({t:'esik',ad:r.p.kisa,k:r.p.kisa+(r.it?' ithal ':' ')+vt+' (sınır '+(a?T(alt)+' altı':T(ust)+' üstü')+')',m:r.p.ad+' '+r.et+' '+vt+' TL/ton'+(r.it&&r.fob?' ('+r.fob+')':'')+': sınırınızın ('+(a?T(alt)+') altına indi':T(ust)+') üstüne çıktı')+(r.sup?' — ŞÜPHELİ FİYAT ('+r.sup+'): borsadan teyit edin':'')+(e.not?' — '+e.not:'')+'.'})});
+  var vt=r.it?TT(r.v):T(r.v);I.push({t:'esik',ad:r.p.kisa,k:r.p.kisa+(r.it?' ithal ':' ')+vt+' (sınır '+(a?T(alt)+' altı':T(ust)+' üstü')+')',m:r.p.ad+' '+r.et+' '+vt+' TL/ton'+(r.it&&r.fob?' ('+r.fob+')':'')+(!r.it&&r.tar&&(r.tar<M.son||r.az)?' ('+(r.tar<M.son?fpTarih(r.tar).slice(0,5)+' fiyatı':'')+(r.tar<M.son&&r.az?', ':'')+(r.az?'az işlem':'')+')':'')+': sınırınızın ('+(a?T(alt)+') altına indi':T(ust)+') üstüne çıktı')+(r.sup?' — ŞÜPHELİ FİYAT ('+r.sup+'): borsadan teyit edin':'')+(e.not?' — '+e.not:'')+'.'})});
  /* 3) ithal–yerli geçişi (bir önceki borsa gününe göre); neyin değiştiği ve FOB fiyatının tazeliği yazılır */
  var onc='';M.forEach(function(m){m.L.forEach(function(x){if(x.yer==="yi"&&x.b)x.b.s.forEach(function(q){if(q[0]<M.son&&q[0]>onc)onc=q[0]})})});
  if(onc)P.forEach(function(p,i){var r=R[i];if(!r.ucuz||r.ucuz.supheli||!r.ithal)return;
