@@ -31,19 +31,21 @@ var TAD={dob:"Doğum tarihi",calv:"Beklenen doğum tarihi",entry:"Besiye giriş 
    bekliyor (V255, denetim 08.12.2026): rapel, önceki doz yapılmadıkça "gecikti/zamanı geldi" sayılmaz; tarihi önceki dozun yapıldığı günden hesaplanır. */
 function sgPlan(a,bugun){bugun=bugun||sgBugun();var G=window.SG_ASI[a.grup],out=[];if(!G)return out;var done=a.done||{};
  G.satir.forEach(function(r){if(r.fem&&a.sex==="e")return;var onc=null;
-  (r.sch||[]).forEach(function(s,i){var key=r.k+":"+i,o={key:key,k:r.k,ad:r.ad,l:s.l||"",tur:r.tur,yap:done[key]||"",bas:"",bit:"",durum:"planli"};
+  (r.sch||[]).forEach(function(s,i){var key=r.k+":"+i,o={key:key,k:r.k,ad:r.ad,l:s.l||"",tur:r.tur,yap:done[key]||"",bas:"",bit:"",durum:"planli",gec:(a.gecmis&&a.gecmis[key])||[],tkr:s.g==="camp"&&!/bir kez/i.test(r.tekrar||"")};
+   /* V271: isteğe bağlı aşı "uygulanmayacak" işaretlenirse gecikmiş sayılmaz (veteriner kararı) */
+   if(!o.yap&&r.tur!=="resmi"&&a.atla&&a.atla[r.k]){o.durum="atlandi";onc=o;out.push(o);return}
    if(s.g==="camp"){o.durum=o.yap?"yapildi":"kampanya";out.push(o);return}
    var taban=s.g==="prev"?(onc?(onc.yap||onc.bas):""):(a[s.g]||"");
    if(!sgD(taban)){o.durum=o.yap?"yapildi":"eksik";o.eksik=s.g==="prev"?"":TAD[s.g];onc=o;out.push(o);return}
    o.bas=sgEk(taban,s.a);o.bit=sgEk(taban,s.b);o.ara=[s.a,s.b];
    if(o.yap)o.durum="yapildi";else if(s.g==="prev"&&!onc.yap)o.durum="bekliyor";else if(bugun>o.bit)o.durum="gecikti";else if(bugun>=o.bas)o.durum="zamani";else if(sgFark(bugun,o.bas)<=14)o.durum="yaklasiyor";
    onc=o;out.push(o)})});
- var sira={gecikti:0,zamani:1,yaklasiyor:2,planli:3,bekliyor:4,eksik:5,kampanya:6,yapildi:7};
+ var sira={gecikti:0,zamani:1,yaklasiyor:2,planli:3,bekliyor:4,eksik:5,kampanya:6,yapildi:7,atlandi:8};
  return out.map(function(o,i){o._i=i;return o}).sort(function(x,y){return (sira[x.durum]-sira[y.durum])||((x.bas||"9")<(y.bas||"9")?-1:(x.bas||"9")>(y.bas||"9")?1:0)||x._i-y._i})}
-var DAD={yapildi:"Yapıldı",gecikti:"Gecikti",zamani:"Zamanı geldi",yaklasiyor:"Yaklaşıyor",planli:"Planlandı",bekliyor:"Önceki doz bekleniyor",kampanya:"Müdürlük programı",eksik:"Tarih gerekli"};
+var DAD={yapildi:"Yapıldı",gecikti:"Gecikti",zamani:"Zamanı geldi",yaklasiyor:"Yaklaşıyor",planli:"Planlandı",bekliyor:"Önceki doz bekleniyor",kampanya:"Müdürlük programı",eksik:"Tarih gerekli",atlandi:"Uygulanmayacak"};
 function sgPlanMetin(a){var G=window.SG_ASI[a.grup],L=["Aşı takvimi — "+(a.ad||"Hayvan")+" ("+G.ad+")"];
  G.tarih.forEach(function(t){if(a[t])L.push(TAD[t]+": "+sgTr(a[t]))});L.push("");
- sgPlan(a).forEach(function(o){L.push("• "+o.ad+(o.l?" — "+o.l:"")+": "+(o.durum==="yapildi"?"yapıldı ("+sgTr(o.yap)+")":o.durum==="bekliyor"?"önceki dozdan "+o.ara[0]+"–"+o.ara[1]+" gün sonra":o.bas?sgTr(o.bas)+(o.bit!==o.bas?" – "+sgTr(o.bit):"")+" ("+DAD[o.durum].toLocaleLowerCase("tr")+")":DAD[o.durum].toLocaleLowerCase("tr")))});
+ sgPlan(a).forEach(function(o){L.push("• "+o.ad+(o.l?" — "+o.l:"")+": "+(o.gec.length?"önceki: "+o.gec.map(sgTr).join(", ")+"; ":"")+(o.durum==="atlandi"?"uygulanmayacak (veteriner kararı)":o.durum==="yapildi"?"yapıldı ("+sgTr(o.yap)+")":o.durum==="bekliyor"?"önceki dozdan "+o.ara[0]+"–"+o.ara[1]+" gün sonra":o.bas?sgTr(o.bas)+(o.bit!==o.bas?" – "+sgTr(o.bit):"")+" ("+DAD[o.durum].toLocaleLowerCase("tr")+")":DAD[o.durum].toLocaleLowerCase("tr")))});
  L.push("");L.push("Aşının dozu ve veriliş yolu ürüne göre değişir; prospektüse göre, veteriner hekiminizle. Resmî aşıların zamanını il/ilçe tarım müdürlüğü belirler.");return L.join("\n")}
 
 /* ---------- doz hesaplayıcı (saf işlevler) ----------
@@ -114,9 +116,12 @@ function hayvanKart(a){var P=sgPlan(a),say={};P.forEach(function(o){say[o.durum]
  return '<details class="hk" data-hid="'+a.id+'"'+(U.acik===a.id?" open":"")+'><summary><b>'+esc(a.ad||"Hayvan")+'</b> <span class="mu">'+esc(G.ad)+"</span><span class=\"ozs\">"+oz.join(" ")+"</span></summary>"
   +'<p class="mu sm">'+G.tarih.filter(function(t){return a[t]}).map(function(t){return TAD[t]+": "+sgTr(a[t])}).join(" · ")+"</p>"
   +P.map(function(o){var tar=o.durum==="yapildi"?sgTr(o.yap):o.bas?(sgTr(o.bas)+(o.bit!==o.bas?" – "+sgTr(o.bit):"")):o.durum==="eksik"?(o.eksik?o.eksik+" girilmedi":"Önceki doza göre"):"Tarihi müdürlük belirler";
-   if(o.durum==="bekliyor")tar="önceki dozdan "+o.ara[0]+"–"+o.ara[1]+" gün sonra";var yk=a.id+"|"+o.key;
-   return '<div class="pr" data-pk="'+o.key+'"><div class="pt"><b>'+esc(o.ad)+"</b>"+(o.l?'<span class="mu"> — '+esc(o.l)+"</span>":"")+'<div class="pd"><span class="dr '+o.durum+'">'+DAD[o.durum]+'</span> <span class="nw">'+esc(tar)+"</span></div></div>"
-    +'<button type="button" class="btn kb'+(o.yap?" l":"")+'" data-yap="'+yk+'">'+(o.yap?"Geri al":"Yapıldı")+"</button></div>"
+   if(o.durum==="bekliyor")tar="önceki dozdan "+o.ara[0]+"–"+o.ara[1]+" gün sonra";if(o.durum==="atlandi")tar="veteriner kararıyla";var yk=a.id+"|"+o.key;
+   var ek=(o.gec.length?'<div class="mu sm">Önceki uygulamalar: '+esc(o.gec.map(sgTr).join(", "))+"</div>":"")
+    +(o.yap&&o.tkr?'<button type="button" class="lk" data-yeni="'+yk+'">Yeni kampanya / yıl için yeniden işaretle</button>':"")
+    +(!o.yap&&o.tur!=="resmi"&&o.key.slice(-2)===":0"?'<button type="button" class="lk" data-atla="'+a.id+"|"+o.k+'">'+(o.durum==="atlandi"?"Yeniden takvime al":"Bu aşı uygulanmayacak")+"</button>":"");
+   return '<div class="pr" data-pk="'+o.key+'"><div class="pt"><b>'+esc(o.ad)+"</b>"+(o.l?'<span class="mu"> — '+esc(o.l)+"</span>":"")+'<div class="pd"><span class="dr '+o.durum+'">'+DAD[o.durum]+'</span> <span class="nw">'+esc(tar)+"</span></div>"+ek+"</div>"
+    +(o.durum==="atlandi"?"":'<button type="button" class="btn kb'+(o.yap?" l":"")+'" data-yap="'+yk+'">'+(o.yap?"Geri al":"Yapıldı")+"</button>")+"</div>"
     /* V255: aşının yapıldığı gün seçilir (bugün ya da geçmiş); rapel bu günden hesaplanır */
     +(U.yapAc===yk?'<div class="yt" id="sgYT"><label>Aşının yapıldığı gün<input type="date" id="ytT" max="'+sgBugun()+'" value="'+sgBugun()+'"></label><div class="bt2"><button type="button" class="btn" data-ytk="'+yk+'">Kaydet</button><button type="button" class="btn l" data-ytx="1">Vazgeç</button></div></div>':"")}).join("")
   +'<button type="button" class="btn l" data-hduz="'+a.id+'">Adı ve tarihleri düzenle</button><div class="bt2"><button type="button" class="btn l" data-hpay="'+a.id+'">Takvimi paylaş</button><button type="button" class="btn l bad" data-hsil="'+a.id+'">Hayvanı sil</button></div></details>'}
@@ -328,6 +333,9 @@ document.addEventListener("click",function(e){var t=e.target.closest?e.target.cl
   var ilkT=a.dob||a.entry;if(ilkT&&yv<ilkT){sgMsg("Aşının yapıldığı gün "+(a.dob?"doğum":"besiye giriş")+" tarihinden önce olamaz.");return}
   var pk=p[1].split(":"),onk=+pk[1]>0?a.done&&a.done[pk[0]+":"+(+pk[1]-1)]:"";if(onk&&yv<onk){sgMsg("Bu doz, önceki dozun yapıldığı günden ("+sgTr(onk)+") önce olamaz.");return}
   a.done=a.done||{};a.done[p[1]]=yv;U.yapAc=null;U.acik=a.id;save();fKoru(asiCiz,"ytT");return}
+ /* V271: kampanya aşısı (şap, LSD, şarbon) yeni dönem için yeniden işaretlenir; eski tarih geçmişte saklanır */
+ if((v=g("data-yeni"))){p=v.split("|");a=bul(p[0],SS.asi);if(!a||!a.done||!a.done[p[1]])return;a.gecmis=a.gecmis||{};(a.gecmis[p[1]]=a.gecmis[p[1]]||[]).push(a.done[p[1]]);delete a.done[p[1]];U.acik=a.id;U.yapAc=null;save();fKoru(asiCiz);sgMsg("Önceki uygulama geçmişe yazıldı; yeni kampanya yapılınca \"Yapıldı\"ya basın.");return}
+ if((v=g("data-atla"))){p=v.split("|");a=bul(p[0],SS.asi);if(!a)return;a.atla=a.atla||{};if(a.atla[p[1]])delete a.atla[p[1]];else a.atla[p[1]]=1;U.acik=a.id;U.yapAc=null;save();fKoru(asiCiz);return}
  if(g("data-ytx")){U.yapAc=null;fKoru(asiCiz,"ytT");return}
  if((v=g("data-hsil"))){a=bul(v,SS.asi);if(!a||!confirm('"'+(a.ad||"Hayvan")+'" ve aşı işaretleri silinsin mi?'))return;SS.asi=SS.asi.filter(function(x){return x!==a});save();asiCiz();return}
  if((v=g("data-hpay"))){a=bul(v,SS.asi);if(a)sgPaylas(sgPlanMetin(a));return}
@@ -357,7 +365,7 @@ document.addEventListener("submit",function(e){var f=e.target;if(f.id==="sgHF"){
      if(CK.length&&confirm("Yeni doğum dönemi girildi. Önceki dönemde \"yapıldı\" işaretlenen doğuma bağlı aşılar ("+CK.length+") yeni dönem için kaldırılsın mı?\n\nTamam: kaldır · İptal: işaretler kalsın"))CK.forEach(function(k){delete done[k]})}
     if(eski.grup!==g){/* V270: "yapıldı" işaretleri gruba özeldir; eski grubun işaretleri saklanır, yeni grupta karışmaz */
      if(Object.keys(done).length&&!confirm("Grup değişiyor: "+GAD[eski.grup]+" → "+GAD[g]+".\n\nÖnceki grupta \"yapıldı\" işaretlenen aşılar yeni grubun takvimine aktarılmaz (aşılar farklıdır); kayıtları saklanır ve hayvan eski gruba dönerse geri gelir.\n\nDevam edilsin mi?"))return;
-     eski.arsiv=eski.arsiv||{};if(Object.keys(done).length)eski.arsiv[eski.grup]=done;done=eski.arsiv[g]||{};delete eski.arsiv[g]}
+     eski.arsiv=eski.arsiv||{};if(Object.keys(done).length)eski.arsiv[eski.grup]=done;done=eski.arsiv[g]||{};delete eski.arsiv[g];eski.arsivE=eski.arsivE||{};eski.arsivE[eski.grup]={atla:eski.atla||{},gecmis:eski.gecmis||{}};var ae=eski.arsivE[g]||{};eski.atla=ae.atla||{};eski.gecmis=ae.gecmis||{};delete eski.arsivE[g]}
     ["ad","grup","sex"].forEach(function(k){eski[k]=a[k]});["dob","calv","entry"].forEach(function(t){if(a[t])eski[t]=a[t];else delete eski[t]});eski.done=done;a=eski}
    else{a.id=yeniId(SS.asi);a.done={};SS.asi.push(a)}
    U.asiF=false;U.hDuz=null;U.acik=a.id;U.asiG=g;save();asiCiz();return}
