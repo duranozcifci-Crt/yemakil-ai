@@ -1899,7 +1899,7 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
   /* ---- gözlem: birkaç gramlık ekleme başlıkta "eklenerek çözülüyor" diye sunulmaz ---- */
   await kurZ('koyun',{mode:'gebe',bw:60,nl:1,dg:120},[['Kuru yonca',1],['Arpa',0.4],['Buğday samanı',0.5]]);
   const g2=await cozZ(),g2y=g2.rows.filter(r=>r.yeni);
-  ok('Gözlem — yalnız birkaç gram tuz eklenen öneride başlık "Tuz eklenerek çözülüyor" demiyor: "Mevcut hammaddelerin miktarları değiştirilerek çözülüyor; yanında yalnız çok küçük bir ekleme var (Tuz … g)"; ekleme tabloda yine görünüyor',g2.ids.includes('solKucuk')&&!/eklenerek çözülüyor/.test(g2.t.slice(0,300))&&/yalnız çok küçük bir ekleme var \(Tuz[^)]*\d g\)/.test(g2.t)&&g2y.length>=1&&g2y.every(r=>r.now<0.0051+1e-9||/Tuz/.test(r.n)),g2.t.slice(0,260)+JSON.stringify(g2y));
+  ok('Gözlem (V271) — tartılamayacak kadar küçük yeni ekleme (5 g altı mineral, 50 g altı yem) önerilmiyor; başlık "Tuz eklenerek çözülüyor" demiyor',!/Tuz[^.]{0,40}eklenerek çözülüyor/.test(g2.t.slice(0,300))&&g2y.every(r=>r.now>=0.005-1e-9),g2.t.slice(0,260)+JSON.stringify(g2y));
 
   /* ---- Denetim 08.12.2026 (rasyon hesap): çözücü tartılamayacak kadar küçük yeni yem önermez; MP ile HP tutarlı ---- */
   const kucukYeni=()=>z.evaluate(()=>{var last=solSon();if(!last||!last.items)return {yok:true};var top=0;last.items.forEach(i=>{top+=i.now*i.x.dm/100});var bad=last.items.filter(i=>i.isNew&&!isMin(i.x)&&i.now>0&&i.now*i.x.dm/100<0.018*top).map(i=>i.x.n+' '+i.now);var kc=last.items.filter(i=>!isMin(i.x)&&i.now>0&&i.now*i.x.dm/100<0.01*top).map(i=>i.x.n+' '+i.now);return {bad:bad,kc:kc,yeni:last.items.filter(i=>i.isNew).map(i=>i.x.n.replace(/,.*$/,'')+' '+i.now)}});
