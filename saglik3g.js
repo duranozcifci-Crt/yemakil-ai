@@ -3,7 +3,7 @@
    (surface nets), yüzey dokusu (işkembe tüyleri, börkenek peteği, kıvrımlar, yağ ve damarlar…) çizim sırasında kodla işlenir.
    Islak doku ışığı (GGX), derinlik gölgesi (AO), deri altı ışık geçişi ve doğal organ renkleri kullanılır. İlaç ve doz yazılmaz.
    Model tanımı: sg3Model(k,{gercekci:true, parca:[{ad,ac,et,sdf:function(x,y,z){},kutu:[[x0,y0,z0],[x1,y1,z1]],h,renk,renk2,doku,doku2,olcek,olcek2,puruz,ic:fn,kesRenk,kes,ic}]})
-   İsteğe bağlı (V273): yon:[x,y,z] ya da yonF:function(x,y,z){return [dx,dy,dz]} (kas lifi/kıl yönü), islak, gecis, kadife, benek (0..1; ayrıntı çizici bölümünde). */
+   İsteğe bağlı (V273): yon:[x,y,z] ya da yonF:function(x,y,z){return [dx,dy,dz]} (kas lifi/kıl yönü), islak, gecis, kadife, benek (0..1; ayrıntı çizici bölümünde); leke:0 deri dokusundaki (11) siyah alaca lekeleri kapatır. */
 (function(){
 "use strict";
 /* ================= uzaklık alanı kitaplığı ================= */
@@ -131,7 +131,7 @@ function yeniIs(k,M){var P=M.parca,n=P.length,durum={i:0,G:null,faz:0,mesh:[],vi
 var VS="attribute vec3 aP,aN,aT;attribute vec2 aA;uniform mat4 uPV;varying vec3 vW,vN,vT;varying vec2 vA;void main(){vW=aP;vN=aN;vA=aA;vT=aT;gl_Position=uPV*vec4(aP,1.);}";
 var FS=[
 "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif",
-"varying vec3 vW,vN,vT;varying vec2 vA;uniform vec3 uEye,uC,uC2,uKes,uPC,uL0,uL1,uL2,uUst;uniform vec4 uD,uD2,uM,uM2;uniform vec2 uK;uniform float uPick,uSel,uIc,uPx;",
+"varying vec3 vW,vN,vT;varying vec2 vA;uniform vec3 uEye,uC,uC2,uKes,uPC,uL0,uL1,uL2,uUst;uniform vec4 uD,uD2,uM,uM2;uniform vec2 uK;uniform float uPick,uSel,uIc,uPx,uLeke;",
 "float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}",
 "vec3 h3(vec3 p){return vec3(h1(p),h1(p+17.13),h1(p+31.71));}",
 "float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1.,0.,0.)),f.x),mix(h1(i+vec3(0.,1.,0.)),h1(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(h1(i+vec3(0.,0.,1.)),h1(i+vec3(1.,0.,1.)),f.x),mix(h1(i+vec3(0.,1.,1.)),h1(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}",
@@ -170,7 +170,7 @@ var FS=[
 " if(t>7.5&&t<8.5)return b*mix(.86,1.08,h);",
 " if(t>8.5&&t<9.5){vec3 c=b*mix(.8,1.07,h);return mix(c,c*vec3(1.,.91,.77),smoothstep(.4,.75,vn(p*.55+vec3(3.)))*.4);}",
 " if(t>9.5&&t<10.5)return b*mix(.7,1.1,h);",
-" if(t>10.5&&t<11.5){float m=smoothstep(.47,.53,fbm(p*.12+vec3(2.)));return mix(b,vec3(.05,.045,.045),m)*mix(.8,1.1,h);}",
+" if(t>10.5&&t<11.5){float m=uLeke*smoothstep(.47,.53,fbm(p*.12+vec3(2.)));return mix(b,vec3(.05,.045,.045),m)*mix(.8,1.1,h);}",
 " if(t>11.5&&t<12.5){float v=1.-smoothstep(.0,.025,abs(fbm(p*.5+vec3(9.))-.5));return mix(b*mix(.75,1.05,h),vec3(.5,.08,.08),v*.5);}",
 " if(t>12.5&&t<13.5)return b*mix(.6,1.08,h);",
 " if(t>13.5)return b*mix(.78,1.07,h)*mix(vec3(1.04,.93,.84),vec3(1.),vn(p*.8+vec3(6.)));",
@@ -219,7 +219,7 @@ function gerec(p,d,ek){var m=(MZ[Math.round(d)]||MZ[0]).slice();["islak","gecis"
 function birim(v){var l=v?L(+v[0]||0,+v[1]||0,+v[2]||0):0;return l>1e-6?[v[0]/l,v[1]/l,v[2]/l]:[0,0,0]}
 function program(gl){function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){window.sg3GHata=gl.getShaderInfoLog(o);return null}return o}
  var v=sh(gl.VERTEX_SHADER,VS),f=sh(gl.FRAGMENT_SHADER,FS);if(!v||!f)return null;var pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.bindAttribLocation(pr,0,"aP");gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
- var u={},a={};["PV","Eye","C","C2","Kes","PC","D","D2","M","M2","K","Pick","Sel","Ic","L0","L1","L2","Ust","Px"].forEach(function(n){u[n]=gl.getUniformLocation(pr,"u"+n)});["P","N","A","T"].forEach(function(n){a[n]=gl.getAttribLocation(pr,"a"+n)});return {pr:pr,u:u,a:a}}
+ var u={},a={};["PV","Eye","C","C2","Kes","PC","D","D2","M","M2","K","Pick","Sel","Ic","L0","L1","L2","Ust","Px","Leke"].forEach(function(n){u[n]=gl.getUniformLocation(pr,"u"+n)});["P","N","A","T"].forEach(function(n){a[n]=gl.getAttribLocation(pr,"a"+n)});return {pr:pr,u:u,a:a}}
 function tampon(gl,M,mesh){var u32=gl.getExtension("OES_element_index_uint");
  return M.parca.map(function(p,i){var m=mesh[i],o={p:p,i:i},idx=m.i;
   if(!u32&&m.p.length/3>65535){var keep=[];for(var t=0;t<idx.length;t+=3)if(idx[t]<65535&&idx[t+1]<65535&&idx[t+2]<65535)keep.push(idx[t],idx[t+1],idx[t+2]);idx=new Uint16Array(keep)}
@@ -245,7 +245,7 @@ function ciz(S,pick,gorunur){var gl=S.gl,R=S.R,u=R.u,a=R.a;gl.useProgram(R.pr);g
  gl.uniform3fv(u.L0,isik(-.55,.6,.58));gl.uniform3fv(u.L1,isik(.85,.05,.5));gl.uniform3fv(u.L2,isik(.45,.5,-.74));gl.uniform3fv(u.Ust,[yx,yy,yz]);gl.uniform1f(u.Px,0.62/Math.max(1,S.cv.height));
  var yon=S.goz[2]<S.hedef[2]?-1:1;S.parts.forEach(function(o){if(!gorunur(o))return;var kz=typeof o.p.kz==="number"?o.p.kz:(o.p.kes===2?S.M.kesZ-(S.M.kesFark||2.1):S.M.kesZ);
   gl.uniform2f(u.K,S.kes&&o.p.kes?yon:0,kz);gl.uniform3fv(u.PC,[(o.i+1)/255,0,0]);gl.uniform3fv(u.C,S.renkli?o.oc:o.c);gl.uniform3fv(u.C2,S.renkli?o.oc:o.c2);gl.uniform3fv(u.Kes,o.kc);
-  gl.uniform4fv(u.D,o.d);gl.uniform4fv(u.D2,o.d2);gl.uniform4fv(u.M,o.m);gl.uniform4fv(u.M2,o.m2);gl.uniform1f(u.Sel,!pick&&S.sec===o.i?1:0);gl.uniform1f(u.Ic,o.p.isik===0?0:1);
+  gl.uniform4fv(u.D,o.d);gl.uniform4fv(u.D2,o.d2);gl.uniform4fv(u.M,o.m);gl.uniform4fv(u.M2,o.m2);gl.uniform1f(u.Sel,!pick&&S.sec===o.i?1:0);gl.uniform1f(u.Ic,o.p.isik===0?0:1);gl.uniform1f(u.Leke,o.p.leke===0?0:1);
   gl.bindBuffer(gl.ARRAY_BUFFER,o.vb);gl.enableVertexAttribArray(a.P);gl.vertexAttribPointer(a.P,3,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,o.nb);gl.enableVertexAttribArray(a.N);gl.vertexAttribPointer(a.N,3,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,o.ab);gl.enableVertexAttribArray(a.A);gl.vertexAttribPointer(a.A,2,gl.FLOAT,false,0,0);
