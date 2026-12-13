@@ -101,12 +101,14 @@ function deri0(x,y,z,kul){var za=ab(z),d=govde(x,y,z),q,t;
  if(x>-1.7&&x<0.95&&y>2.9&&y<5.3){t=ss(-1.7,-1.1,x)*(1-ss(0.4,0.95,x))*ss(2.9,3.5,y)*(1-ss(4.7,5.3,y));d-=0.014*t*Math.cos(15*(x+0.32*(y-4.2)))}
  return d}
 /* deri: kendi yüzeyi hazırlandıktan sonra (başka parçanın alanı ilk çağrıldığında) gölge sorgularına "uzak" döner; yoksa içteki katmanları karartırdı */
-var DBIT=false;
 function deri(x,y,z){return deri0(x,y,z,1)}
-function deriG(x,y,z){return DBIT?9:deri0(x,y,z,1)}
-function sonra(f){return function(x,y,z){DBIT=true;return f(x,y,z)}}
+var deriG=deri;function sonra(f){return f}
+/* son sorgunun belleği: komşu kaslar aynı noktayı art arda sorar */
+var BX,BY,BZ,BV;function deriK(x,y,z){if(x===BX&&y===BY&&z===BZ)return BV;BV=deri0(x,y,z,0);BX=x;BY=y;BZ=z;return BV}
 /* siyah-beyaz alaca: köşe başına hesaplanır (bacak altları ve alın akı beyaz) */
 function alaca(x,y,z){var m=ss(0.5,0.55,Q.fbm(x*0.6+2.3,y*0.6+5.1,z*0.6+1.7,3));if(x<-5.3)m*=ss(0.2,0.42,ab(z));return m*ss(1.5,2.0,y)}
+/* kıl akışı: gövdede arkaya-aşağı, bacaklarda aşağı, başta burna doğru */
+function kilYon(x,y,z){if(x<-4.9)return [-0.6,-0.8,0];if(y<3)return [0.05,-1,0];return [0.75,-0.65,0]}
 var GOV=[[-7.2,-0.05,-1.72],[4.1,6.35,1.72]];
 
 /* tırnak: iki parmak + mahmuzlar (dört ayak tek alanda) */
@@ -125,10 +127,19 @@ function meme0(x,y,z){var za=ab(z),d=E(x,y,z,[1.85,2.75,0],[0.95,0.8,0.74]);d=sm
 
 /* ================= 2) KASLAR ================= */
 /* alt katman: derinin biraz içinde bağ dokusu; kaslar onun üstünde, yandan bakış sınırlarıyla (çokgen) kabaran kırmızı kütleler */
-function derin(x,y,z){return Math.min(deri0(x,y,z,0)+0.055,TD(KYR,x,y,z)+0.03)}
-function kasF(C,pay,kab,yuk){pay=pay||0.03;kab=kab==null?0.05:kab;yuk=yuk||0;return function(x,y,z){var dx=Math.max(C.mn[0]-x,0,x-C.mx[0]),dy=Math.max(C.mn[1]-y,0,y-C.mx[1]);if(dx+dy>0.35)return Math.sqrt(dx*dx+dy*dy)-pay;
-  var r=cokD(C,x,y)-pay;if(r>0.3)return r;var s=deri0(x,y,z,0);return sx(Math.max(s+0.012-yuk-kab*ss(0,0.3,-r),-(s+0.2)),r,0.06)}}
-function kasK(C){return [[C.mn[0]-0.05,C.mn[1]-0.05,-1.72],[C.mx[0]+0.05,C.mx[1]+0.05,1.72]]}
+/* göğüs bölgesi (kaburga-kaburga arası kasların kabartması için) */
+function gogusB(x,y){return ss(-1.9,-1.3,x)*(1-ss(0.4,0.95,x))*ss(2.9,3.4,y)*(1-ss(4.8,5.3,y))}
+function derin(x,y,z){var d=deriK(x,y,z)+0.055,t=gogusB(x,y);if(t>0)d-=0.022*t*Math.cos(15*(x+0.32*(y-4.2)));return Math.min(d,TD(KYR,x,y,z)+0.03)}
+/* alt katmanda beyaz bağ dokusu (fasya, kiriş) olan yerler: bacak altları, baş, karın altı kirişi, kuyruk */
+function fasya(x,y,z){var w=x<0?ss(1.95,1.7,y):ss(2.5,2.2,y);w=Math.max(w,ss(-4.85,-5.0,x),ss(3.45,3.6,x),ss(-0.7,-0.3,x)*(1-ss(1.7,2.0,x))*ss(3.0,2.75,y));return kis(w+0.3*(Q.fbm(x*5,y*5,z*5,2)-0.5),0,1)}
+function derinYon(x,y,z){if(gogusB(x,y)>0.3)return [0.32,-1,0];if(x<-2.8)return [0.8,-0.5,0];if(x>1.3&&y<4.9)return [0.3,1,0];if(x>0.2&&y<4.9)return [-0.6,-0.8,0];return [1,0,0]}
+/* kas: yandan sınır (çokgen) içinde deriden kabaran karın; uçlarda (kiriş ağırlığı kf) incelir; yuk: üst üste binme sırası */
+function kasF(C,pay,kab,yuk,kf){pay=pay||0.03;kab=kab==null?0.05:kab;yuk=yuk||0;return function(x,y,z){var dx=Math.max(C.mn[0]-x,0,x-C.mx[0]),dy=Math.max(C.mn[1]-y,0,y-C.mx[1]);if(dx+dy>0.35)return Math.sqrt(dx*dx+dy*dy)-pay;
+  var r=cokD(C,x,y)-pay;if(r>0.3)return r;var s=deriK(x,y,z),k=kab*ss(0,0.34,-r);if(kf)k*=1-0.8*kis(kf(x,y,z),0,1);return sx(Math.max(s+0.014-yuk-k,-(s+0.2)),r,0.07)}}
+function kasK(C){return [[C.mn[0]-0.08,C.mn[1]-0.08,-1.75],[C.mx[0]+0.08,C.mx[1]+0.08,1.75]]}
+function nok(x0,y0,r){r*=0.62;return function(x,y){return ss(r,r*0.3,L(x-x0,y-y0,0))}}
+function enb(){var A=arguments;return function(x,y,z){var m=0;for(var a=0;a<A.length;a++)m=Math.max(m,A[a](x,y,z));return m}}
+function yak(px,py){return function(x,y){return [px-x,py-y,0]}}
 
 /* ================= 3) İSKELET ================= */
 /* omurlar: gövde merkezi (x,y), yön, boy, gövde yarıçapı, dikensi çıkıntı boyu ve eğimi, yan çıkıntı boyu */
@@ -143,7 +154,8 @@ var OM={b:[],s:[],l:[]};
  for(i=0;i<7;i++){var p=BP7[i],q=BP7[Math.min(6,i+1)],o=BP7[Math.max(0,i-1)];OM.b.push({x:p[0],y:p[1],a:Math.atan2(q[1]-o[1],q[0]-o[0]),u:0.13,r:i<1?0.14:0.16,hs:i===1?0.15:i===6?0.42:0.08+0.025*i,eg:i===6?0.5:0.2,yn:i===0?0.24:0.13,dw:i===1?0.13:0.08,at:i===0})}})();
 function omurD(o,x,y,z){var ca=Math.cos(o.a),sa=Math.sin(o.a),lx=(x-o.x)*ca+(y-o.y)*sa,ly=-(x-o.x)*sa+(y-o.y)*ca,za=ab(z);
  if(ab(lx)>0.9||ab(ly)>1.85)return 0.45;
- var d=Q.kutu(lx,ly,z,[0,0,0],[o.u,o.r*0.92,o.r],o.r*0.75);                                   /* omur gövdesi */
+ var d=sm(Q.kapsul(lx,ly,z,[-o.u*0.7,0,0],[o.u*0.7,0,0],o.r*0.8),Math.min(E(lx,ly,z,[-o.u*0.86,0,0],[0.045,o.r,o.r*1.05]),E(lx,ly,z,[o.u*0.86,0,0],[0.045,o.r,o.r*1.05])),0.05);   /* omur gövdesi: makara */
+ d=sm(d,Math.min(K(lx,ly,za,[-o.u*0.95,o.r+0.1,0.085],0.045),K(lx,ly,za,[o.u*0.95,o.r+0.09,0.085],0.045)),0.05);                         /* eklem çıkıntıları */
  d=sm(d,Q.kutu(lx,ly,z,[0,o.r+0.05,0],[o.u*0.8,0.07,0.1],0.05),0.05);                         /* omur kemeri */
  var ce=Math.cos(o.eg),se=Math.sin(o.eg),px=lx,py=ly-o.r-0.06,qx=px*ce-py*se,qy=px*se+py*ce;
  d=sm(d,Q.kutu(qx,qy,z,[0,o.hs/2,0],[o.dw,o.hs/2,0.03],0.028),0.06);                          /* dikensi çıkıntı */
@@ -277,48 +289,54 @@ var KEM={renk:"#e6dcc3",ogret:"#f3ead2",doku:"kemik",olcek:9,derin:.3,puruz:.5,k
 function KP(o){for(var k in KEM)if(o[k]==null)o[k]=KEM[k];if(!YENI)o.kes=0;PAR.push(o)}
 /* ---- dış görünüş ---- */
 P({ad:"Deri ve kıl örtüsü",kat:0,ac:"Derisi ve kıl örtüsüyle dıştan bakılan inek: düz sırt çizgisi, derin göğüs, geniş karın, köşeli kalça ve oturak yumruları süt ineğinin tipik yapısıdır. Parlak kıl ve esnek deri sağlığın, mat ve karışık kıl ise beslenme eksiğinin ya da parazitin ilk işaretidir.",et:[-0.3,4.5,1.45],
- kutu:GOV,h:0.05,guv:1.6,sdf:deriG,icMi:alaca,renk:"#f1ece4",renk2:"#221e1d",ogret:"#c9a27a",doku:"tanecik",doku2:"tanecik",olcek:30,olcek2:30,derin:.1,derin2:.1,puruz:.6,puruz2:.5,kes:YENI?0:1,kesRenk:"#a8786c"});
+ kutu:GOV,h:0.05,guv:1.6,sdf:deriG,icMi:alaca,yonF:kilYon,kadife:.6,renk:"#f1ece4",renk2:"#221e1d",ogret:"#c9a27a",doku:"tanecik",doku2:"tanecik",olcek:30,olcek2:30,derin:.1,derin2:.1,puruz:.6,puruz2:.5,kes:YENI?0:1,kesRenk:"#a8786c"});
 P({ad:"Burun aynası",kat:[0,1],ac:"Burun ucundaki kılsız, nemli deri. Sağlıklı inekte serin ve ıslaktır, hayvan sık sık yalar; kuruması ve çatlaması ateşin ya da su eksiğinin işareti olabilir.",et:HB([-6.62,4.32,0.1]),
- kutu:HBk([-6.75,3.95,-0.42],[-6.2,4.62,0.42]),h:0.03,sdf:sonra(bas(function(x,y,z){return Math.max(basD(x,y,z)-0.012,E(x,y,z,[-6.52,4.3,0],[0.27,0.27,0.4]))})),renk:"#5a4a4a",ogret:"#e58a8a",doku:"tanecik",olcek:22,derin:.5,puruz:.3});
+ kutu:HBk([-6.75,3.95,-0.42],[-6.2,4.62,0.42]),h:0.03,sdf:sonra(bas(function(x,y,z){return Math.max(basD(x,y,z)-0.012,E(x,y,z,[-6.52,4.3,0],[0.27,0.27,0.4]))})),renk:"#5a4a4a",ogret:"#e58a8a",doku:"tanecik",olcek:22,derin:.5,puruz:.3,islak:.9});
 P({ad:"Göz",kat:[0,1],ac:"Parlak, canlı ve temiz göz sağlık işaretidir. Çökük göz su kaybını, akıntı ve bulanıklık göz hastalığını düşündürür; göz kapağının iç rengine bakılarak kansızlık anlaşılır.",et:HB([-5.62,5.22,0.5]),
- kutu:HBk([-5.76,5.1,-0.58],[-5.5,5.34,0.58]),h:0.022,sdf:sonra(bas(function(x,y,z){return K(x,y,ab(z),[-5.65,5.2,0.415],0.085)})),renk:"#1a1312",ogret:"#3a6ea5",doku:"parlak",olcek:3,derin:.05,puruz:.16});
+ kutu:HBk([-5.76,5.1,-0.58],[-5.5,5.34,0.58]),h:0.022,sdf:sonra(bas(function(x,y,z){return K(x,y,ab(z),[-5.65,5.2,0.415],0.085)})),renk:"#1a1312",ogret:"#3a6ea5",doku:"parlak",olcek:3,derin:.05,puruz:.16,islak:1});
 P({ad:"Boynuz",kat:[0,1],ac:"Kafatasından çıkan kemik özün üstünü kaplayan sert kılıf. Sürüde yaralanmaları önlemek için buzağılar çoğu kez küçükken boynuzsuzlaştırılır.",et:HB([-5.45,6.3,1.2]),
- kutu:HBk([-5.8,5.7,-1.32],[-4.9,6.5,1.32]),h:0.03,sdf:sonra(bas(function(x,y,z){return TD(BNZ,x,y,ab(z))})),renk:"#cfc2a4",ogret:"#d9b36c",doku:"boynuz",olcek:9,derin:.3,puruz:.4});
+ kutu:HBk([-5.8,5.7,-1.32],[-4.9,6.5,1.32]),h:0.03,sdf:sonra(bas(function(x,y,z){return TD(BNZ,x,y,ab(z))})),renk:"#cfc2a4",ogret:"#d9b36c",doku:"boynuz",olcek:9,derin:.3,puruz:.4,islak:.35,yon:[-0.5,0.6,0.6]});
 P({ad:"Tırnaklar ve mahmuzlar",kat:[0,1],ac:"İnek her ayakta iki ana tırnağına (çift tırnak) basar; arkadaki iki küçük mahmuz yere değmez. Tırnak sağlığı sütün ve döl veriminin temelidir: düzenli tırnak bakımı topallığın büyük bölümünü önler.",et:[-2.75,0.2,0.95],
  kutu:[[-2.95,-0.02,-1.02],[3.1,0.68,1.02]],h:0.028,sdf:sonra(tirnak),renk:"#4a4038",ogret:"#8c6d46",doku:"boynuz",olcek:30,derin:.12,puruz:.45});
 P({ad:"Meme ve meme başları",kat:[0,1,2],ac:"Dört ayrı bölümden (lob) oluşur; her bölümün sütü kendi meme başından çıkar, bölümler arasında süt geçişi olmaz. Ortadaki güçlü bağ memeyi karına asar. Sert, sıcak ya da ağrılı meme ve pıhtılı süt meme iltihabını (mastitis) düşündürür.",et:[1.75,2.55,0.6],
- kutu:[[0.7,1.9,-0.64],[2.9,3.58,0.64]],h:0.04,sdf:sonra(meme),renk:"#e2aaa0",ogret:"#f08fb0",doku:"parlak",olcek:4,derin:.12,puruz:.5});
+ kutu:[[0.7,1.9,-0.64],[2.9,3.58,0.64]],h:0.04,sdf:sonra(meme),renk:"#e2aaa0",ogret:"#f08fb0",doku:"parlak",olcek:4,derin:.12,puruz:.5,gecis:.75,kadife:.3,islak:.25});
 P({ad:"Kuyruk püskülü",kat:0,ac:"Kuyruk ucundaki uzun kıl demeti sinek kovmaya yarar. Kuyruk ve çevresinin sürekli kirli olması ishalin, kuyruk sokumunda kılların dökülmesi parazitin işareti olabilir.",et:[3.84,1.2,0.2],
  kutu:[[3.55,0.6,-0.26],[4.1,2.05,0.26]],h:0.035,sdf:sonra(function(x,y,z){return E(x,y,z,[3.82,1.3,0],[0.17,0.62,0.17])+0.03*(Q.fbm(x*9,y*2,z*9,2)-0.5)}),renk:"#e9e3d9",ogret:"#888",doku:"tanecik",olcek:30,derin:.5,puruz:.7});
 /* ---- kaslar ---- */
-P({ad:"Bağ dokusu ve kirişler",kat:1,ac:"Kasları saran ve kemiğe bağlayan beyaz, sağlam doku. Bacakların alt yarısında kas yoktur; yalnız kemik, eklem ve uzun kirişler (tendon) bulunur. Bu yüzden diz altındaki yaralar ve şişlikler geç iyileşir.",et:[0.6,3.0,1.45],
- kutu:GOV,h:0.055,guv:1.6,sdf:derin,renk:"#dccbb9",ogret:"#f1e3c8",doku:"seroza",olcek:2.2,derin:.15,puruz:.4},IK);
-var KR="#a23a34",KAS=[
- ["Kol-baş kası","Enseden kola uzanan uzun şerit kas; başı ve boynu yana çevirir, yürürken ön bacağı öne çeker. Boyundan aşı ve iğne bu kasın üst yanındaki boyun üçgenine yapılır.",[-3.9,4.75,0.6],[[-5.0,5.5],[-4.7,5.58],[-3.9,5.02],[-3.15,4.4],[-2.78,3.7],[-2.95,3.42],[-3.3,3.75],[-3.65,4.3],[-4.3,4.82],[-4.95,5.2]],"#d85c50"],
- ["Göğüs-baş kası","Göğüs kemiğinden çeneye ve kafaya uzanır; başı aşağı çeker. Bu kasın üstündeki olukta şah damarı (boyun toplardamarı) uzanır; kan buradan alınır.",[-4.0,4.3,0.45],[[-5.0,5.08],[-4.3,4.72],[-3.7,4.22],[-3.38,3.72],[-3.2,3.42],[-3.45,3.3],[-3.9,3.75],[-4.4,4.25],[-5.0,4.72]],"#e07a5f"],
- ["Boyun kasları","Boynun üst yan yüzünü dolduran derin kaslar; başı taşır ve kaldırır. Zayıflayan hayvanda boyun incelir ve omurların çıkıntıları belli olur.",[-3.9,5.25,0.5],[[-4.6,5.76],[-4.3,5.5],[-3.35,4.95],[-2.9,4.6],[-3.08,4.42],[-3.85,5.04],[-4.5,5.52],[-4.72,5.7]],"#c44536"],
- ["Yamuk kas","Boyun ve cidago üstünden kürek kemiğine inen ince, geniş kas; küreği kaldırır ve yerinde tutar.",[-2.9,5.35,0.6],[[-4.25,5.72],[-3.4,5.75],[-2.5,5.95],[-1.35,5.75],[-1.95,5.1],[-2.45,4.62],[-2.78,4.68],[-3.3,5.05]],"#b5651d"],
- ["Omuz kasları","Kürek kemiğinin dış yüzünü ve omuz eklemini saran kaslar; omzu sabit tutar, ön bacağı yana açar ve büker.",[-2.5,4.1,1.1],[[-2.62,4.52],[-2.2,4.8],[-2.02,4.25],[-2.42,3.5],[-2.75,3.5],[-2.92,3.95]],"#d1495b"],
- ["Kolun üç başlı kası","Küreğin arkasından dirseğe inen iri kas; dirseği gerer ve hayvanın ön yarısını taşır. Uzun süre sert zeminde yatan inekte bu kas ezilebilir.",[-1.95,3.85,1.2],[[-2.1,4.7],[-1.55,4.15],[-1.55,3.5],[-1.82,3.18],[-2.2,3.12],[-2.36,3.4],[-1.95,4.2]],"#9b2226"],
- ["Geniş sırt kası","Sırttan başlayıp kolun iç yüzüne uzanan yelpaze biçimli geniş kas; ön bacağı geriye çeker, hayvanı ileri iter.",[-0.7,4.95,1.3],[[-1.88,5.08],[-1.25,5.46],[0.42,5.4],[0.3,4.9],[-0.6,4.32],[-1.45,3.9],[-1.48,4.2],[-1.95,4.76]],"#bc4749"],
- ["Dişli kas","Göğüs kafesinin yanında testere dişi gibi kaburgalara tutunur; gövdeyi iki kürek kemiği arasında askıda taşır.",[-0.75,3.75,1.3],[[-1.45,3.86],[-0.6,4.28],[0.22,4.84],[0.1,4.3],[-0.1,4.35],[-0.12,3.95],[-0.34,3.98],[-0.38,3.6],[-0.6,3.62],[-0.68,3.3],[-0.9,3.32],[-1.0,3.05],[-1.48,3.25]],"#e76f51"],
- ["Göğüs kasları","Göğüs kemiğinden kola uzanır; ön bacakları gövdeye bağlar ve içe çeker. Döş bölgesi yağ ve bağ dokusundan zengindir.",[-1.3,2.75,0.9],[[-1.75,3.18],[-1.05,2.98],[-0.25,2.75],[0.05,2.42],[-0.5,2.2],[-1.8,2.35],[-2.6,2.45],[-3.15,2.7],[-3.4,3.1],[-2.95,3.32],[-2.5,3.02],[-2.2,2.98]],"#c8553d"],
- ["Dış eğik karın kası","Karın duvarının en dıştaki kasıdır; son kaburgalardan kalçaya ve karın altına yayılır, alt yarısı beyaz ve geniş bir kirişe dönüşür. İşkembeyi ve gebe rahmi taşır; sol açlık çukuru bu kasın üst kenarındadır.",[0.7,3.8,1.5],[[0.36,4.92],[1.2,4.86],[1.52,4.4],[1.45,3.62],[1.15,3.05],[0.3,2.78],[-0.2,2.85],[-0.52,3.25],[-0.28,3.55],[-0.02,3.9],[0.2,4.25]],"#ad2e24"],
- ["Sırt ve bel kası","Omurganın iki yanında boydan boya uzanan uzun kas (kontrfile ve bonfile bölgesi). Sırtı düz tutar; vücut kondisyonu bel üzerindeki bu kasın ve yağın dolgunluğuna bakılarak puanlanır.",[0.6,5.6,0.55],[[-1.25,5.52],[0.5,5.46],[1.42,5.44],[1.6,5.85],[-1.25,5.85]],"#8f2d27"],
- ["Sağrı kasları","Kalça çıkıntısı ile uyluk başı arasını dolduran kaslar; arka bacağı geriye iter ve yana açar. Kalçadan iğne yapılırken oturak siniri korunmalıdır.",[2.2,5.3,1.15],[[1.62,5.85],[1.72,5.42],[2.2,5.02],[2.72,4.88],[2.88,5.32],[2.6,5.85]],"#bf3b3b"],
- ["Fasya gerici kas","Kalça çıkıntısından dize doğru inen üçgen kas; dizi gerer ve uyluğun dış yüzündeki geniş beyaz kirişi (fasya) gerer.",[1.7,4.75,1.3],[[1.52,5.34],[2.08,4.96],[1.95,4.42],[1.4,4.32]],"#e07a5f"],
- ["Dört başlı kas","Uyluğun ön yüzündeki güçlü kas; diz kapağı üzerinden baldır kemiğine bağlanır, dizi gerer ve arka bacağın çökmesini önler.",[1.6,3.8,1.2],[[1.38,4.22],[1.95,4.32],[1.96,3.62],[1.78,3.22],[1.42,3.12],[1.24,3.6]],"#c1121f"],
- ["But kası (iki başlı)","Uyluğun dış yüzünü kaplayan en büyük kas; kalçayı gerer, dizi büker ve hayvanı ileri iter. Zor doğumdan sonra kalkamayan inekte ilk ezilen kaslardandır.",[2.6,4.1,1.3],[[2.25,4.96],[2.8,4.82],[2.98,5.35],[3.36,5.18],[3.28,4.4],[3.0,3.42],[2.62,2.98],[2.12,2.94],[2.02,3.3],[2.06,4.2]],"#a4161a"],
- ["Yarı kirişsi kas","Butun arka kenarını oluşturan uzun kas; oturak yumrusundan dizin arkasına iner, kalçayı gerer ve dizi büker.",[3.3,4.2,0.75],[[3.46,5.12],[3.62,4.7],[3.5,3.8],[3.2,3.02],[2.9,2.88],[3.1,3.4],[3.38,4.4]],"#d1495b"],
- ["Ön kol kasları","Dirsek ile ön diz arasındaki gerici ve bükücü kaslar; aşağı doğru incelip uzun kirişlere dönüşerek tırnağa kadar uzanır.",[-2.4,2.5,1.15],[[-2.6,3.06],[-1.84,3.06],[-1.98,2.3],[-2.1,1.76],[-2.52,1.76],[-2.62,2.4]],"#b23a48",function(x,y){return ss(2.25,1.85,y)}],
- ["Baldır kasları ve topuk kirişi","Diz ile diz ardı arasındaki kaslar; arkadaki ikiz kas kalın topuk kirişiyle (Aşil) topuk kemiğine bağlanır ve hayvanın arka yarısını taşır. Bu kirişin kopması ya da sinir ezilmesi ineği yere düşürür.",[2.5,2.75,1.2],[[1.56,3.14],[2.3,3.02],[2.9,3.4],[3.34,2.72],[3.34,2.38],[2.86,2.42],[2.62,2.24],[2.24,2.52],[1.72,2.84]],"#9d0208",function(x,y){return ss(0.85,0.5,L(x-3.05,y-2.25,0))}],
- ["Çiğneme kası","Alt çeneyi kapatan ve geviş sırasında yana oynatan güçlü yanak kası. İnek günde yaklaşık 8 saat geviş getirir; gevişin azalması hastalığın ilk işaretlerindendir.",HB([-5.25,4.9,0.48]),[HB([-5.0,5.2,0]),HB([-5.42,5.14,0]),HB([-5.52,4.8,0]),HB([-5.32,4.58,0]),HB([-5.02,4.6,0])],"#e5383b"],
- ["Bükücü kirişler","İncik kemiğinin arkasından tırnağa inen kalın kirişler; ayağı büker ve bileği taşır. Tırnak uzadığında yük bu kirişlere biner ve topallık başlar.",[-2.05,1.0,0.95],[[-2.32,1.5],[-2.02,1.5],[-2.02,0.62],[-2.3,0.62]],"#f4e3c1",null,[[2.98,2.0],[3.22,2.0],[3.12,0.68],[2.9,0.68]]]
+P({ad:"Derin kaslar ve bağ dokusu",kat:1,ac:"Yüzeydeki kasların altında kalan derin katman: kaburgalar arası kaslar, derin boyun ve but kasları. Beyaz yerler kasları saran ve kemiğe bağlayan sağlam bağ dokusudur (fasya, kiriş). Bacakların alt yarısında kas yoktur; yalnız kemik, eklem ve uzun kirişler bulunur, bu yüzden diz altındaki yaralar geç iyileşir.",et:[-0.55,3.55,1.4],
+ kutu:GOV,h:0.055,guv:1.6,sdf:derin,icMi:fasya,yonF:derinYon,renk:"#742420",renk2:"#d9c7ae",ogret:"#f1e3c8",doku:"kas",doku2:"parlak",olcek:11,olcek2:3,derin:.4,derin2:.12,puruz:.42,islak:.55,islak2:.85,benek:.5});
+/* [ad, açıklama, etiket yeri, sınır, öğretim rengi, lif yönü (dizi ya da işlev), kiriş ağırlığı, sıra (0 derin…2 yüzeysel), ikinci sınır] */
+var KRN=["#8c2823","#9a2e28","#a5352c","#84221f","#ad3a2f","#93302b"],KAS=[
+ ["Kol-baş kası","Enseden kola uzanan uzun şerit kas; başı ve boynu yana çevirir, yürürken ön bacağı öne çeker. Boyundan aşı ve iğne bu kasın üst yanındaki boyun üçgenine yapılır.",[-3.9,4.75,0.6],[[-5.0,5.5],[-4.7,5.58],[-3.9,5.02],[-3.15,4.4],[-2.78,3.7],[-2.95,3.42],[-3.3,3.75],[-3.65,4.3],[-4.3,4.82],[-4.95,5.2]],"#d85c50",[0.78,-0.62,0],nok(-2.9,3.5,0.32),2],
+ ["Göğüs-çene kası","Göğüs kemiğinden çeneye ve kafaya uzanan ince uzun kas; başı aşağı çeker. Bu kasın üstündeki olukta şah damarı (boyun toplardamarı) uzanır; kan buradan alınır, damar içi sıvı buradan verilir.",[-4.0,4.3,0.45],[[-5.0,5.08],[-4.3,4.72],[-3.7,4.22],[-3.38,3.72],[-3.2,3.42],[-3.45,3.3],[-3.9,3.75],[-4.4,4.25],[-5.0,4.72]],"#e07a5f",[0.8,-0.6,0],nok(-4.95,4.92,0.42),1],
+ ["Omuz-boyun kası","İlk boyun omurundan omuza inen şerit kas; omzu öne çeker, boynu yana büker. Altında başı taşıyan derin boyun kasları vardır; zayıflayan hayvanda boyun incelir.",[-3.9,5.25,0.5],[[-4.6,5.76],[-4.3,5.5],[-3.35,4.95],[-2.9,4.6],[-3.08,4.42],[-3.85,5.04],[-4.5,5.52],[-4.72,5.7]],"#c44536",[0.85,-0.5,0],null,1],
+ ["Yamuk kas","Boyun ve cidago üstünden kürek kemiğinin dikenine inen ince, geniş kas; küreği kaldırır ve yerinde tutar.",[-2.9,5.35,0.6],[[-4.25,5.72],[-3.4,5.75],[-2.5,5.95],[-1.35,5.75],[-1.95,5.1],[-2.45,4.62],[-2.78,4.68],[-3.3,5.05]],"#b5651d",yak(-2.55,4.6),nok(-2.55,4.72,0.26),2],
+ ["Omuz kası (deltoid)","Kürek kemiğinin dış yüzünü ve omuz eklemini saran kas; omzu büker, ön bacağı yana açar. Üst ucu geniş beyaz bir kirişle kürek dikenine tutunur.",[-2.5,4.1,1.1],[[-2.62,4.52],[-2.2,4.8],[-2.02,4.25],[-2.42,3.5],[-2.75,3.5],[-2.92,3.95]],"#d1495b",yak(-2.6,3.45),nok(-2.38,4.68,0.3),1],
+ ["Kolun üç başlı kası","Küreğin arkasından dirsek ucuna inen iri kas; dirseği gerer ve hayvanın ön yarısını taşır. Uzun süre sert zeminde yatan inekte bu kas ezilebilir.",[-1.95,3.85,1.2],[[-2.1,4.7],[-1.55,4.15],[-1.55,3.5],[-1.82,3.18],[-2.2,3.12],[-2.36,3.4],[-1.95,4.2]],"#9b2226",yak(-1.9,3.25),nok(-1.95,3.22,0.26),1],
+ ["Geniş sırt kası","Sırt ve bel fasyasından başlayıp kolun iç yüzüne toplanan yelpaze biçimli geniş kas; ön bacağı geriye çeker, hayvanı ileri iter.",[-0.7,4.95,1.3],[[-1.88,5.08],[-1.25,5.46],[0.42,5.4],[0.3,4.9],[-0.6,4.32],[-1.45,3.9],[-1.48,4.2],[-1.95,4.76]],"#bc4749",yak(-2.1,3.8),function(x,y){return ss(-0.5,0.25,x+1.6*(y-5.2))},2],
+ ["Dişli kas","Göğüs kafesinin yanında testere dişi gibi kaburgalara tutunur, lifleri yukarı kürek kemiğine toplanır; gövdeyi iki kürek kemiği arasında askıda taşır.",[-0.75,3.75,1.3],[[-1.45,3.86],[-0.6,4.28],[0.22,4.84],[0.1,4.3],[-0.1,4.35],[-0.12,3.95],[-0.34,3.98],[-0.38,3.6],[-0.6,3.62],[-0.68,3.3],[-0.9,3.32],[-1.0,3.05],[-1.48,3.25]],"#e76f51",yak(-2.0,4.9),null,0],
+ ["Göğüs kasları","Göğüs kemiğinden kola enine uzanır; ön bacakları gövdeye bağlar ve içe çeker. Döş bölgesi yağ ve bağ dokusundan zengindir.",[-1.3,2.75,0.9],[[-1.75,3.18],[-1.05,2.98],[-0.25,2.75],[0.05,2.42],[-0.5,2.2],[-1.8,2.35],[-2.6,2.45],[-3.15,2.7],[-3.4,3.1],[-2.95,3.32],[-2.5,3.02],[-2.2,2.98]],"#c8553d",function(x,y,z){return [0.25,0.5,z<0?-1:1]},null,0],
+ ["Dış eğik karın kası","Karın duvarının en dıştaki kasıdır; lifleri son kaburgalardan arkaya-aşağıya iner, alt yarısı geniş beyaz bir kirişe dönüşüp karın altındaki ak çizgide öbür yanla birleşir. İşkembeyi ve gebe rahmi taşır; sol açlık çukuru bu kasın üst kenarındadır.",[0.7,3.8,1.5],[[0.36,4.92],[1.2,4.86],[1.52,4.4],[1.5,3.5],[1.3,2.75],[0.3,2.45],[-0.3,2.5],[-0.52,3.25],[-0.28,3.55],[-0.02,3.9],[0.2,4.25]],"#ad2e24",[0.7,-0.7,0],function(x,y){return Math.max(ss(3.45,3.05,y+0.25*(x-0.5)),ss(1.1,1.4,x)*ss(4.6,4.2,y))},1],
+ ["Sırt-bel kası ve bel fasyası","Omurganın iki yanında boydan boya uzanan uzun kas (kontrfile bölgesi); belde üstü parlak beyaz, sağlam bir fasya ile örtülüdür. Sırtı düz tutar; vücut kondisyonu bel üzerindeki bu kasın ve yağın dolgunluğuna bakılarak puanlanır.",[0.6,5.6,0.55],[[-1.25,5.52],[0.45,5.44],[0.5,4.98],[1.2,4.94],[1.56,5.4],[1.62,5.85],[-1.25,5.85]],"#8f2d27",[1,0.02,0],function(x,y){return Math.max(ss(-1.1,0.5,x+0.8*(y-5.6)),0.75*ss(5.5,5.3,y))},0],
+ ["Sağrı kasları","Kalça çıkıntısı ile uyluk başı arasını dolduran kaslar; lifleri uyluk başına toplanır, arka bacağı geriye iter ve yana açar. Kalçadan iğne yapılırken oturak siniri korunmalıdır.",[2.2,5.3,1.15],[[1.62,5.85],[1.72,5.42],[2.2,5.02],[2.72,4.88],[2.88,5.32],[2.6,5.85]],"#bf3b3b",yak(2.55,4.72),nok(2.6,4.86,0.24),1],
+ ["Fasya gerici kas","Kalça çıkıntısından dize doğru inen üçgen kas; aşağıda uyluğun dış yüzünü saran geniş beyaz fasyaya dönüşür, dizi gerer.",[1.7,4.75,1.3],[[1.52,5.34],[2.08,4.96],[1.95,4.42],[1.4,4.32]],"#e07a5f",[0.08,1,0],function(x,y){return ss(4.72,4.42,y)},2],
+ ["Dört başlı kas","Uyluğun ön yüzündeki güçlü kas; diz kapağı üzerinden baldır kemiğine bağlanır, dizi gerer ve arka bacağın çökmesini önler.",[1.6,3.8,1.2],[[1.38,4.22],[1.95,4.32],[1.96,3.62],[1.78,3.22],[1.42,3.12],[1.24,3.6]],"#c1121f",[0.5,0.87,0],nok(1.55,3.26,0.3),0],
+ ["But kası (iki başlı)","Uyluğun dış yüzünü kaplayan en büyük kas; lifleri sağrıdan ve oturak yumrusundan öne-aşağı yayılır, kalçayı gerer, dizi büker ve hayvanı ileri iter. Zor doğumdan sonra kalkamayan inekte ilk ezilen kaslardandır.",[2.6,4.1,1.3],[[2.25,4.96],[2.8,4.82],[2.98,5.35],[3.36,5.18],[3.28,4.4],[3.0,3.42],[2.62,2.98],[2.12,2.94],[2.02,3.3],[2.06,4.2]],"#a4161a",function(x,y){return [x-3.25,y-5.5,0]},function(x,y){return Math.max(ss(0.5,0.22,L(x-2.08,y-3.1,0)),ss(3.22,3.0,y))},2],
+ ["Yarı kirişsi kas","Butun arka kenarını oluşturan uzun kas; oturak yumrusundan dizin arkasına iner, kalçayı gerer ve dizi büker.",[3.3,4.2,0.75],[[3.46,5.12],[3.62,4.7],[3.5,3.8],[3.2,3.02],[2.9,2.88],[3.1,3.4],[3.38,4.4]],"#d1495b",[0.25,1,0],nok(3.02,2.95,0.3),1],
+ ["Yarı zarsı kas","Butun arka-iç yüzünde, yarı kirişsi kasın içinde kalan kalın kas; arka bacağı geriye iter ve içe çeker. Arkadan bakınca iki butun arasını bu kaslar doldurur.",[3.5,4.3,0.35],[[3.5,5.0],[3.76,4.78],[3.72,4.0],[3.5,3.4],[3.36,3.5],[3.52,4.3]],"#b23a48",[0.2,1,0],null,0],
+ ["Ön kol gerici kasları","Ön kolun ön-dış yüzündeki kaslar; ön dizi ve parmakları gerer. Aşağıda incelip uzun kirişlere dönüşerek ön dizin üstünden tırnağa kadar uzanır.",[-2.5,2.5,1.1],[[-2.62,3.06],[-2.2,3.06],[-2.27,2.3],[-2.3,1.74],[-2.52,1.74],[-2.62,2.4]],"#b23a48",[0.06,1,0],function(x,y){return ss(2.3,1.95,y)},1],
+ ["Ön kol bükücü kasları","Ön kolun arka yüzündeki kaslar; ön dizi ve parmakları büker, basarken bileği taşır. Kirişleri incik kemiğinin arkasından tırnağa iner.",[-2.0,2.5,1.0],[[-2.2,3.02],[-1.84,3.06],[-1.98,2.3],[-2.08,1.74],[-2.27,1.74],[-2.25,2.3]],"#9d4edd",[0.1,1,0],function(x,y){return ss(2.25,1.9,y)},0],
+ ["Arka bacak gerici kasları","Baldırın ön-dış yüzündeki kaslar; diz ardını büker, parmakları gerer. Kirişleri diz ardının önünden geçip tırnağa uzanır.",[2.15,2.8,1.2],[[1.56,3.14],[2.22,3.02],[2.62,2.7],[2.9,2.4],[2.62,2.22],[2.24,2.5],[1.72,2.84]],"#c9184a",[0.82,-0.57,0],function(x,y){return ss(0.75,0.4,L(x-2.9,y-2.25,0))},1],
+ ["İkiz kas ve topuk kirişi","Baldırın arkasındaki ikiz kas, kalın topuk kirişiyle (Aşil) topuk kemiğine bağlanır ve hayvanın arka yarısını taşır. Bu kirişin kopması ya da sinirinin ezilmesi ineği yere düşürür.",[2.85,2.95,1.1],[[2.28,3.04],[2.9,3.42],[3.34,2.72],[3.34,2.38],[2.96,2.42],[2.66,2.76]],"#9d0208",[0.75,-0.66,0],function(x,y){return ss(0.85,0.5,L(x-3.2,y-2.45,0))},2],
+ ["Çiğneme kası","Alt çeneyi kapatan ve geviş sırasında yana oynatan güçlü yanak kası; yüzeyi parlak kirişlerle çizgilidir. İnek günde yaklaşık 8 saat geviş getirir; gevişin azalması hastalığın ilk işaretlerindendir.",HB([-5.25,4.9,0.48]),[HB([-5.0,5.2,0]),HB([-5.42,5.14,0]),HB([-5.52,4.8,0]),HB([-5.32,4.58,0]),HB([-5.02,4.6,0])],"#e5383b",[0.4,-0.9,0],null,1],
+ ["Bükücü kirişler","İncik kemiğinin arkasından tırnağa inen kalın kirişler; ayağı büker ve bileği taşır. Tırnak uzadığında yük bu kirişlere biner ve topallık başlar.",[-2.05,1.0,0.95],[[-2.32,1.5],[-2.02,1.5],[-2.02,0.62],[-2.3,0.62]],"#f4e3c1",[0.03,1,0],null,1,[[2.98,2.0],[3.22,2.0],[3.12,0.68],[2.9,0.68]]]
 ];
-KAS.forEach(function(k,ki){var C=cok(k[3]),f=kasF(C,0.055,k[0]==="Bükücü kirişler"?0.02:[0.05,0.085,0.065][ki%3],[0,0.024,0.012][ki%3]),kutu=kasK(C),sdf=f,o;
- if(k[6]){var C2=cok(k[6]),f2=kasF(C2,0.03,0.02),k2=kasK(C2);sdf=function(x,y,z){return x<0.5?f(x,y,z):f2(x,y,z)};kutu=[[kutu[0][0],Math.min(kutu[0][1],k2[0][1]),-1.2],[k2[1][0],Math.max(kutu[1][1],k2[1][1]),1.2]]}
- o={ad:k[0],ac:k[1],et:k[2],kat:1,kutu:kutu,h:0.045,guv:1.4,sdf:sdf,renk:k[0]==="Bükücü kirişler"?"#e9dcc6":KR,ogret:k[4],doku:k[0]==="Bükücü kirişler"?"parlak":"kas",olcek:k[0]==="Bükücü kirişler"?5:19,derin:k[0]==="Bükücü kirişler"?.1:.32,puruz:.4,renk2:"#e6d8c2",doku2:"kas",olcek2:19,derin2:.15};
- if(k[5])o.icMi=k[5];P(o,IK)});
+KAS.forEach(function(k,ki){var kir=k[0]==="Bükücü kirişler",C=cok(k[3]),kf=k[6],lv=k[7],f=kasF(C,0.05+0.012*lv,kir?0.02:[0.075,0.1,0.12][lv]+0.012*(ki%3),0.022*lv,kf),kutu=kasK(C),sdf=f,o;
+ if(k[8]){var C2=cok(k[8]),f2=kasF(C2,0.05,0.02,0.02),k2=kasK(C2);sdf=function(x,y,z){return x<0.5?f(x,y,z):f2(x,y,z)};kutu=[[kutu[0][0],Math.min(kutu[0][1],k2[0][1]),-1.2],[k2[1][0],Math.max(kutu[1][1],k2[1][1]),1.2]]}
+ o={ad:k[0],ac:k[1],et:k[2],kat:1,kutu:kutu,h:0.045,guv:1.4,sdf:sdf,renk:kir?"#e6dac4":KRN[ki%KRN.length],ogret:k[4],doku:"kas",olcek:11,derin:kir?.25:.5,puruz:.4,islak:kir?.8:.6,benek:.45,renk2:"#cfae9c",doku2:"kas",olcek2:11,derin2:.35,islak2:.9};
+ if(typeof k[5]==="function")o.yonF=k[5];else o.yon=k[5];
+ if(kf)o.icMi=function(x,y,z){var w=kf(x,y,z);return w<=0.02?0:kis(w*1.1+0.75*(Q.fbm(x*4+1,y*13,z*4,2)-0.5),0,1)};
+ if(kir)o.icMi=null;P(o)});
 /* ---- iskelet ---- */
 KP({ad:"Kafatası",ac:"Beyni, gözleri ve burun boşluğunu koruyan kemik kutu; üst çenede ön diş yoktur, inek otu alt ön dişleriyle sert damak yastığı arasında koparır. Boynuzun kemik özü alın kemiğinden çıkar ve içi alın boşluğuyla bağlantılıdır.",et:HB([-5.5,5.55,0.3]),
  kutu:HBk([-6.6,4.1,-1.2],[-4.65,6.3,1.2]),h:0.032,sdf:bas(kafa),icMi:bas(function(x,y,z){return disU(x,y,ab(z))<0.012?1:0}),renk2:"#f6f1e4",doku2:"duz"});
@@ -372,6 +390,14 @@ P({ad:"Atardamarlar (aort)",kat:2,ac:"Kalpten çıkan temiz kanı vücuda dağı
 P({ad:"Toplardamarlar ve süt damarı",kat:2,ac:"Kirli kanı kalbe geri getiren damarlar: arkadan ve önden gelen iki ana toplardamar, boyundaki şah damarı ve memeden çıkıp karın altında öne uzanan kıvrımlı süt damarı. Şah damarından kan alınır ve damar içi sıvı verilir.",et:[0.2,2.55,0.6],kutu:[[-5.05,2.3,-0.65],[2.0,5.15,0.65]],h:0.032,
  sdf:function(x,y,z){var za=ab(z);return Math.min(TD(TD1,x,y,z),TD(TD2,x,y,z),TD(TD3,x,y,za),TD(TD4,x,y,za))},renk:"#34558b",ogret:"#3a6ea5",doku:"parlak",olcek:4,derin:.08,puruz:.3},IO);
 
+/* sıra: art arda gelen parçalar hep ortak bir katman paylaşır (gölge kuralı buna dayanır) */
+function ks(p){var k=[].concat(p.kat);return k.length===3?3:k.length===2?1:k[0]===0?0:k[0]===1?2:4}
+PAR=PAR.map(function(p,n){return [p,n]}).sort(function(a,b){return ks(a[0])-ks(b[0])||a[1]-b[1]}).map(function(a){return a[0]});
+/* gölge: bir parçanın gölgesi hazırlanırken yalnız aynı katmanı paylaşan parçalar "yakın" sayılır (deri kasları, kaslar kemikleri karartmaz).
+   Motor her köşede önce komşu alanları, sonra parçanın icMi işlevini çağırır; etkin katman oradan izlenir. */
+var AKT=null;
+PAR.forEach(function(p){var f=p.sdf,m=p.icMi,K=[].concat(p.kat),gz=p.ic&&p.aoIc===0;p.sdf=function(x,y,z){if(AKT&&AKT!==K){for(var a=0;a<K.length;a++)if(AKT.indexOf(K[a])>=0)return f(x,y,z);return 9}return f(x,y,z)};
+ p.icMi=function(x,y,z){AKT=K;return m?m(x,y,z):0};if(gz){p.ic=1;p.aoIc=0}else{p.ic=0;p.aoIc=1}});
 window.sg3Model("inek",{gercekci:true,katli:true,ad:"Bütün inek",hedef:[-1.55,3.1,0],uzak:21.5,yaw:0.16,pitch:0.07,kesZ:0,h:0.05,ao:0.4,guv:1.5,deriD:deri,
  bakis:YENI?[{ad:"Dış görünüş",kat:0,yaw:0.16,pitch:0.07},{ad:"Kaslar",kat:1,yaw:0.16,pitch:0.07},{ad:"İskelet",kat:2,yaw:0.16,pitch:0.07},{ad:"İç organlar",kat:2,kes:true,yaw:0.16,pitch:0.07}]
   :[{ad:"Dış görünüş",yaw:0.16,pitch:0.07},{ad:"İskelet ve organlar",kes:true,yaw:0.16,pitch:0.07}],
