@@ -8,8 +8,10 @@ function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"
 function oku(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
 var SS=oku("saglik-v1");if(!SS||typeof SS!=="object"||Array.isArray(SS))SS={};
 if(!Array.isArray(SS.asi))SS.asi=[];if(!Array.isArray(SS.defter))SS.defter=[];
+/* V270: bozuk (boş ya da grubu tanınmayan) kayıt ekranı boşaltmasın; kayıt silinmez, yalnız çizilmez */
+function sgSaglam(L,asi){return L.filter(function(x){return x&&typeof x==="object"&&(!asi||(window.SG_ASI&&window.SG_ASI[x.grup]))})}
 function save(){try{localStorage.setItem("saglik-v1",JSON.stringify(SS));return true}catch(e){try{alert("Kayıt yapılamadı: telefonun depolama alanı dolu olabilir.")}catch(x){}return false}}
-function yeniId(L){var m=0;L.forEach(function(x){if(+x.id>m)m=+x.id});return m+1}
+function yeniId(L){var m=0;L.forEach(function(x){if(x&&+x.id>m)m=+x.id});return m+1}
 
 /* ---------- tarih ---------- */
 function iki(n){return (n<10?"0":"")+n}
@@ -57,8 +59,8 @@ function sgYog(v){var t=String(v==null?"":v).trim(),o={mg:NaN,pct:NaN,hata:false
  var yz=/%/.test(t),n=sgNum(t.replace(/%/g,"").replace(/mg\s*\/\s*ml/i,""));
  if(yz){if(!(n>0)||n>100){o.hata=true;return o}o.pct=n;o.mg=n*10;return o}
  if(!(n>0)||n>YOGMAX){o.hata=true;return o}o.mg=n;return o}
-function sgDozHesap(d,kg,yog,pct){if(!d||!d.h||!(kg>=KGMIN)||kg>KGMAX||!isFinite(kg)||sgDozNeden(d,kg))return [];var V=Array.isArray(d.h)?d.h:[d.h],out=[];
- V.forEach(function(h){var o={ad:h.ad||"",br:h.br,uy:[]};
+function sgDozHesap(d,kg,yog0,pct){if(!d||!d.h||!(kg>=KGMIN)||kg>KGMAX||!isFinite(kg)||sgDozNeden(d,kg))return [];var V=Array.isArray(d.h)?d.h:[d.h],out=[];
+ V.forEach(function(h,hi){var yog=Array.isArray(yog0)?yog0[hi]:yog0,o={ad:h.ad||"",br:h.br,uy:[]};
   if(h.pct){if(!(pct>0)||pct>15)return;o.a=o.b=kg*pct/100;o.txt=sgF(o.a)+" litre"}
   else{o.a=kg*h.a;o.b=kg*h.b;var ar=function(x,y){return x===y?sgF(x):sgF(x)+"–"+sgF(y)};
    if(h.br==="ml"){o.txt=ar(o.a,o.b)+" ml"+(o.a>=1000?" ("+ar(o.a/1000,o.b/1000)+" litre)":"")}
@@ -83,7 +85,7 @@ function sgArinma(r,bugun){bugun=bugun||sgBugun();var o={};[["sut","sutG"],["et"
 function sgArGun(v){var t=String(v==null?"":v).trim().toLocaleLowerCase("tr").replace(/\s+/g," ");if(!t)return {g:0,hata:false,yuv:false};
  var m=/^(\d+(?:[.,]\d+)?) ?(gün|gun|g|saat|sa|s)?\.?$/.exec(t);if(!m)return {g:0,hata:true,yuv:false};
  var n=parseFloat(m[1].replace(",","."));if(m[2]&&m[2].charAt(0)==="s")n=n/24;var g=Math.ceil(n-1e-9);if(!(g>=0)||g>999)return {g:0,hata:true,yuv:false};return {g:g,hata:false,yuv:g!==n}}
-function sgAktif(bugun){var L=[];SS.defter.forEach(function(r){var a=sgArinma(r,bugun);if((a.sut&&a.sut.aktif)||(a.et&&a.et.aktif))L.push({r:r,a:a})});return L}
+function sgAktif(bugun){var L=[];sgSaglam(SS.defter).forEach(function(r){var a=sgArinma(r,bugun);if((a.sut&&a.sut.aktif)||(a.et&&a.et.aktif))L.push({r:r,a:a})});return L}
 
 /* ---------- görünüm ---------- */
 var G4=["buzagi","duve","besi","sut"],GAD=window.SG_GRUP;
@@ -103,7 +105,7 @@ function hayvanForm(){var a=U.hDuz!=null?bul(U.hDuz,SS.asi):null,g=U.asiFG||U.as
  return '<form id="sgHF" class="frm" autocomplete="off" novalidate>'+(a?'<h3>Hayvanı düzenle</h3><p class="mu sm">Adı ya da tarihleri değiştirin, eksik tarihi ekleyin. İşaretlediğiniz aşılar silinmez.</p>':"")
   +'<label>Hayvanın adı ya da küpe numarası<input type="text" id="hfAd" maxlength="40" value="'+esc(a?a.ad:"")+'"></label>'
   +'<label>Grup<select id="hfG">'+G4.map(function(k){return '<option value="'+k+'"'+(k===g?" selected":"")+">"+esc(GAD[k])+"</option>"}).join("")+"</select></label>"
-  +(g==="buzagi"||g==="duve"?'<label>Cinsiyet<select id="hfS"><option value="d">Dişi</option><option value="e"'+(a&&a.sex==="e"?" selected":"")+'>Erkek</option></select></label>':"")
+  +(g==="buzagi"?'<label>Cinsiyet<select id="hfS"><option value="d">Dişi</option><option value="e"'+(a&&a.sex==="e"?" selected":"")+'>Erkek</option></select></label>':"")
   +G.tarih.map(function(t){return "<label>"+TAD[t]+(g==="duve"&&t==="calv"?" (biliniyorsa)":"")+'<input type="date" id="hf_'+t+'"'+(t==="calv"?"":' max="'+B+'"')+' value="'+esc(a&&a[t]||"")+'"></label>'}).join("")
   +'<div class="bt2"><button type="submit" class="btn">'+(a?"Kaydet":"Takvimi oluştur")+'</button><button type="button" class="btn l" data-hfx="1">Vazgeç</button></div></form>'}
 function hayvanKart(a){var P=sgPlan(a),say={};P.forEach(function(o){say[o.durum]=(say[o.durum]||0)+1});
@@ -127,7 +129,7 @@ function asiCiz(){var g=U.asiG,G=window.SG_ASI[g],R=G.satir.filter(function(r){r
   +'<details class="dt kt" id="sgKural"><summary>Aşı uygulama kuralları</summary>'+ul(window.SG_ASI_KURAL)+"</details>"
   +'<h2 id="sgKT">Kişisel aşı takvimi</h2><p class="mu sm">Hayvanın tarihini girin; aşı günleri hesaplansın. Yapılan aşıyı işaretleyin.</p>'
   +(U.asiF?hayvanForm():'<button type="button" class="btn" data-hfa="1">Hayvan ekle</button>')
-  +'<div id="sgHL">'+(SS.asi.length?SS.asi.map(hayvanKart).join(""):'<p class="mu">Henüz hayvan eklenmedi.</p>')+"</div>"
+  +'<div id="sgHL">'+(sgSaglam(SS.asi,1).length?sgSaglam(SS.asi,1).map(hayvanKart).join(""):'<p class="mu">Henüz hayvan eklenmedi.</p>')+"</div>"
   +'<p class="vu">'+VET+"</p>";fIlk()}
 
 /* Hastalıklar */
@@ -142,7 +144,7 @@ function dozKutu(k){var L=(window.SG_DZ[k]||[]).map(function(id){return window.S
    +'<div class="dzo" data-dzout="'+k+'" role="status"><span class="mu">Ağırlığı yazınca toplam miktar hesaplanır.</span></div>'
    /* her ilacın kendi satırı ve KENDİ yoğunluk kutusu: bir ürünün yoğunluğu başka ilacın ml hesabına karışmaz */
    +HL.map(function(d){return '<div class="dzr" data-dzr="'+k+"|"+d.id+'"><b>'+esc(d.etken)+'</b><div class="dzs" data-dzo="'+k+"|"+d.id+'"></div>'
-     +(dzMg(d)?'<label>Bu ürünün yoğunluğu (mg/ml ya da %) — isteğe bağlı, prospektüsten<input type="text" inputmode="decimal" data-dzyog="'+k+"|"+d.id+'" maxlength="12" placeholder="örnek: 100 ya da %10"></label>':d.kati?'<small class="mu">Katı (toz) madde: tartıyla ölçülür, ml hesaplanmaz.</small>':"")+"</div>"}).join("")
+     +(dzMg(d)&&d.ayri&&Array.isArray(d.h)?d.h.map(function(h,i){return h.br==="mg"?'<label>«'+esc(h.ad)+'» ürününün yoğunluğu (mg/ml ya da %) — isteğe bağlı, prospektüsten<input type="text" inputmode="decimal" data-dzyog="'+k+"|"+d.id+(i?"|"+i:"")+'" maxlength="12" placeholder="örnek: 100 ya da %10"></label>':""}).join("")+'<small class="mu">Bu ilacın ürünleri farklı yoğunluktadır; her ürünün yoğunluğu ayrı yazılır.</small>':dzMg(d)?'<label>Bu ürünün yoğunluğu (mg/ml ya da %) — isteğe bağlı, prospektüsten<input type="text" inputmode="decimal" data-dzyog="'+k+"|"+d.id+'" maxlength="12" placeholder="örnek: 100 ya da %10"></label>':d.kati?'<small class="mu">Katı (toz) madde: tartıyla ölçülür, ml hesaplanmaz.</small>':"")+"</div>"}).join("")
    +(HL.some(dzMg)?'<p class="mu sm">Yoğunluk her ilaç için ayrı yazılır; ml sonucu yalnız o ürün için geçerlidir. Etikette yüzde yazıyorsa: %10 = 100 mg/ml (%1 = 10 mg/ml).</p>':"")
    +'<p class="mu sm">Hesap yalnız yukarıdaki sayıların çarpımıdır; uygulanacak miktarı veteriner hekim belirler.</p></div>':"")
   +"</div>"}
@@ -150,9 +152,10 @@ function dozYaz(k){k=String(k).split("|")[0];var kgEl=document.querySelector('[d
  var pEl=document.querySelector('[data-dzpct="'+k+'"]'),kg=sgNum(kgEl.value),pct=pEl?sgNum(pEl.value):NaN,bos=!String(kgEl.value).trim(),gec=!bos&&kg>=KGMIN&&kg<=KGMAX;
  out.innerHTML=bos?'<span class="mu">Ağırlığı yazınca toplam miktar hesaplanır.</span>':!gec?'<span class="wa">Ağırlığı kilogram olarak yazın ('+KGMIN+"–"+KGMAX+").</span>":"<div>"+esc(String(Math.round(kg*10)/10).replace(".",","))+" kg için:</div>";
  (window.SG_DZ[k]||[]).forEach(function(id){var d=window.SG_DOZ[id],el=document.querySelector('[data-dzo="'+k+"|"+id+'"]');if(!d||!d.h||!el)return;if(!gec){el.innerHTML="";return}
-  var yEl=document.querySelector('[data-dzyog="'+k+"|"+id+'"]'),Y=sgYog(yEl?yEl.value:""),nd=sgDozNeden(d,kg);
+  var yEl=document.querySelector('[data-dzyog="'+k+"|"+id+'"]'),Y=sgYog(yEl?yEl.value:""),nd=sgDozNeden(d,kg),YM=Y.mg;
+  if(d.ayri&&Array.isArray(d.h)){YM=d.h.map(function(h,i){var e=i?document.querySelector('[data-dzyog="'+k+"|"+id+"|"+i+'"]'):yEl,y=sgYog(e?e.value:"");if(y.hata)Y={hata:true};return y.mg});if(!Y.hata)Y={}}
   if(nd){el.innerHTML='<span class="wa">'+esc(nd)+"</span>";return}
-  var R=sgDozHesap(d,kg,Y.mg,pct),uy=[];
+  var R=sgDozHesap(d,kg,YM,pct),uy=[];
   var H=R.map(function(o){o.uy.forEach(function(u){if(uy.indexOf(u)<0)uy.push(u)});return "<li>"+(o.ad?esc(o.ad)+": ":"")+esc(o.txt)+"</li>"});
   el.innerHTML=(H.length?"<ul>"+H.join("")+"</ul>":"")
    +(Y.hata?'<span class="wa">Yoğunluğu mg/ml olarak (örnek: 100) ya da yüzde olarak (örnek: %10) yazın; ml hesaplanmadı.</span>':Y.pct>0?'<small class="mu">%'+esc(sgF(Y.pct))+" = "+esc(sgF(Y.mg))+" mg/ml olarak hesaplandı.</small>":"")
@@ -170,7 +173,9 @@ function sgKart(h){var dz=dozKutu(h.k);
   +(h.zo?'<p class="zo"><b>İnsan sağlığı:</b> '+esc(h.zo)+"</p>":"")
   +'<p class="ar"><b>Süt ve et arınma süresi:</b> '+esc(h.ar||"İlaç kullanıldıysa sütü satmadan ve hayvanı kesime göndermeden önce ürünün prospektüsündeki arınma süresine uyun; tarihi Sağlık defterine yazın.")+"</p>"
   +'<p class="ks">Kaynak: '+esc(h.s)+'</p><p class="vu">'+VET+"</p>"}
-function hasListe(){var a=norm(U.ara).trim(),L=window.SG_H.filter(function(h){if(U.hasG!=="hepsi"&&h.g.indexOf(U.hasG)<0)return false;if(!a)return true;return norm(h.n+" "+h.nd+" "+(h.be||[]).join(" ")+" "+(h.bi||[]).join(" ")).indexOf(a)>=0});
+/* V270: arama kartın bütün yazılarına bakar (nedenler, testler, tedavi başlıkları, aşı adları); kelimeler ayrı ayrı aranır */
+var HM={};function hasMetin(h){if(HM[h.k])return HM[h.k];var p=[];(function g(x,d){if(typeof x==="string")p.push(x);else if(x&&typeof x==="object"&&d<5)Object.keys(x).forEach(function(k){if(k!=="k"&&k!=="g"&&k!=="s")g(x[k],d+1)})})(h,0);return HM[h.k]=norm(p.join(" "))}
+function hasListe(){var a=norm(U.ara).trim(),L=window.SG_H.filter(function(h){if(U.hasG!=="hepsi"&&h.g.indexOf(U.hasG)<0)return false;if(!a)return true;var m=hasMetin(h);return a.split(/\s+/).every(function(w){return m.indexOf(w)>=0||m.replace(/[. ]/g,"").indexOf(w.replace(/\./g,""))>=0})});
  if(!a)return L;/* adı uyanlar üstte */var ad=function(h){return norm(h.n).indexOf(a)>=0?0:1};return L.map(function(h,i){return [h,i]}).sort(function(x,y){return ad(x[0])-ad(y[0])||x[1]-y[1]}).map(function(x){return x[0]})}
 function hasCiz(){var L=hasListe();
  $("sgHasL").innerHTML='<p class="mu sm" id="sgHasN">'+L.length+" hastalık</p>"+(L.length?L.map(function(h){return '<details class="hc" data-hk="'+h.k+'"><summary><span class="hn">'+esc(h.n)+"</span>"+(h.ih?'<span class="rz ih">İhbarı mecburi</span>':"")+'<span class="hg">'+(h.g.length===4?"Tüm gruplar":G4.filter(function(g){return h.g.indexOf(g)>=0}).map(function(g){return GAD[g]==="Süt hayvanı"?"Süt":GAD[g]}).join(" · "))+'</span></summary><div class="hb" data-hb="'+h.k+'"></div></details>'}).join(""):'<p class="mu">Aramanıza uyan hastalık bulunamadı.</p>')}
@@ -184,7 +189,7 @@ function belCiz(){var sec=Object.keys(U.bel).filter(function(k){return U.bel[k]}
   +'<h3 class="oh">Hayvan grubu</h3>'+chips("belg",U.belG,GL)+'<h3 class="oh">Belirtiler</h3><div class="chs bl">'+Object.keys(window.SG_B).map(function(k){return '<button type="button" class="ch'+(U.bel[k]?" on":"")+'" data-bel="'+k+'" aria-pressed="'+!!U.bel[k]+'">'+esc(window.SG_B[k])+"</button>"}).join("")+"</div>"
   +(sec.length?'<button type="button" class="btn l" data-belx="1">Seçimi temizle</button>':"")
   +'<h3 class="oh" id="sgBelH">Olası hastalıklar</h3><div id="sgBelS">'+(!sec.length?'<p class="mu">Belirti işaretleyince sonuçlar burada görünür.</p>':!L.length?'<p class="mu">Bu belirtilere uyan kayıt bulunamadı. Veteriner hekiminize danışın.</p>':
-   L.slice(0,12).map(function(x){var y=Math.round(100*x.puan/ust);return '<button type="button" class="bs" data-ac="'+x.h.k+'"><span class="bn">'+esc(x.h.n)+(x.h.ih?' <span class="rz ih">İhbarı mecburi</span>':"")+'</span><span class="bb"><i style="width:'+y+'%"></i></span><span class="mu sm">'+(sec.length>1?sec.length+" belirtiden "+x.es.length+" tanesi uyuyor: ":"")+esc(x.es.map(function(b){return window.SG_B[b].split(",")[0].split(" (")[0].toLocaleLowerCase("tr")}).join(", "))+"</span></button>"}).join(""))
+   (L.length>12?'<p class="mu sm" id="sgBelC">'+L.length+" hastalık uyuyor; en olası 12 tanesi gösteriliyor. Daha çok belirti işaretlerseniz liste daralır.</p>":"")+L.slice(0,12).map(function(x){var y=Math.round(100*x.puan/ust);return '<button type="button" class="bs" data-ac="'+x.h.k+'"><span class="bn">'+esc(x.h.n)+(x.h.ih?' <span class="rz ih">İhbarı mecburi</span>':"")+'</span><span class="bb"><i style="width:'+y+'%"></i></span><span class="mu sm">'+(sec.length>1?sec.length+" belirtiden "+x.es.length+" tanesi uyuyor: ":"")+esc(x.es.map(function(b){return window.SG_B[b].split(",")[0].split(" (")[0].toLocaleLowerCase("tr")}).join(", "))+"</span></button>"}).join(""))
   +"</div>"+'<p class="vu">'+VET+"</p>"}
 
 /* Acil */
@@ -196,7 +201,10 @@ function acilCiz(){var N=window.SG_NORMAL;
 
 /* Defter */
 function bantCiz(){var L=sgAktif(),el=$("sgBant");if(!L.length){el.innerHTML="";el.hidden=true;return}el.hidden=false;
- el.innerHTML="<b>Arınma sürüyor</b>"+L.map(function(x){var p=[];if(x.a.sut&&x.a.sut.aktif)p.push("sütü satmayın ("+sgTr(x.a.sut.bit)+" dahil)");if(x.a.et&&x.a.et.aktif)p.push("kesime göndermeyin ("+sgTr(x.a.et.bit)+" dahil)");return "<div><b>"+esc(x.r.hayvan||"Hayvan")+":</b> "+p.join("; ")+"</div>"}).join("")}
+ /* V270: hayvan başına tek satır (en geç biten tarih); üçten fazlası açılır listede */
+ var H={},S=[];L.forEach(function(x){var ad=x.r.hayvan||"Hayvan",an=ad.toLocaleLowerCase("tr"),o=H[an];if(!o){o=H[an]={ad:ad,sut:"",et:""};S.push(o)}if(x.a.sut&&x.a.sut.aktif&&x.a.sut.bit>o.sut)o.sut=x.a.sut.bit;if(x.a.et&&x.a.et.aktif&&x.a.et.bit>o.et)o.et=x.a.et.bit});
+ var sat=function(o){var p=[];if(o.sut)p.push("sütü satmayın ("+sgTr(o.sut)+" dahil)");if(o.et)p.push("kesime göndermeyin ("+sgTr(o.et)+" dahil)");return "<div><b>"+esc(o.ad)+":</b> "+p.join("; ")+"</div>"};
+ el.innerHTML="<b>Arınma sürüyor"+(S.length>1?" ("+S.length+" hayvan)":"")+"</b>"+S.slice(0,3).map(sat).join("")+(S.length>3?'<details class="bnd"><summary>'+(S.length-3)+" hayvan daha</summary>"+S.slice(3).map(sat).join("")+"</details>":"")}
 function defForm(r){r=r||{t:sgBugun()};var inp=function(id,et,v,ek){return "<label>"+et+'<input id="'+id+'" value="'+esc(v==null?"":v)+'" '+(ek||'type="text" maxlength="200"')+"></label>"};
  return '<form id="sgDF" class="frm" autocomplete="off" novalidate>'+inp("dfT","Tarih (birkaç gün süren tedavide SON uygulama günü; arınma süresi bu günden sayılır)",r.t,'type="date" max="'+sgBugun()+'"')+inp("dfH","Hayvan (ad ya da küpe numarası)",r.hayvan,'type="text" maxlength="40"')+inp("dfS","Sorun / hastalık",r.sorun)+inp("dfU","Yapılan uygulama (ilaç, işlem)",r.uyg)+inp("dfK","Kim uyguladı",r.kim,'type="text" maxlength="60"')
   +'<div class="g2">'+inp("dfSG","Süt arınma (gün)",r.sutG||"",'type="text" inputmode="decimal" maxlength="12"')+inp("dfEG","Et arınma (gün)",r.etG||"",'type="text" inputmode="decimal" maxlength="12"')+"</div>"
@@ -205,10 +213,11 @@ function defForm(r){r=r||{t:sgBugun()};var inp=function(id,et,v,ek){return "<lab
 function defSatir(r){var a=sgArinma(r),ar=[];if(a.sut)ar.push('<span class="dr '+(a.sut.aktif?"gecikti":"yapildi")+'">Süt: '+sgTr(a.sut.bit)+(a.sut.aktif?" dahil satmayın":" bitti")+"</span>");if(a.et)ar.push('<span class="dr '+(a.et.aktif?"gecikti":"yapildi")+'">Et: '+sgTr(a.et.bit)+(a.et.aktif?" dahil kesmeyin":" bitti")+"</span>");
  return '<div class="df" data-did="'+r.id+'"><div class="dft"><b>'+esc(sgTr(r.t))+"</b> · <b>"+esc(r.hayvan||"—")+"</b></div>"+(r.sorun?"<div>"+esc(r.sorun)+"</div>":"")+(r.uyg?'<div><span class="mu">Uygulama:</span> '+esc(r.uyg)+"</div>":"")+(r.kim?'<div><span class="mu">Uygulayan:</span> '+esc(r.kim)+"</div>":"")+(ar.length?'<div class="dfa">'+ar.join(" ")+"</div>":"")+(r.not?'<div class="mu">'+esc(r.not)+"</div>":"")
   +'<div class="bt2"><button type="button" class="btn l kb" data-ddz="'+r.id+'">Düzenle</button><button type="button" class="btn l kb bad" data-dsil="'+r.id+'">Sil</button></div></div>'}
-function defListe(){return SS.defter.filter(function(r){return !U.defH||(r.hayvan||"")===U.defH}).sort(function(x,y){return x.t<y.t?1:x.t>y.t?-1:y.id-x.id})}
+function dfAn(x){return String(x||"").toLocaleLowerCase("tr")}
+function defListe(){return sgSaglam(SS.defter).filter(function(r){return !U.defH||dfAn(r.hayvan)===dfAn(U.defH)}).sort(function(x,y){return x.t<y.t?1:x.t>y.t?-1:y.id-x.id})}
 function sgDefMetin(L){var S=["Sağlık defteri"+(U.defH?" — "+U.defH:"")];(L||defListe()).forEach(function(r){var a=sgArinma(r),p=[sgTr(r.t)+" · "+(r.hayvan||"—")];if(r.sorun)p.push("Sorun: "+r.sorun);if(r.uyg)p.push("Uygulama: "+r.uyg);if(r.kim)p.push("Uygulayan: "+r.kim);if(a.sut)p.push("Süt arınma bitişi: "+sgTr(a.sut.bit));if(a.et)p.push("Et arınma bitişi: "+sgTr(a.et.bit));if(r.not)p.push("Not: "+r.not);S.push("");S.push(p.join("\n"))});return S.join("\n")}
-function defCiz(){var H={},L;SS.defter.forEach(function(r){if(r.hayvan)H[r.hayvan]=1});var hs=Object.keys(H).sort(function(a,b){return a.localeCompare(b,"tr")});if(U.defH&&!H[U.defH])U.defH="";L=defListe();
- var duz=U.defD!=null?SS.defter.filter(function(r){return r.id===U.defD})[0]:null;
+function defCiz(){var H={},L;sgSaglam(SS.defter).forEach(function(r){if(r.hayvan&&!H[dfAn(r.hayvan)])H[dfAn(r.hayvan)]=r.hayvan});var hs=Object.keys(H).map(function(k){return H[k]}).sort(function(a,b){return a.localeCompare(b,"tr")});if(U.defH&&!H[dfAn(U.defH)])U.defH="";else if(U.defH)U.defH=H[dfAn(U.defH)];L=defListe();
+ var duz=U.defD!=null?SS.defter.filter(function(r){return r&&r.id===U.defD})[0]:null;
  $("t-def").innerHTML='<h2>Sağlık defteri</h2><p class="mu sm">Yapılan her tedaviyi yazın. Arınma gün sayısını girerseniz sütün satılabileceği ve hayvanın kesilebileceği tarih hesaplanır.</p>'
   +(U.defD!=null?defForm(duz):'<button type="button" class="btn" data-dfa="1">Yeni kayıt</button>')
   +(hs.length>1?'<label class="sr">Hayvana göre süz<select id="sgDefH"><option value="">Tüm hayvanlar</option>'+hs.map(function(h){return '<option value="'+esc(h)+'"'+(h===U.defH?" selected":"")+">"+esc(h)+"</option>"}).join("")+"</select></label>":"")
@@ -300,10 +309,10 @@ function sgPaylas(txt){window._sgSonPaylas=txt;try{if(navigator.share){navigator
  sgMsg("Bu tarayıcı paylaşmayı desteklemiyor.")}
 
 /* ---------- olaylar ---------- */
-function bul(id,L){return L.filter(function(x){return String(x.id)===String(id)})[0]}
+function bul(id,L){return L.filter(function(x){return x&&String(x.id)===String(id)})[0]}
 document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("button,[data-tab]"):null;if(!t)return;var g=function(a){return t.getAttribute(a)},v;
  if((v=g("data-tab"))){if(v!==U.tab&&fAcik()){if(fKirli()&&!confirm(KIRLI))return;fKapat()}sgTab(v);try{window.scrollTo(0,0)}catch(x){}return}
- if((v=g("data-asig"))){U.asiG=v;U.asiF=false;asiCiz();return}
+ if((v=g("data-asig"))){if(fAcik()){if(fKirli()&&!confirm(KIRLI))return;fKapat()}U.asiG=v;U.asiF=false;asiCiz();return}
  if((v=g("data-anag"))){U.anaG=v;anaCiz();return}
  if((v=g("data-ank"))){anAc(v,true);return}
  if((v=g("data-anh"))){sgAc(v);try{window.scrollTo(0,0);document.querySelector('[data-hk="'+v+'"]').scrollIntoView({block:"start"})}catch(x){}return}
@@ -312,31 +321,33 @@ document.addEventListener("click",function(e){var t=e.target.closest?e.target.cl
  if(g("data-hfx")){U.asiF=false;U.hDuz=null;asiCiz();return}
  /* V255: "Yapıldı" önce günü sorar (varsayılan bugün); "Geri al" kayıtlı günü silmeden önce onay ister */
  if((v=g("data-yap"))){var p=v.split("|"),a=bul(p[0],SS.asi);if(!a)return;a.done=a.done||{};U.acik=a.id;
-  if(a.done[p[1]]){var sat=sgPlan(a).filter(function(o){return o.key===p[1]})[0];if(!confirm('"'+(a.ad||"Hayvan")+'" — '+(sat?sat.ad+(sat.l?" ("+sat.l+")":""):"aşı")+": "+sgTr(a.done[p[1]])+' tarihli "yapıldı" kaydı silinsin mi?'))return;delete a.done[p[1]];U.yapAc=null;save();asiCiz();return}
-  U.yapAc=U.yapAc===v?null:v;asiCiz();var yt=$("ytT");if(yt)try{yt.focus();yt.scrollIntoView({block:"nearest"})}catch(x){}return}
+  if(a.done[p[1]]){var sat=sgPlan(a).filter(function(o){return o.key===p[1]})[0];if(!confirm('"'+(a.ad||"Hayvan")+'" — '+(sat?sat.ad+(sat.l?" ("+sat.l+")":""):"aşı")+": "+sgTr(a.done[p[1]])+' tarihli "yapıldı" kaydı silinsin mi?'))return;delete a.done[p[1]];U.yapAc=null;save();fKoru(asiCiz);return}
+  U.yapAc=U.yapAc===v?null:v;fKoru(asiCiz,"ytT");var yt=$("ytT");if(yt)try{yt.focus();yt.scrollIntoView({block:"nearest"})}catch(x){}return}
  if((v=g("data-ytk"))){p=v.split("|");a=bul(p[0],SS.asi);var yv=$("ytT")?$("ytT").value:"",B=sgBugun();if(!a)return;
   if(!sgD(yv)){sgMsg("Aşının yapıldığı günü seçin.");return}if(yv>B){sgMsg("Aşının yapıldığı gün bugünden sonra olamaz.");return}
   var ilkT=a.dob||a.entry;if(ilkT&&yv<ilkT){sgMsg("Aşının yapıldığı gün "+(a.dob?"doğum":"besiye giriş")+" tarihinden önce olamaz.");return}
-  a.done=a.done||{};a.done[p[1]]=yv;U.yapAc=null;U.acik=a.id;save();asiCiz();return}
- if(g("data-ytx")){U.yapAc=null;asiCiz();return}
+  var pk=p[1].split(":"),onk=+pk[1]>0?a.done&&a.done[pk[0]+":"+(+pk[1]-1)]:"";if(onk&&yv<onk){sgMsg("Bu doz, önceki dozun yapıldığı günden ("+sgTr(onk)+") önce olamaz.");return}
+  a.done=a.done||{};a.done[p[1]]=yv;U.yapAc=null;U.acik=a.id;save();fKoru(asiCiz,"ytT");return}
+ if(g("data-ytx")){U.yapAc=null;fKoru(asiCiz,"ytT");return}
  if((v=g("data-hsil"))){a=bul(v,SS.asi);if(!a||!confirm('"'+(a.ad||"Hayvan")+'" ve aşı işaretleri silinsin mi?'))return;SS.asi=SS.asi.filter(function(x){return x!==a});save();asiCiz();return}
  if((v=g("data-hpay"))){a=bul(v,SS.asi);if(a)sgPaylas(sgPlanMetin(a));return}
  if((v=g("data-hasg"))){U.hasG=v;hasTam();return}
  if((v=g("data-belg"))){U.belG=v;belCiz();return}
- if((v=g("data-bel"))){U.bel[v]=!U.bel[v];var y=window.scrollY;belCiz();try{window.scrollTo(0,y)}catch(x){}return}
+ if((v=g("data-bel"))){U.bel[v]=!U.bel[v];var y=window.scrollY;belCiz();try{window.scrollTo(0,y)}catch(x){}
+  var bh=$("sgBelH");if(bh&&U.bel[v]&&bh.getBoundingClientRect().top>window.innerHeight-40){var bn=sgBul(Object.keys(U.bel).filter(function(k){return U.bel[k]}),U.belG).length;sgMsg(bn?bn+" olası hastalık bulundu; sayfanın altında listeleniyor.":"Bu belirtilere uyan kayıt yok.")}return}
  if(g("data-belx")){U.bel={};belCiz();return}
  if((v=g("data-ac"))){sgAc(v);return}
  if(g("data-dfa")){U.defD=0;defCiz();return}
  if(g("data-dfx")){U.defD=null;defCiz();return}
- if((v=g("data-ddz"))){U.defD=+v;defCiz();try{$("sgDF").scrollIntoView({block:"start"})}catch(x){}return}
- if((v=g("data-dsil"))){var r=bul(v,SS.defter);if(!r||!confirm(sgTr(r.t)+" tarihli "+(r.hayvan||"")+" kaydı silinsin mi?"))return;SS.defter=SS.defter.filter(function(x){return x!==r});if(U.defD===r.id)U.defD=null;save();defCiz();return}
+ if((v=g("data-ddz"))){if(U.defD!==+v&&fAcik()&&fKirli()&&!confirm(KIRLI))return;U.defD=+v;defCiz();try{$("sgDF").scrollIntoView({block:"start"})}catch(x){}return}
+ if((v=g("data-dsil"))){var r=bul(v,SS.defter);if(!r||!confirm(sgTr(r.t)+" tarihli "+(r.hayvan||"")+" kaydı silinsin mi?"))return;SS.defter=SS.defter.filter(function(x){return x!==r});var acikBu=U.defD===r.id;if(acikBu)U.defD=null;save();if(acikBu)defCiz();else fKoru(defCiz);return}
  if(g("data-dpay")){sgPaylas(sgDefMetin());return}});
 document.addEventListener("toggle",function(e){var t=e.target;if(t&&t.open&&t.getAttribute&&t.getAttribute("data-hk"))kartAc(t);if(t&&t.getAttribute&&t.getAttribute("data-hid"))U.acik=t.open?+t.getAttribute("data-hid"):null},true);
 document.addEventListener("input",function(e){var t=e.target,k;if(t.id==="sgAra"){U.ara=t.value;hasCiz();return}if(t.id==="sgSozAra"){U.sozAra=t.value;sozCiz();return}
  if((k=t.getAttribute("data-dzkg")||t.getAttribute("data-dzyog")||t.getAttribute("data-dzpct")))dozYaz(k)});
 document.addEventListener("change",function(e){var t=e.target,k;if(t.id==="hfG"){U.asiFG=t.value;fKoru(asiCiz,"hfG");return}
  if(t.id==="sgDefH"){U.defH=t.value;fKoru(defCiz,"sgDefH");return}if((k=t.getAttribute("data-dzpct")))dozYaz(k)});
-document.addEventListener("submit",function(e){var f=e.target;if(f.id==="sgHF"){e.preventDefault();var g=$("hfG").value,G=window.SG_ASI[g],B=sgBugun(),eski=U.hDuz!=null?bul(U.hDuz,SS.asi):null,a={ad:$("hfAd").value.trim(),grup:g,sex:$("hfS")?$("hfS").value:""},var1=false,hata="";
+document.addEventListener("submit",function(e){var f=e.target;if(f.id==="sgHF"){e.preventDefault();var g=$("hfG").value,G=window.SG_ASI[g],B=sgBugun(),eski=U.hDuz!=null?bul(U.hDuz,SS.asi):null,a={ad:$("hfAd").value.trim(),grup:g,sex:$("hfS")?$("hfS").value:(g==="duve"?"d":"")},var1=false,hata="";
    G.tarih.forEach(function(t){var v=$("hf_"+t).value;if(!v)return;if(!sgD(v)){hata=hata||TAD[t]+" geçersiz.";return}
     if(t!=="calv"&&v>B)hata=hata||TAD[t]+" bugünden sonra olamaz.";else if(t!=="calv"&&v<sgEk(B,-365*30))hata=hata||TAD[t]+" çok eski; yılı kontrol edin.";
     else if(t==="calv"&&(v>sgEk(B,300)||v<sgEk(B,-730)))hata=hata||"Doğum tarihini kontrol edin: en çok 10 ay sonrası, en çok 2 yıl öncesi yazılır.";a[t]=v;var1=true});
@@ -344,15 +355,18 @@ document.addEventListener("submit",function(e){var f=e.target;if(f.id==="sgHF"){
    if(eski){/* düzenleme: kimlik ve "yapıldı" işaretleri korunur */var done=eski.done||{};
     if(g==="sut"&&eski.grup==="sut"&&sgD(eski.calv)&&sgD(a.calv)&&Math.abs(sgFark(eski.calv,a.calv))>=150){var CK=[];G.satir.forEach(function(r){if((r.sch||[]).some(function(x){return x.g==="calv"}))(r.sch||[]).forEach(function(x,i){if(done[r.k+":"+i])CK.push(r.k+":"+i)})});
      if(CK.length&&confirm("Yeni doğum dönemi girildi. Önceki dönemde \"yapıldı\" işaretlenen doğuma bağlı aşılar ("+CK.length+") yeni dönem için kaldırılsın mı?\n\nTamam: kaldır · İptal: işaretler kalsın"))CK.forEach(function(k){delete done[k]})}
+    if(eski.grup!==g){/* V270: "yapıldı" işaretleri gruba özeldir; eski grubun işaretleri saklanır, yeni grupta karışmaz */
+     if(Object.keys(done).length&&!confirm("Grup değişiyor: "+GAD[eski.grup]+" → "+GAD[g]+".\n\nÖnceki grupta \"yapıldı\" işaretlenen aşılar yeni grubun takvimine aktarılmaz (aşılar farklıdır); kayıtları saklanır ve hayvan eski gruba dönerse geri gelir.\n\nDevam edilsin mi?"))return;
+     eski.arsiv=eski.arsiv||{};if(Object.keys(done).length)eski.arsiv[eski.grup]=done;done=eski.arsiv[g]||{};delete eski.arsiv[g]}
     ["ad","grup","sex"].forEach(function(k){eski[k]=a[k]});["dob","calv","entry"].forEach(function(t){if(a[t])eski[t]=a[t];else delete eski[t]});eski.done=done;a=eski}
    else{a.id=yeniId(SS.asi);a.done={};SS.asi.push(a)}
    U.asiF=false;U.hDuz=null;U.acik=a.id;U.asiG=g;save();asiCiz();return}
  if(f.id==="sgDF"){e.preventDefault();var t=$("dfT").value,sg=sgArGun($("dfSG").value),eg=sgArGun($("dfEG").value);
-   if(!sgD(t)){sgMsg("Tarihi girin.");return}if(t>sgBugun()){sgMsg("Tarih bugünden sonra olamaz.");$("dfT").focus();return}if(!$("dfH").value.trim()&&!$("dfS").value.trim()){sgMsg("Hayvanı ya da sorunu yazın.");return}
+   if(!sgD(t)){sgMsg("Tarihi girin.");return}if(t>sgBugun()){sgMsg("Tarih bugünden sonra olamaz.");$("dfT").focus();return}if(t<sgEk(sgBugun(),-365*30)){sgMsg("Tarih çok eski; yılı kontrol edin.");$("dfT").focus();return}if(!$("dfH").value.trim()&&!$("dfS").value.trim()){sgMsg("Hayvanı ya da sorunu yazın.");return}
    if(sg.hata||eg.hata){sgMsg((sg.hata?"Süt":"Et")+" arınma süresini gün sayısı olarak rakamla yazın (örnek: 3 ya da 72 saat).");$(sg.hata?"dfSG":"dfEG").focus();return}
    var r=U.defD?bul(U.defD,SS.defter):null;if(!r){r={id:yeniId(SS.defter)};SS.defter.push(r)}
    r.t=t;r.hayvan=$("dfH").value.trim();r.sorun=$("dfS").value.trim();r.uyg=$("dfU").value.trim();r.kim=$("dfK").value.trim();r.sutG=sg.g;r.etG=eg.g;r.not=$("dfN").value.trim();
-   U.defD=null;save();defCiz();if(sg.yuv||eg.yuv)sgMsg("Arınma süresi bir üst güne yuvarlandı: süt "+sg.g+" gün, et "+eg.g+" gün.");return}});
+   var suz=U.defH&&dfAn(r.hayvan)!==dfAn(U.defH);if(suz)U.defH="";U.defD=null;save();defCiz();var yv=[];if(sg.yuv)yv.push("süt "+sg.g+" gün");if(eg.yuv)yv.push("et "+eg.g+" gün");if(yv.length)sgMsg("Arınma süresi bir üst güne yuvarlandı: "+yv.join(", ")+".");else if(suz)sgMsg("Kayıt yazıldı; süzgeç kaldırıldı, tüm hayvanlar gösteriliyor.");return}});
 
 /* ---------- V255: telefonun geri tuşu, yarım kalan form, gün değişimi ----------
    Geri tuşu: açık pencereyi (terim, tam ekran çizim, 3B model) kapatır, açık formu kapatır (yazılmış bilgi varsa sorar), sonra önceki bölüme döner;
