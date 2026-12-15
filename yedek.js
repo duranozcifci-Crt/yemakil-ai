@@ -6,7 +6,7 @@
    - IndexedDB yoksa ya da hata verirse program hiç etkilenmez (sessizce atlanır). */
 (function(){
 "use strict";
-var KEYS=["rasyon-v1","fiyat-v1","saglik-v1","siparis-v1"],AD={"rasyon-v1":"Rasyon","fiyat-v1":"Fiyatlar","saglik-v1":"Sağlık","siparis-v1":""}; /* V239: kaldırılan Sipariş kaydı yedeklenir ama ekranda hiçbir adla görünmez (kullanıcı kararı 06.12.2026) */
+var KEYS=["rasyon-v1","fiyat-v1","saglik-v1","nakliye-v1","siparis-v1"],AD={"rasyon-v1":"Rasyon","fiyat-v1":"Fiyatlar","saglik-v1":"Sağlık","nakliye-v1":"Nakliye","siparis-v1":""}; /* V239: kaldırılan Sipariş kaydı yedeklenir ama ekranda hiçbir adla görünmez (kullanıcı kararı 06.12.2026) */
 var DK="yemakil-yedek-durum",GK="yemakil-yedek-geri",DB="yemakil-yedek",SON=50,SAAT=48,GUN=60,BEKLE=2000,HAFTA=7*864e5;
 var CAP=25*1048576;
 var LS=null;try{LS=window.localStorage}catch(e){}
