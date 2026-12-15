@@ -1,8 +1,11 @@
 /* YemAkıl Nakliye — yol mesafesi motoru (V274). Tarayıcıda ve Node'da çalışır.
    Yol ağı: nakliye-yol.bin (tools/nakliye_yol.py; © OpenStreetMap katkıcıları, ODbL).
-   En hızlı güzergâh (kamyon hızlarıyla) bulunur, onun km'si verilir. Yerleşim ile en yakın yol arası kuş uçuşu × 1,3 sayılır. */
+   Yüklü kamyon için ana yolları (otoyol, devlet yolu) öne alan güzergâh bulunur, onun km'si verilir. Yerleşim ile en yakın yol arası kuş uçuşu × 1,3 sayılır. */
 (function(G){
-var HIZ=[85,78,68,52,38,30]; /* km/s: otoyol, devlet yolu, birincil, ikincil, üçüncül, sınıfsız */
+/* V275 (kullanıcı kararı 15.12.2026: "dağ yolları tercihimiz değil, araçlar yüklü; ana güzergâhlar seçilsin"):
+   güzergâh seçiminde il/ilçe/köy yolları ağır cezalıdır, otoyol ve devlet yolu öne alınır (HIZ = seçim ağırlığı, gerçek hız değil).
+   Süre tahmini ayrı, gerçekçi kamyon hızlarıyla (SURE_HIZ) yapılır. Sıra: otoyol, devlet yolu, il yolu (birincil), ilçe yolu (ikincil), köy yolu (üçüncül), sınıfsız. */
+var HIZ=[85,80,55,28,16,12],SURE_HIZ=[80,72,60,48,36,30];
 var ERISIM_K=1.3,ERISIM_HIZ=30,R=6371.008,RAD=Math.PI/180;
 var A=null;
 function kus(a,b,c,d){var x=(d-b)*RAD*Math.cos((a+c)/2*RAD),y=(c-a)*RAD;return R*Math.sqrt(x*x+y*y)}
@@ -56,7 +59,8 @@ function rota(la1,lo1,la2,lo2){
  var sinif=[0,0,0,0,0,0],km=0,sEr=0;n=son;
  while(once[n]>=0){e=ken[n];sinif[A.sn[e]]+=A.uz[e]/1000;km+=A.uz[e]/1000;n=once[n]}
  sEr=(-1-once[n])/1000;
- return {km:km+sEr+tEr,saat:enIyi,erisim:sEr+tEr,sinif:sinif,kus:duz,yol:true}}
+ var saat=(sEr+tEr)/ERISIM_HIZ;for(i=0;i<6;i++)saat+=sinif[i]/SURE_HIZ[i];
+ return {km:km+sEr+tEr,saat:saat,erisim:sEr+tEr,sinif:sinif,kus:duz,yol:true}}
 var NKR={yukle:yukle,rota:rota,kus:kus,hazir:function(){return !!A},HIZ:HIZ};
 if(typeof module!=="undefined"&&module.exports)module.exports=NKR;else G.NKR=NKR;
 })(typeof window!=="undefined"?window:globalThis);
