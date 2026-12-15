@@ -6,6 +6,9 @@
    güzergâh seçiminde il/ilçe/köy yolları ağır cezalıdır, otoyol ve devlet yolu öne alınır (HIZ = seçim ağırlığı, gerçek hız değil).
    Süre tahmini ayrı, gerçekçi kamyon hızlarıyla (SURE_HIZ) yapılır. Sıra: otoyol, devlet yolu, il yolu (birincil), ilçe yolu (ikincil), köy yolu (üçüncül), sınıfsız. */
 var HIZ=[85,80,55,28,16,12],SURE_HIZ=[80,72,60,48,36,30];
+/* V278 (kullanıcı bildirimi: "km'lerde hata var"): yola bağlanma parçası seçimde en düşük yol sınıfı kadar ağır sayılır (ERISIM_AG);
+   eskiden 30 sayıldığı için ilçe/köy yolundan giden güzergâh yerine düz çizgi × 1,3 seçilebiliyordu (ör. Çamlıyayla). Düz çizgi artık yalnız 3 km'den yakın yerlerde ve yol km'sinden kısaysa kullanılır. */
+var ERISIM_AG=12,DOGRUDAN_KM=3;
 var ERISIM_K=1.3,ERISIM_HIZ=30,R=6371.008,RAD=Math.PI/180;
 var A=null;
 function kus(a,b,c,d){var x=(d-b)*RAD*Math.cos((a+c)/2*RAD),y=(c-a)*RAD;return R*Math.sqrt(x*x+y*y)}
@@ -49,16 +52,17 @@ function rota(la1,lo1,la2,lo2){
  function koy(n,d,o,e){if(muh[n]===tur){if(d>=dist[n])return;dist[n]=d;once[n]=o;ken[n]=e;yukari(pos[n])}else{muh[n]=tur;dist[n]=d;once[n]=o;ken[n]=e;H[hn]=n;pos[n]=hn;yukari(hn++)}}
  var hedef={},enIyi=Infinity,son=-1,tEr=0;
  T.forEach(function(t){hedef[t[0]]=t[1]*ERISIM_K});
- S.forEach(function(s){koy(s[0],s[1]*ERISIM_K/ERISIM_HIZ,-1-Math.round(s[1]*ERISIM_K*1000),-1)});
+ S.forEach(function(s){koy(s[0],s[1]*ERISIM_K/ERISIM_AG,-1-Math.round(s[1]*ERISIM_K*1000),-1)});
  /* doğrudan (yola girmeden) gitme seçeneği: çok yakın yerler */
  var dogrudan=duz*ERISIM_K/ERISIM_HIZ;
  while(hn){n=H[0];d=dist[n];if(d>=enIyi)break;H[0]=H[--hn];if(hn){pos[H[0]]=0;asagi(0)}pos[n]=-1;
-  if(hedef[n]!==undefined){nd=d+hedef[n]/ERISIM_HIZ;if(nd<enIyi){enIyi=nd;son=n;tEr=hedef[n]}}
+  if(hedef[n]!==undefined){nd=d+hedef[n]/ERISIM_AG;if(nd<enIyi){enIyi=nd;son=n;tEr=hedef[n]}}
   for(e=A.bas[n];e<A.bas[n+1];e++){v=A.hed[e];nd=d+A.uz[e]/1000/HIZ[A.sn[e]];if(muh[v]!==tur||(pos[v]>=0&&nd<dist[v]))koy(v,nd,n,e)}}
- if(son<0||dogrudan<=enIyi)return {km:duz*ERISIM_K,saat:dogrudan,erisim:duz*ERISIM_K,sinif:[0,0,0,0,0,0],kus:duz,yol:son>=0};
+ if(son<0)return {km:duz*ERISIM_K,saat:dogrudan,erisim:duz*ERISIM_K,sinif:[0,0,0,0,0,0],kus:duz,yol:false};
  var sinif=[0,0,0,0,0,0],km=0,sEr=0;n=son;
  while(once[n]>=0){e=ken[n];sinif[A.sn[e]]+=A.uz[e]/1000;km+=A.uz[e]/1000;n=once[n]}
  sEr=(-1-once[n])/1000;
+ if(duz<=DOGRUDAN_KM&&duz*ERISIM_K<km+sEr+tEr)return {km:duz*ERISIM_K,saat:dogrudan,erisim:duz*ERISIM_K,sinif:[0,0,0,0,0,0],kus:duz,yol:true};
  var saat=(sEr+tEr)/ERISIM_HIZ;for(i=0;i<6;i++)saat+=sinif[i]/SURE_HIZ[i];
  return {km:km+sEr+tEr,saat:saat,erisim:sEr+tEr,sinif:sinif,kus:duz,yol:true}}
 var NKR={yukle:yukle,rota:rota,kus:kus,hazir:function(){return !!A},HIZ:HIZ};
