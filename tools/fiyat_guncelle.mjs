@@ -481,6 +481,47 @@ async function seri(sembol, bitmis) {
   }
   throw son;
 }
+// V280 (kullanıcı isteği 15.12.2026: FOB'u olmayan hammaddelere FOB): ABD Tahıl Konseyi (U.S. Grains & BioProducts Council) haftalık
+// "Market Perspectives" PDF'i (pdftotext -layout). Fiyatlar teklif göstergesidir (World Perspectives, Inc.), $/metrik ton; sevkiyat aylarından ilk fiyatı olan alınır.
+export const USGC = [
+  { ad: "DDGS", merkez: "ABD Körfez FOB (ABD Tahıl Konseyi, haftalık)", alan: "ddgsGulf" },
+  { ad: "DDGS", merkez: "ABD çıkışlı Türkiye limanına teslim C&F (ABD Tahıl Konseyi, haftalık)", alan: "ddgsTr" },
+  { ad: "Mısır gluten yemi (feed)", merkez: "ABD Körfez FOB New Orleans (ABD Tahıl Konseyi, haftalık)", alan: "cgf" },
+  { ad: "Mısır gluteni (meal)", merkez: "ABD Körfez FOB New Orleans (ABD Tahıl Konseyi, haftalık)", alan: "cgm" },
+];
+const USGC_AY = { january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12 };
+// Rapor listesi sayfası → en yeni haftanın yazı adresi (adresteki tarihe göre)
+export function usgcSonYazi(html) {
+  let en = null;
+  for (const m of String(html).matchAll(/href="(https:\/\/(?:www\.)?grains\.org\/market_perspectives\/market-perspectives-([a-z]+)-(\d{1,2})-(\d{4})\/?)"/g)) {
+    const ay = USGC_AY[m[2]]; if (!ay) continue;
+    const t = `${m[4]}-${String(ay).padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+    if (!en || t > en.tarih) en = { tarih: t, url: m[1] };
+  }
+  return en;
+}
+export function usgcPdf(html) { const m = String(html).match(/href="(https:\/\/(?:www\.)?grains\.org\/wp-content\/uploads\/[^"]+MP[^"\/]*\.pdf)"/i); return m ? m[1] : null; }
+export function usgcOku(txt) {
+  const L = String(txt).split(/\r?\n/), sonuc = {};
+  const tm = String(txt).match(/DDGS Price Table\s+([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})\s*\(USD\/MT\)/);
+  if (!tm || !USGC_AY[tm[1].toLowerCase()]) return null;
+  const tarih = `${tm[3]}-${String(USGC_AY[tm[1].toLowerCase()]).padStart(2, "0")}-${tm[2].padStart(2, "0")}`;
+  // satırın sonundaki ay sütunları: ilk sayı olan (N/A atlanır)
+  const ilk = (satir, alt, ust) => { const k = satir.trim().split(/\s{2,}/).slice(1); if (!k.length || !k.every((x) => /^(N\/A|\$?\d{2,4}(\.\d+)?)$/.test(x))) return null; for (const x of k) { const v = parseFloat(x.replace("$", "")); if (isFinite(v)) return v >= alt && v <= ust ? v : null; } return null; };
+  const bul = (bas, satirRe, alt, ust, uzak) => { const i = bas < 0 ? -1 : L.findIndex((x, n) => n > bas && n <= bas + uzak && satirRe.test(x.trim())); return i < 0 ? null : ilk(L[i], alt, ust); };
+  const d = L.findIndex((x) => /DDGS Price Table/.test(x));
+  const g = bul(d, /^FOB Vessel GULF\b/, 100, 800, 12), tr = bul(d, /^Bulk DDGS C&F Turkiye\b/, 100, 900, 40);
+  if (g) sonuc.ddgsGulf = g;
+  if (tr) sonuc.ddgsTr = tr;
+  // Gluten tabloları yalnız "All quotes are FOB Vessel U.S. in $/MT" notu varsa okunur
+  if (/All quotes are FOB Vessel U\.S\. in \$\/MT/.test(txt)) {
+    const f = bul(L.findIndex((x) => /Corn Gluten Feed Pellets \(CGFP\)/.test(x)), /^New Orleans\b/, 80, 700, 3);
+    const m = bul(L.findIndex((x) => /Corn Gluten Meal \(CGM\)/.test(x)), /^New Orleans\b/, 200, 1500, 3);
+    if (f) sonuc.cgf = f;
+    if (m) sonuc.cgm = m;
+  }
+  return Object.keys(sonuc).length ? { tarih, fiyat: sonuc } : null;
+}
 // Yurt dışı (ABD iç piyasa, haftalık): USDA AMS "National Grain and Oilseed Processor Feedstuff Report" (AMS_3511).
 // Ürün başlığının altındaki bölge satırlarından "Average" sütunu; yalnız FOB satırları; $/kısa ton → $/ton.
 export const USDA = [
@@ -784,7 +825,7 @@ export function dunyaBolge(u) {
 }
 // Sayfanın altındaki "Kaynak" yazıları (denetim 03.12.2026, 8): betik her çalıştırmada bu metinleri dosyaya yeniden yazar; elle düzeltme kalıcı olmaz.
 // Yeni kaynak eklenince buraya da yazılır (öz-denetim: her borsa ve her dünya kaynağı metinde geçmeli).
-export const DUNYA_KAYNAK = "CBOT vadeli (Yahoo Finance), FAO GIEWS (ihracat FOB fiyatları), AB Komisyonu tarım-gıda veri portalı (Avrupa, haftalık; € → $ kuru Kanada Merkez Bankası), CEPEA (Brezilya), Arjantin tarım bakanlığı (günlük resmî FOB: soya, soya ve ayçiçeği küspesi, mısır, buğday, yemlik arpa; ABD Körfez soya FOB derlemesi) ve USDA AMS haftalık yem raporları × USD/TRY (Yahoo Finance)";
+export const DUNYA_KAYNAK = "CBOT vadeli (Yahoo Finance), FAO GIEWS (ihracat FOB fiyatları), AB Komisyonu tarım-gıda veri portalı (Avrupa, haftalık; € → $ kuru Kanada Merkez Bankası), CEPEA (Brezilya), Arjantin tarım bakanlığı (günlük resmî FOB: soya, soya ve ayçiçeği küspesi, mısır, buğday, yemlik arpa; ABD Körfez soya FOB derlemesi) ABD Tahıl Konseyi haftalık raporu (DDGS ve mısır gluteni ihracat FOB teklif göstergeleri) ve USDA AMS haftalık yem raporları × USD/TRY (Yahoo Finance)";
 export const YURTICI_KAYNAK = "Gaziantep, Konya, Polatlı, Adana, Mersin, İzmir, Karaman, Samsun, Çorum ve Erzurum ticaret borsalarının günlük bültenleri ile TÜRİB (lisanslı depo ürün senedi) günlük bülteni (miktar ağırlıklı ortalama; Adana en düşük–en yüksek ortası)";
 // Önceki veri: uzun geçmiş arşivden (yoksa sayfa dosyasından)
 const oku = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
@@ -904,6 +945,35 @@ const birikir = (sembol, ad, merkez, yeni) => {
   const sinir = new Date(Date.now() - SAKLA_GUN * 864e5).toISOString().slice(0, 10);
   return [...M.entries()].filter(([d]) => d >= sinir).sort((a, b) => (a[0] < b[0] ? -1 : 1));
 };
+// ABD Tahıl Konseyi haftalık raporu (DDGS ve mısır gluteni ihracat FOB'u)
+{
+  const usgcAtla = taze("usgc", 6), yeni = {};
+  let tamam = false;
+  if (usgcAtla) console.log("ABD Tahıl Konseyi: son 6 saat içinde çekildi, atlandı");
+  else try {
+    const y = usgcSonYazi(await getir("https://grains.org/markets-tools-data/reports/market-perspectives/"));
+    if (!y) throw new Error("rapor listesi okunamadı");
+    const adr = usgcPdf(await getir(y.url));
+    if (!adr) throw new Error("PDF bağlantısı yok");
+    const buf = await getirIkili(adr);
+    if (!buf) throw new Error("HTTP 404");
+    const pdf = path.join(os.tmpdir(), "usgc_mp.pdf");
+    fs.writeFileSync(pdf, buf);
+    const p = spawnSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" });
+    if (p.status !== 0) throw new Error("pdftotext: " + (p.error ? p.error.message : p.stderr));
+    const o = usgcOku(p.stdout);
+    if (!o) throw new Error("rapor okunamadı");
+    if (o.tarih !== y.tarih) throw new Error("rapor tarihi (" + o.tarih + ") liste tarihiyle (" + y.tarih + ") uyuşmuyor");
+    for (const u of USGC) if (o.fiyat[u.alan]) yeni[u.alan] = [[o.tarih, Math.round(o.fiyat[u.alan] * kurAt(o.tarih))]];
+    tamam = true;
+    console.log("ABD Tahıl Konseyi", o.tarih, JSON.stringify(o.fiyat));
+  } catch (e) { console.error("ABD Tahıl Konseyi çekilemedi:", e.message); }
+  for (const u of USGC) {
+    const seri = birikir("USGC", u.ad, u.merkez, yeni[u.alan] || []);
+    if (seri.length) sonuc.urunler.push({ ad: u.ad, sembol: "USGC", merkez: u.merkez, birim: "USD/ton → TL/ton", seri, ...(tamam || usgcAtla ? {} : { eski: true }) });
+  }
+  if (tamam) { basarili++; sonuc.cekim.usgc = sonuc.guncel; }
+}
 for (const u of GA) {
   try {
     const html = await getir(u.url, false), L = cepeaTablo(html);
