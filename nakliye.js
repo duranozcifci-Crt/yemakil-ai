@@ -21,15 +21,24 @@ function yerYap(il,ilce,koyNo){ /* {i,c,k,la,lo} */
  if(!ilce)return {i:il[0],c:"",k:"",la:il[1]/1e3,lo:il[2]/1e3};
  if(koyNo==null||koyNo<0)return {i:il[0],c:ilce[0],k:"",la:ilce[1]/1e3,lo:ilce[2]/1e3};
  return {i:il[0],c:ilce[0],k:ilce[3].split("|")[koyNo],la:ilce[4][2*koyNo]/1e3,lo:ilce[4][2*koyNo+1]/1e3}}
-function yerAd(p,kisa){if(!p)return "Seçin";if(p.k)return p.k+(kisa?"":" · "+p.c+" / "+p.i);if(p.c)return (p.c==="Merkez"?p.i+" Merkez":p.c+(kisa?"":" / "+p.i));return p.i+" (il merkezi)"}
-function yerAlt(p){if(!p)return "";return p.k?p.c+" / "+p.i:(p.c&&p.c!=="Merkez"?p.i:"")}
-function yerKey(p){return p?p.i+"|"+p.c+"|"+p.k:""}
+/* V276 (kullanıcı isteği 15.12.2026): sabit çıkış noktası "Başhan Agro Yemci Bey" — en çok buradan çıkış yapılır; yeri kullanıcı düzeltebilir (listeden ya da telefon konumuyla).
+   Yer nesnesinde ev:1 varsa koordinat her zaman S.ev'den alınır. */
+var EV_AD="Başhan Agro Yemci Bey",EV_KISA="Yemci Bey",EV_LA=36.83929,EV_LO=34.71377;
+function evYer(){var e=S.ev;return {i:e.i,c:e.c,k:e.k||"",la:e.la,lo:e.lo,ev:1}}
+function nrm(p){return p&&p.ev?evYer():p}
+function yerAd(p,kisa){if(!p)return "Seçin";if(p.ev)return kisa?EV_KISA:EV_AD;if(p.k)return p.k+(kisa?"":" · "+p.c+" / "+p.i);if(p.c)return (p.c==="Merkez"?p.i+" Merkez":p.c+(kisa?"":" / "+p.i));return p.i+" (il merkezi)"}
+function yerAlt(p){if(!p)return "";if(p.ev)return "Başhan Agro · "+(p.k?p.k+", ":"")+p.c+" / "+p.i;return p.k?p.c+" / "+p.i:(p.c&&p.c!=="Merkez"?p.i:"")}
+function yerKey(p){return p?(p.ev?"EV":p.i+"|"+p.c+"|"+p.k):""}
 function rotaKey(a,b){return yerKey(a)+">"+yerKey(b)}
-if(!S.nereden){var m=ilBul("Mersin"),ak=m&&m[3].filter(function(c){return c[0]==="Akdeniz"})[0];if(m)S.nereden=yerYap(m,ak||null)}
+(function(){var m=ilBul("Mersin"),ak=m&&m[3].filter(function(c){return c[0]==="Akdeniz"})[0],v=m?yerYap(m,ak||null):null;
+ /* Fabrikanın yeri kullanıcıdan (15.12.2026): Karacailyas Evren, 33115 Akdeniz/Mersin; harita konum kodu RPQ7+PG6 → 36,83929 K, 34,71377 D */
+ if(!S.ev||!(S.ev.la>0)||!S.ev.kesin)S.ev={i:"Mersin",c:"Akdeniz",k:"Karacailyas",la:EV_LA,lo:EV_LO,kesin:true,adres:true};
+ if(!S.evKuruldu){S.evKuruldu=1;if(!S.nereden||(S.nereden.i==="Mersin"&&S.nereden.c==="Akdeniz"&&!S.nereden.k))S.nereden=evYer()}
+ if(!S.nereden)S.nereden=evYer()})();
 /* ---------- hesap ---------- */
 function birim(){var d=S.d;return d.cap>0?((d.mot*d.cons)+d.oth)*d.mar/d.cap:0}
 function hesapla(a,b){ /* {km, hesapKm, elle, saat, sinif, erisim, kaynak} */
- if(!a||!b)return null;var r,kaynak="yol";
+ a=nrm(a);b=nrm(b);if(!a||!b)return null;var r,kaynak="yol";
  if(window.NKR&&NKR.hazir()){try{r=NKR.rota(a.la,a.lo,b.la,b.lo);if(!r.yol)kaynak="kus"}catch(e){r=null}}
  if(!r){var k=(window.NKR?NKR.kus(a.la,a.lo,b.la,b.lo):0)*1.3;r={km:k,saat:k/60,sinif:[0,0,0,0,0,0],erisim:k};kaynak="kus"}
  var hk=Math.round(r.km),el=S.kmElle[rotaKey(a,b)];
@@ -37,7 +46,7 @@ function hesapla(a,b){ /* {km, hesapKm, elle, saat, sinif, erisim, kaynak} */
 function sure(s){var dk=Math.round(s*60/5)*5,h=Math.floor(dk/60);return (h?h+" sa ":"")+(dk%60?dk%60+" dk":h?"":"0 dk")}
 /* ---------- çizim ---------- */
 function ciz(){
- var a=S.nereden,b=S.nereye,r=birim();
+ var a=S.nereden=nrm(S.nereden),b=S.nereye=nrm(S.nereye),r=birim();evCiz();
  $("nkA").innerHTML='<small>Nereden</small><b>'+esc(yerAd(a,1))+'</b><span>'+esc(yerAlt(a))+'</span>';
  $("nkB").innerHTML='<small>Nereye</small><b>'+esc(yerAd(b,1))+'</b><span>'+esc(yerAlt(b))+'</span>';
  $("nkB").classList.toggle("bos",!b);
@@ -87,6 +96,16 @@ function motCiz(){ /* üstteki değişim bandı + Hesap değerleri altındaki mo
   D.slice(-6).reverse().forEach(function(q){var fk=q[2]-q[1];h+='<tr><td>'+esc(trh(q[0]).slice(0,5))+'</td><td class="pc">'+f(q[1],2)+' → <b>'+f(q[2],2)+'</b></td><td class="pc '+(fk>0?'art':'dus')+'">'+(fk>0?'+':'−')+f(Math.abs(fk),2)+'</td><td class="pc">'+f(birimMot(q[2]),4)+'</td></tr>'});
   h+='</table><p class="mu sm">Birim fiyat, şu anki tüketim, gider, kâr ve kapasite değerlerinizle hesaplanmıştır.</p>'}
  g.innerHTML=h}
+function evCiz(){var e=S.ev,a=S.nereden,q=$("nkEvHizli");
+ q.hidden=!!(a&&a.ev);q.textContent=EV_KISA+"'den çıkış yap";
+ $("nkEv").innerHTML='<h2>Çıkış noktam: '+esc(EV_AD)+'</h2><p class="sm '+(e.kesin?'mu':'wa')+'">'+(e.kesin?'Kayıtlı yer: ':'Tam yeri henüz girilmedi; şimdilik ilçe merkezi sayılıyor: ')+esc((e.k?e.k+", ":"")+e.c+" / "+e.i)+(e.gps?' (telefon konumuyla kaydedildi)':e.adres?' (Karacailyas Evren, 33115; verdiğiniz harita konumu)':'')+'.</p><div class="bt2"><button type="button" class="btn l" id="nkEvSec">Yerini listeden seç</button><button type="button" class="btn l" id="nkEvGps">Şu an oradayım: konumu kaydet</button></div><p class="mu sm" id="nkEvMsg">Yer değişirse buradan düzeltin: mahalleyi ya da köyü listeden seçin ya da oradayken telefon konumuyla kaydedin. Konum yalnız bu telefonda saklanır.</p>';
+ $("nkEvSec").onclick=function(){secAc("ev")};
+ $("nkEvGps").onclick=function(){var m=$("nkEvMsg");if(!navigator.geolocation){m.textContent="Bu telefonda konum alınamıyor; yeri listeden seçin.";return}m.textContent="Konum alınıyor…";
+  navigator.geolocation.getCurrentPosition(function(g){evKonum(g.coords.latitude,g.coords.longitude)},function(){$("nkEvMsg").textContent="Konum alınamadı (izin verilmedi ya da sinyal yok). Yeri listeden seçebilirsiniz."},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}}
+function evKonum(la,lo){ /* en yakın yerleşimin adıyla etiketlenir */
+ var en=1e9,bi=null,bc=null,bk=-1;Y.forEach(function(il){il[3].forEach(function(c){var d=NKR.kus(la,lo,c[1]/1e3,c[2]/1e3);if(d<en){en=d;bi=il;bc=c;bk=-1}var K=c[4],j;for(j=0;j<K.length;j+=2){if(Math.abs(K[j]/1e3-la)>0.2)continue;d=NKR.kus(la,lo,K[j]/1e3,K[j+1]/1e3);if(d<en){en=d;bi=il;bc=c;bk=j/2}}})});
+ if(!bi||en>60){$("nkEvMsg").textContent="Bu konum Türkiye'deki yerleşimlerden uzak görünüyor; kaydedilmedi.";return}
+ S.ev={i:bi[0],c:bc[0],k:bk>=0?bc[3].split("|")[bk]:"",la:la,lo:lo,kesin:true,gps:true};save();$("nkIl").hidden=true;ciz()}
 function listede(a,b){var k=rotaKey(a,b);for(var i=0;i<S.liste.length;i++)if(rotaKey(S.liste[i].a,S.liste[i].b)===k)return i;return -1}
 function listeCiz(){var r=birim(),L=S.liste;
  if(!L.length){$("nkListe").innerHTML='<p class="mu sm">Sık kullandığınız güzergâhları "Listeme ekle" ile buraya alın; motorin değişince hepsi kendiliğinden yeniden hesaplanır.</p>';return}
@@ -115,9 +134,11 @@ function ilTablo(ilAd){var il=ilBul(ilAd),a=S.nereden,r=birim();if(!il||!a)retur
 /* ---------- yer seçici ---------- */
 var P={taraf:"",il:null,ilce:null,acik:false},IDX=null;
 function idx(){if(IDX)return IDX;IDX=[];Y.forEach(function(il,ii){IDX.push([trKey(il[0]),0,ii,-1,-1]);il[3].forEach(function(c,ci){IDX.push([trKey(c[0]==="Merkez"?il[0]+" merkez":c[0]),1,ii,ci,-1]);if(c[3])c[3].split("|").forEach(function(k,ki){IDX.push([trKey(k),2,ii,ci,ki])})})});return IDX}
-function secAc(taraf){P.taraf=taraf;P.il=null;P.ilce=null;P.acik=true;$("nkSec").hidden=false;document.body.style.overflow="hidden";$("nkSecH").textContent=taraf==="nereden"?"Nereden?":"Nereye?";$("nkAra").value="";secCiz();try{history.pushState({nk:1},"")}catch(e){}setTimeout(function(){$("nkAra").focus()},50)}
+function secAc(taraf){P.taraf=taraf;P.il=null;P.ilce=null;P.acik=true;$("nkSec").hidden=false;document.body.style.overflow="hidden";$("nkSecH").textContent=taraf==="ev"?EV_KISA+" nerede?":taraf==="nereden"?"Nereden?":"Nereye?";$("nkAra").value="";secCiz();try{history.pushState({nk:1},"")}catch(e){}setTimeout(function(){$("nkAra").focus()},50)}
 function secKapat(geri){if(!P.acik)return;P.acik=false;$("nkSec").hidden=true;document.body.style.overflow="";if(!geri){try{if(history.state&&history.state.nk)history.back()}catch(e){}}}
-function sec(p){S[P.taraf]=p;save();$("nkIl").hidden=true;secKapat();ciz()}
+function sec(p){if(P.taraf==="ev"){S.ev={i:p.i,c:p.c,k:p.k,la:p.la,lo:p.lo,kesin:true};p=null}else S[P.taraf]=p;save();$("nkIl").hidden=true;secKapat();ciz()}
+function evSatir(){return P.taraf==="ev"?"":'<button type="button" class="yr ev" id="nkSecEv"><b>★ '+esc(EV_AD)+'</b><span>'+esc(S.ev.c+" / "+S.ev.i)+'</span></button>'}
+function evBagla(){var e=$("nkSecEv");if(e)e.onclick=function(){sec(evYer())}}
 function secCiz(){var q=trKey($("nkAra").value),h="",L=$("nkSecL");
  if(q.length>=2){var I=idx(),bas=[],ic=[],i,e;
   for(i=0;i<I.length&&bas.length<60;i++){e=I[i];if(e[0].lastIndexOf(q,0)===0)bas.push(e)}
@@ -127,8 +148,8 @@ function secCiz(){var q=trKey($("nkAra").value),h="",L=$("nkSecL");
   R.forEach(function(e,n){var il=Y[e[2]],c=e[3]>=0?il[3][e[3]]:null;
    h+='<button type="button" class="yr" data-r="'+n+'"><b>'+esc(e[1]===0?il[0]:e[1]===1?(c[0]==="Merkez"?il[0]+" Merkez":c[0]):c[3].split("|")[e[4]])+'</b><span>'+(e[1]===0?'il merkezi':e[1]===1?'ilçe · '+esc(il[0]):'köy / mahalle · '+esc(c[0])+' / '+esc(il[0]))+'</span></button>'});
   L.innerHTML=h;Array.prototype.forEach.call(L.querySelectorAll("[data-r]"),function(b){b.onclick=function(){var e=R[+this.dataset.r],il=Y[e[2]];sec(yerYap(il,e[3]>=0?il[3][e[3]]:null,e[4]))}});return}
- if(!P.il){h='<p class="mu sm">Adını yazarak arayın ya da ilden başlayarak seçin.</p>';Y.forEach(function(il,i){h+='<button type="button" class="yr" data-il="'+i+'"><b>'+esc(il[0])+'</b><span>'+il[3].length+' ilçe ›</span></button>'});
-  L.innerHTML=h;Array.prototype.forEach.call(L.querySelectorAll("[data-il]"),function(b){b.onclick=function(){P.il=Y[+this.dataset.il];secCiz();L.scrollTop=0}});return}
+ if(!P.il){h=evSatir()+'<p class="mu sm">Adını yazarak arayın ya da ilden başlayarak seçin.</p>';Y.forEach(function(il,i){h+='<button type="button" class="yr" data-il="'+i+'"><b>'+esc(il[0])+'</b><span>'+il[3].length+' ilçe ›</span></button>'});
+  L.innerHTML=h;evBagla();Array.prototype.forEach.call(L.querySelectorAll("[data-il]"),function(b){b.onclick=function(){P.il=Y[+this.dataset.il];secCiz();L.scrollTop=0}});return}
  if(!P.ilce){h='<button type="button" class="yr gr" id="nkGeri">‹ Bütün iller</button><button type="button" class="yr" data-ilce="-1"><b>'+esc(P.il[0])+' (il merkezi)</b><span>seç</span></button>';
   P.il[3].forEach(function(c,i){h+='<button type="button" class="yr" data-ilce="'+i+'"><b>'+esc(c[0])+'</b><span>'+(c[3]?c[3].split("|").length+' köy / mahalle':'')+' ›</span></button>'});
   L.innerHTML=h;$("nkGeri").onclick=function(){P.il=null;secCiz()};
@@ -141,6 +162,7 @@ function secCiz(){var q=trKey($("nkAra").value),h="",L=$("nkSecL");
 /* ---------- bağlama ve yükleme ---------- */
 function bagla(){
  $("nkA").onclick=function(){secAc("nereden")};$("nkB").onclick=function(){secAc("nereye")};
+ $("nkEvHizli").onclick=function(){if(S.nereye&&S.nereye.ev)S.nereye=S.nereden&&!S.nereden.ev?S.nereden:null;S.nereden=evYer();save();$("nkIl").hidden=true;ciz()};
  $("nkDegis").onclick=function(){if(!S.nereye)return;var t=S.nereden;S.nereden=S.nereye;S.nereye=t;save();$("nkIl").hidden=true;ciz()};
  $("nkSecX").onclick=function(){secKapat()};$("nkAra").oninput=secCiz;
  window.addEventListener("popstate",function(){if(P.acik)secKapat(true)});
@@ -155,5 +177,5 @@ function motorinYukle(){return fetch("fiyatlar.json",{cache:"no-cache"}).then(fu
 function yolYukle(){yolDurum="yukleniyor";ciz();
  return fetch("nakliye-yol.bin?v="+(window.NK_YOL_SURUM||1)).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(function(b){NKR.yukle(b);yolDurum="hazir"}).catch(function(){yolDurum="yok"}).then(ciz)}
 window.nkBasla=function(){bagla();ciz();return Promise.all([motorinYukle(),yolYukle()])};
-window.NK={S:S,hesapla:hesapla,birim:birim,yerYap:yerYap,ilBul:ilBul,ciz:ciz,durum:function(){return yolDurum},yolKur:function(b){NKR.yukle(b);yolDurum="hazir";ciz()},secAc:secAc,motAl:function(m){motAl(m);ciz()},ilTablo:ilTablo,save:save};
+window.NK={S:S,hesapla:hesapla,birim:birim,yerYap:yerYap,ilBul:ilBul,ciz:ciz,durum:function(){return yolDurum},yolKur:function(b){NKR.yukle(b);yolDurum="hazir";ciz()},secAc:secAc,evYer:evYer,evKonum:evKonum,motAl:function(m){motAl(m);ciz()},ilTablo:ilTablo,save:save};
 })();

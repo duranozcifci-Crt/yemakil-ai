@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-nakliye-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-nakliye.png">
 <link rel="manifest" href="manifest-nakliye.json"><title>YemAkıl Nakliye</title>
-<script src="yedek.js?v=275"></script>
+<script src="yedek.js?v=276"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#e9eee9;--card:#fbfcfb;--tx:#16251c;--mu:#5b6b60;--ac:#1d5c4a;--on:#fff;--bd:#cbd5cd;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -50,15 +50,16 @@ details.dt{margin:6px 0}details.dt summary{color:var(--ac);cursor:pointer;paddin
 #nkSec{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}#nkSec[hidden]{display:none}
 .sh{display:flex;align-items:center;gap:8px;padding:10px 14px 6px}.sh h2{flex:1;margin:0;font-size:18px}.sh button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:0 14px}
 #nkSec .ar{padding:0 14px 8px}#nkSecL{flex:1;overflow-y:auto;padding:0 14px 20px;-webkit-overflow-scrolling:touch}
-.yr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd);color:var(--tx);padding:8px 2px;font-size:15px}.yr b{font-weight:500;overflow-wrap:anywhere;min-width:0}.yr span{color:var(--mu);font-size:12px;text-align:right;flex:none;max-width:55%}.yr.gr{color:var(--ac);font-weight:600}
+.yr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd);color:var(--tx);padding:8px 2px;font-size:15px}.yr b{font-weight:500;overflow-wrap:anywhere;min-width:0}.yr span{color:var(--mu);font-size:12px;text-align:right;flex:none;max-width:55%}.yr.gr{color:var(--ac);font-weight:600}.yr.ev{background:color-mix(in srgb,var(--btn) 22%,var(--card));border:1px solid var(--btn);border-radius:10px;padding:10px;margin:0 0 8px}.yr.ev b{font-weight:600}
+#nkEvHizli[hidden]{display:none}
 #nkMsg:empty{display:none}#nkMsg{white-space:pre-wrap;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:13px}
 </style>
 </head>
 <body><main>
-<h1 aria-label="YemAkıl Nakliye" style="display:flex;align-items:center;gap:10px"><img src="icon-nakliye-192.png" width="64" height="64" alt="yemakıl Nakliye" style="border-radius:14px"><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v275</span></h1>
-<p class="s">Nereden nereye: yol mesafesi ve ton başına nakliye ücreti. Türkiye'nin bütün il, ilçe ve köyleri.</p>
+<h1 aria-label="YemAkıl Nakliye" style="display:flex;align-items:center;gap:10px"><img src="icon-nakliye-192.png" width="64" height="64" alt="yemakıl Nakliye" style="border-radius:14px"><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v276</span></h1>
+<p class="s">Başhan Agro Yemci Bey'den (ya da seçtiğiniz yerden) nereye: yol mesafesi ve ton başına nakliye ücreti. Türkiye'nin bütün il, ilçe ve köyleri.</p>
 <p class="uy" id="nkUyari" role="status" hidden></p>
-<section class="kt" aria-label="Güzergâh"><div class="gz"><button type="button" class="yb" id="nkA"></button><button type="button" class="yb" id="nkB"></button><button type="button" id="nkDegis" aria-label="Çıkış ile varışı değiştir">⇅</button></div></section>
+<section class="kt" aria-label="Güzergâh"><div class="gz"><button type="button" class="yb" id="nkA"></button><button type="button" class="yb" id="nkB"></button><button type="button" id="nkDegis" aria-label="Çıkış ile varışı değiştir">⇅</button></div><button type="button" class="btn" id="nkEvHizli" hidden></button></section>
 <section class="kt" id="nkSonuc" aria-live="polite"></section>
 <p id="nkMsg" role="status"></p>
 <section class="kt" id="nkIl" hidden></section>
@@ -70,14 +71,15 @@ details.dt{margin:6px 0}details.dt summary{color:var(--ac);cursor:pointer;paddin
 <div id="nkMotGecmis"></div>
 <button type="button" class="lk" id="nkVarsay">Tüketim, gider, kâr ve kapasiteyi başlangıç değerlerine döndür</button>
 </section>
+<section class="kt" id="nkEv"></section>
 <section class="kt"><h2>Listem</h2><div id="nkListe"></div></section>
 <p class="mu sm">Mesafeler OpenStreetMap yol haritasından hesaplanır ve tahminidir. Yüklü araç için ana güzergâhlar (otoyol ve devlet yolu) seçilir; il, ilçe ve köy yollarına ancak başka yol yoksa girilir. Bu yüzden km en kısa yoldan uzun çıkabilir; gerçek km birkaç yüzde farklı olabilir. Köy ile en yakın yol arası kuş uçuşu × 1,3 sayılır. Bildiğiniz km farklıysa "Km'yi kendim gireceğim" ile düzeltin. Yerleşim adları: GeoNames (CC BY 4.0). Yol verisi: © OpenStreetMap katkıcıları (ODbL).</p>
 </main>
 <div id="nkSec" role="dialog" aria-modal="true" aria-labelledby="nkSecH" hidden><div class="sh"><h2 id="nkSecH">Nereye?</h2><button type="button" id="nkSecX">Kapat</button></div><div class="ar"><input id="nkAra" type="search" placeholder="İl, ilçe ya da köy adı yazın" aria-label="Yer ara" autocomplete="off" enterkeyhint="search"></div><div id="nkSecL"></div></div>
 <script>window.NK_YOL_SURUM=1 /* nakliye-yol.bin değişince artırılır */</script>
 <script src="nakliye-yer.js?s=1"></script>
-<script src="nakliye-rota.js?v=275"></script>
-<script src="nakliye.js?v=275"></script>
+<script src="nakliye-rota.js?v=276"></script>
+<script src="nakliye.js?v=276"></script>
 <script>nkBasla();</script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body></html>
