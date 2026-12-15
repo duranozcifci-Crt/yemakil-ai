@@ -2,13 +2,15 @@
 """Nakliye programının yerleşim verisini üretir (nakliye-yer.js).
 Kaynak: GeoNames TR dökümü (download.geonames.org/export/dump/TR.zip, admin1CodesASCII.txt, admin2Codes.txt; CC BY 4.0).
 İl ve ilçe adlarının Türkçe yazımı OpenStreetMap idari sınır adlarından düzeltilir (osm-adlar.json: [[düzey, ad], …]; © OpenStreetMap katkıcıları, ODbL).
+V277: GeoNames'te eksik kalan köy ve mahalleler OpenStreetMap yerleşim noktalarıyla tamamlanır (osm-yer.json: [[ad, il, ilçe, lat, lon, tür], …];
+place=city/town/village/hamlet/suburb/neighbourhood/quarter noktaları, il ve ilçesi admin_level 4/6 sınır alanlarından bulunur). Aynı ilçede 3 km içinde aynı adlı kayıt varsa eklenmez.
 Kullanım: python3 tools/nakliye_yer.py <indirme_klasörü> <çıktı.js>
 Biçim: NK_YER=[[il, lat, lon, [[ilçe, lat, lon, "köy|köy|…", [lat,lon,lat,lon,…]], …]], …]  (koordinatlar ×1000, tam sayı)
 """
 import sys, json, math, re, unicodedata
 dl, out = sys.argv[1], sys.argv[2]
 def tr_key(s):
-    return unicodedata.normalize('NFC', s).translate(str.maketrans('çÇğĞıİöÖşŞüÜâÂîÎûÛ', 'ccggiioossuuaaiiuu')).lower()
+    return unicodedata.normalize('NFC', s).translate(str.maketrans('çÇğĞıİöÖşŞüÜâÂîÎûÛṣṢ', 'ccggiioossuuaaiiuuss')).lower()
 il = {}
 for l in open(dl + '/admin1CodesASCII.txt', encoding='utf8'):
     p = l.rstrip('\n').split('\t')
@@ -60,6 +62,23 @@ for k in ilce:
 for a1, ad, lat, lon, nuf in bos:  # ilçesi yazılmamış yerler: aynı ilde en yakın ilçe merkezine
     c = [(km(lat, lon, *mer[k]), k) for k in mer if k[0] == a1]
     if c: yer.setdefault(min(c)[1], []).append((ad, lat, lon, nuf))
+osm_ek = 0
+if os.path.exists(dl + '/osm-yer.json'):
+    ilk = {tr_key(v): c for c, v in il.items()}
+    ilck = {}
+    for k in mer:
+        ilck[(k[0], tr_key(ilce[k]))] = k
+    var = {}
+    for k, L in yer.items():
+        for ad, lat, lon, nuf in L: var.setdefault((k, tr_key(ad)), []).append((lat, lon))
+    for ad, i_ad, c_ad, lat, lon, tur in json.load(open(dl + '/osm-yer.json', encoding='utf8')):
+        a1 = ilk.get(tr_key(i_ad))
+        if not a1: continue
+        ck = tr_key(c_ad)
+        k = ilck.get((a1, ck)) or (ilck.get((a1, 'merkez')) if ck in (tr_key(il[a1]) + ' merkez', tr_key(il[a1])) else None)
+        if not k: continue
+        if any(km(lat, lon, a, b) < 3 for a, b in var.get((k, tr_key(ad)), [])): continue
+        var.setdefault((k, tr_key(ad)), []).append((lat, lon)); yer.setdefault(k, []).append((ad, lat, lon, 0)); osm_ek += 1
 q = lambda v: int(round(v * 1000))
 cikti = []; say = 0
 for a1 in sorted(il, key=lambda c: tr_key(il[c])):
@@ -67,7 +86,7 @@ for a1 in sorted(il, key=lambda c: tr_key(il[c])):
     for k in sorted([k for k in mer if k[0] == a1], key=lambda k: tr_key(ilce[k])):
         gor = {}; adlar = []; ko = []
         for ad, lat, lon, nuf in sorted(yer.get(k, []), key=lambda t: (tr_key(t[0]), -t[3])):
-            ad = ad.replace('|', ' ').strip()
+            ad = ad.replace('|', ' ').replace('ṣ', 'ş').replace('Ṣ', 'Ş').strip()
             if not ad: continue
             if any(km(lat, lon, a, b) < 1.5 for a, b in gor.get(tr_key(ad), [])): continue  # aynı adın yinelenen kaydı
             gor.setdefault(tr_key(ad), []).append((lat, lon)); adlar.append(ad); ko += [q(lat), q(lon)]
@@ -75,7 +94,8 @@ for a1 in sorted(il, key=lambda c: tr_key(il[c])):
         ilceler.append([ilce[k], q(mer[k][0]), q(mer[k][1]), '|'.join(adlar), ko])
     m = ilmer.get(a1) or mer[[k for k in mer if k[0] == a1][0]]
     cikti.append([il[a1], q(m[0]), q(m[1]), ilceler])
-js = '/* YemAkıl Nakliye yerleşim verisi. Kaynak: GeoNames (geonames.org), CC BY 4.0. tools/nakliye_yer.py üretir; elle düzenlenmez. */\nwindow.NK_YER=' + json.dumps(cikti, ensure_ascii=False, separators=(',', ':')) + ';\n'
+js = '/* YemAkıl Nakliye yerleşim verisi. Kaynak: GeoNames (geonames.org), CC BY 4.0 ve © OpenStreetMap katkıcıları (ODbL). tools/nakliye_yer.py üretir; elle düzenlenmez. */\nwindow.NK_YER=' + json.dumps(cikti, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open(out, 'w', encoding='utf8').write(js)
 print('OSM adıyla eşleşmeyen ilçe:', ', '.join(eslesmeyen))
+print('OSM yerleşiminden eklenen:', osm_ek)
 print(len(cikti), 'il', sum(len(c[3]) for c in cikti), 'ilçe', say, 'yerleşim', len(js.encode()) // 1024, 'KB')

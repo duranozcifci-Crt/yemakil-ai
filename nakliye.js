@@ -1,5 +1,5 @@
 /* YemAkıl Nakliye (V274, kullanıcı isteği 15.12.2026): nereden → nereye yol mesafesi ve nakliye ücreti.
-   Yerleşimler: nakliye-yer.js (GeoNames, CC BY 4.0). Yol ağı: nakliye-yol.bin (© OpenStreetMap katkıcıları, ODbL), motor: nakliye-rota.js.
+   Yerleşimler: nakliye-yer.js (GeoNames, CC BY 4.0; V277: eksik köy ve mahalleler OpenStreetMap yerleşim noktalarıyla tamamlandı). Yol ağı: nakliye-yol.bin (© OpenStreetMap katkıcıları, ODbL), motor: nakliye-rota.js.
    Formül (kullanıcının verdiği): birim fiyat (TL/ton/km) = ((motorin × tüketim) + diğer gider) × kâr çarpanı ÷ kapasite; TL/ton = km × birim fiyat.
    Kayıt: nakliye-v1 (yedek.js yedekler). Motorin, Fiyatlar'ın da kullandığı fiyatlar.json'dan okunur; kullanıcı elle değiştirebilir. */
 (function(){
@@ -139,11 +139,23 @@ function secKapat(geri){if(!P.acik)return;P.acik=false;$("nkSec").hidden=true;do
 function sec(p){if(P.taraf==="ev"){S.ev={i:p.i,c:p.c,k:p.k,la:p.la,lo:p.lo,kesin:true};p=null}else S[P.taraf]=p;save();$("nkIl").hidden=true;secKapat();ciz()}
 function evSatir(){return P.taraf==="ev"?"":'<button type="button" class="yr ev" id="nkSecEv"><b>★ '+esc(EV_AD)+'</b><span>'+esc(S.ev.c+" / "+S.ev.i)+'</span></button>'}
 function evBagla(){var e=$("nkSecEv");if(e)e.onclick=function(){sec(evYer())}}
+/* V277 (kullanıcı bildirimi 15.12.2026: "Celil köyü eskil" bulunamadı): birden çok kelime yazılınca her kelime yer adında, ilçesinde ya da ilinde aranır;
+   "köyü", "mahallesi", "ilçesi" gibi ek kelimeler sonuç çıkmazsa atılır */
+function ara(q){var I=idx(),bas=[],ic=[],i,e,sirala=function(u,v){return u[1]-v[1]||(u[0].length-v[0].length)||cmp(u[0],v[0])};
+ for(i=0;i<I.length&&bas.length<60;i++){e=I[i];if(e[0].lastIndexOf(q,0)===0)bas.push(e)}
+ if(bas.length<40)for(i=0;i<I.length&&ic.length<40-bas.length;i++){e=I[i];if(e[0].indexOf(q)>0&&(" "+e[0]).indexOf(" "+q)>=0)ic.push(e)}
+ var R=bas.concat(ic).sort(sirala),T=q.split(" ");
+ if(T.length>1&&R.length<40){var ek=[],bag={},t0=" "+T[0],j,s,c,tam;
+  for(i=0;i<I.length&&ek.length<200;i++){e=I[i];if(e[1]===0)continue;c=e[2]+"_"+(e[1]===2?e[3]:-1);
+   if(bag[c]===undefined)bag[c]=" "+(e[1]===2?I_ilce(e)+" ":"")+trKey(Y[e[2]][0]);
+   s=" "+e[0];tam=false;for(j=0;j<T.length;j++){if(s.indexOf(" "+T[j])>=0)tam=true;else if(bag[c].indexOf(" "+T[j])<0)break}
+   if(j===T.length&&tam&&R.indexOf(e)<0)ek.push(e)}
+  ek.sort(function(u,v){return ((" "+v[0]).indexOf(t0)>=0)-((" "+u[0]).indexOf(t0)>=0)||sirala(u,v)});R=R.concat(ek)}
+ return R.slice(0,60)}
+function I_ilce(e){var c=Y[e[2]][3][e[3]];return trKey(c[0]==="Merkez"?Y[e[2]][0]+" merkez":c[0])}
 function secCiz(){var q=trKey($("nkAra").value),h="",L=$("nkSecL");
- if(q.length>=2){var I=idx(),bas=[],ic=[],i,e;
-  for(i=0;i<I.length&&bas.length<60;i++){e=I[i];if(e[0].lastIndexOf(q,0)===0)bas.push(e)}
-  if(bas.length<40)for(i=0;i<I.length&&ic.length<40-bas.length;i++){e=I[i];if(e[0].indexOf(q)>0&&(" "+e[0]).indexOf(" "+q)>=0)ic.push(e)}
-  var R=bas.concat(ic).sort(function(u,v){return u[1]-v[1]||(u[0].length-v[0].length)||cmp(u[0],v[0])}).slice(0,60);
+ if(q.length>=2){var R=ara(q);
+  if(!R.length){var q2=(" "+q+" ").replace(/ (koyu|koy|mahallesi|mahalle|mah|ilcesi|ilce|ili|kasabasi|beldesi) /g," ").replace(/ (koyu|koy|mahallesi|mahalle|mah|ilcesi|ilce|ili|kasabasi|beldesi) /g," ").replace(/\s+/g," ").trim();if(q2.length>=2&&q2!==q)R=ara(q2)}
   if(!R.length)h='<p class="mu">Bulunamadı. Yazımı kontrol edin ya da aşağıdan il seçerek ilerleyin.</p>';
   R.forEach(function(e,n){var il=Y[e[2]],c=e[3]>=0?il[3][e[3]]:null;
    h+='<button type="button" class="yr" data-r="'+n+'"><b>'+esc(e[1]===0?il[0]:e[1]===1?(c[0]==="Merkez"?il[0]+" Merkez":c[0]):c[3].split("|")[e[4]])+'</b><span>'+(e[1]===0?'il merkezi':e[1]===1?'ilçe · '+esc(il[0]):'köy / mahalle · '+esc(c[0])+' / '+esc(il[0]))+'</span></button>'});
