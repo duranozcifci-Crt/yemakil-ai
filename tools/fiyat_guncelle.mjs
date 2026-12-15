@@ -524,6 +524,14 @@ export function cepeaTablo(html) {
 // Arjantin tarım bakanlığı (MAGyP) "Cotizaciones Diarias": FOB Arjantin limanları, US$/ton.
 // Ürün başlığından sonraki "DEL DIA" satırı: [etiket, liman, kamara $/t, tohum FOB, emb., yağ, yan ürün (küspe), ...]
 const AYLAR_ES = { ene: "01", feb: "02", mar: "03", abr: "04", may: "05", jun: "06", jul: "07", ago: "08", sep: "09", set: "09", oct: "10", nov: "11", dic: "12" };
+// Arjantin resmî FOB servisi (V279): https://www.magyp.gob.ar/…/ws/ssma/precios_fob.php?Fecha=gg/aa/yyyy → {posts:[{posicion, precio, mesDesde, …}]}.
+// Günlük tabloda olmayan yemlik arpa (gümrük pozisyonu 1003.90.80, dökme) buradan okunur; en yakın yükleme dönemi ilk kayıttır.
+export function magypResmi(j, pozisyon) {
+  const L = ((j && j.posts) || []).filter((x) => x && String(x.posicion || "").startsWith(pozisyon) && x.precio >= 50 && x.precio <= 2000);
+  if (!L.length) return null;
+  L.sort((a, b) => (a["añoDesde"] - b["añoDesde"]) || (a.mesDesde - b.mesDesde));
+  return L[0].precio;
+}
 export function magypFob(html) {
   const out = {};
   let urun = null;
@@ -535,7 +543,7 @@ export function magypFob(html) {
     if (urun && td[0] === "DEL DIA" && td.length >= 7) {
       // Sayı yazımı günden güne değişiyor: "1.175,00" (virgül ondalık) ya da "403.00" (nokta ondalık).
       const v = (x) => { const t = String(x || "").trim(); const n = /,/.test(t) ? sayi(t) : /^\d+\.\d{1,2}$/.test(t) ? parseFloat(t) : sayi(t); return n >= 30 && n <= 5000 ? n : null; };
-      out[urun] = { tohum: v(td[3]), kuspe: v(td[6]) };
+      out[urun] = { tohum: v(td[3]), kuspe: v(td[6]), golfo: v(td[7]) }; // golfo: aynı tablonun "FOB Golfo de México" sütunu (ABD Körfez FOB, tohum)
       urun = null;
     }
   }
@@ -776,7 +784,7 @@ export function dunyaBolge(u) {
 }
 // Sayfanın altındaki "Kaynak" yazıları (denetim 03.12.2026, 8): betik her çalıştırmada bu metinleri dosyaya yeniden yazar; elle düzeltme kalıcı olmaz.
 // Yeni kaynak eklenince buraya da yazılır (öz-denetim: her borsa ve her dünya kaynağı metinde geçmeli).
-export const DUNYA_KAYNAK = "CBOT vadeli (Yahoo Finance), FAO GIEWS (ihracat FOB fiyatları), AB Komisyonu tarım-gıda veri portalı (Avrupa, haftalık; € → $ kuru Kanada Merkez Bankası), CEPEA (Brezilya), Arjantin tarım bakanlığı (FOB) ve USDA AMS haftalık yem raporları × USD/TRY (Yahoo Finance)";
+export const DUNYA_KAYNAK = "CBOT vadeli (Yahoo Finance), FAO GIEWS (ihracat FOB fiyatları), AB Komisyonu tarım-gıda veri portalı (Avrupa, haftalık; € → $ kuru Kanada Merkez Bankası), CEPEA (Brezilya), Arjantin tarım bakanlığı (günlük resmî FOB: soya, soya ve ayçiçeği küspesi, mısır, buğday, yemlik arpa; ABD Körfez soya FOB derlemesi) ve USDA AMS haftalık yem raporları × USD/TRY (Yahoo Finance)";
 export const YURTICI_KAYNAK = "Gaziantep, Konya, Polatlı, Adana, Mersin, İzmir, Karaman, Samsun, Çorum ve Erzurum ticaret borsalarının günlük bültenleri ile TÜRİB (lisanslı depo ürün senedi) günlük bülteni (miktar ağırlıklı ortalama; Adana en düşük–en yüksek ortası)";
 // Önceki veri: uzun geçmiş arşivden (yoksa sayfa dosyasından)
 const oku = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
@@ -926,12 +934,18 @@ for (const u of GA) {
 // Arjantin FOB (MAGyP): günlük arşiv sayfaları; eksik günler (en çok 120 gün geriye) tamamlanır.
 {
   const B = "https://www.magyp.gob.ar/sitio/areas/ss_mercados_agropecuarios/areas/granos/";
-  const AR = [["SOJA", "kuspe", "Soya küspesi"], ["GIRASOL", "kuspe", "Ayçiçeği küspesi"], ["SOJA", "tohum", "Soya fasulyesi"]];
   const merkez = "Arjantin FOB limanları (tarım bakanlığı)";
+  // V279 (kullanıcı isteği 15.12.2026: FOB'u olmayan hammaddelere FOB): aynı günlük tablodan mısır ve ekmeklik buğday resmî FOB'u ile "FOB Golfo de México" sütunundan
+  // ABD Körfez soya FOB'u; resmî FOB servisinden yemlik arpa (RESMI = gümrük pozisyonu). Anahtar = ad + merkez.
+  const M2 = "Arjantin FOB resmî günlük (tarım bakanlığı)", RESMI = "10039080100";
+  const AR = [["SOJA", "kuspe", "Soya küspesi", merkez], ["GIRASOL", "kuspe", "Ayçiçeği küspesi", merkez], ["SOJA", "tohum", "Soya fasulyesi", merkez],
+    ["MAIZ", "tohum", "Mısır", M2], ["TRIGO PAN", "tohum", "Buğday", M2], ["SOJA", "golfo", "Soya fasulyesi", "ABD Körfez FOB (Arjantin tarım bakanlığı derlemesi)"],
+    [RESMI, "resmi", "Arpa", "Arjantin FOB yemlik resmî günlük (tarım bakanlığı)"]];
+  const K = (ad, m) => ad + "|" + m;
   const sonGun = {};
-  for (const [, , ad] of AR) { const o = eski && eski.urunler && eski.urunler.find((x) => x.sembol === "MAGYP" && x.ad === ad); sonGun[ad] = o && o.seri.length ? o.seri[o.seri.length - 1][0] : ""; }
+  for (const [, , ad, m] of AR) { const o = eski && eski.urunler && eski.urunler.find((x) => x.sembol === "MAGYP" && x.ad === ad && x.merkez === m); sonGun[K(ad, m)] = o && o.seri.length ? o.seri[o.seri.length - 1][0] : new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10); } // yeni/boş seri: son 3 hafta (her çalıştırmada 120 gün taranmasın)
   const enEski = Object.values(sonGun).sort()[0] || "", sinir = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
-  const yeni = {}; AR.forEach(([, , ad]) => (yeni[ad] = []));
+  const yeni = {}; AR.forEach(([, , ad, m]) => (yeni[K(ad, m)] = []));
   let okunan = 0, listeOk = false;
   try {
     const idx = await getir(B, false);
@@ -946,13 +960,17 @@ for (const u of GA) {
         const o = magypFob(await getir(B + encodeURI(decodeURI(l)).replace(/,/g, "%2C"), false));
         if (!o) continue;
         okunan++;
-        for (const [k, alan, ad] of AR) if (o[k] && o[k][alan]) yeni[ad].push([o.tarih, Math.round(o[k][alan] * kurAt(o.tarih))]);
+        for (const [k, alan, ad, m] of AR) if (alan !== "resmi" && o[k] && o[k][alan]) yeni[K(ad, m)].push([o.tarih, Math.round(o[k][alan] * kurAt(o.tarih))]);
+        try {
+          const [yy, aa, gg] = o.tarih.split("-"), f = magypResmi(await getir(`https://www.magyp.gob.ar/sitio/areas/ss_mercados_agropecuarios/ws/ssma/precios_fob.php?Fecha=${gg}/${aa}/${yy}`, true), RESMI);
+          if (f) for (const [, alan, ad, m] of AR) if (alan === "resmi") yeni[K(ad, m)].push([o.tarih, Math.round(f * kurAt(o.tarih))]);
+        } catch (e) { console.error("MAGyP resmî FOB", d, e.message); }
       } catch (e) { console.error("MAGyP", d, e.message); }
       await bekle(300);
     }
   } catch (e) { console.error("MAGyP arşiv listesi alınamadı:", e.message); }
-  for (const [, , ad] of AR) {
-    const seri = birikir("MAGYP", ad, merkez, yeni[ad]);
+  for (const [, , ad, merkez] of AR) {
+    const seri = birikir("MAGYP", ad, merkez, yeni[K(ad, merkez)]);
     if (seri.length) sonuc.urunler.push({ ad, sembol: "MAGYP", merkez, birim: "USD/ton → TL/ton", seri, ...(listeOk ? {} : { eski: true }) });
   }
   if (listeOk) basarili++;
