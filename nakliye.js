@@ -1,0 +1,159 @@
+/* YemAkıl Nakliye (V274, kullanıcı isteği 15.12.2026): nereden → nereye yol mesafesi ve nakliye ücreti.
+   Yerleşimler: nakliye-yer.js (GeoNames, CC BY 4.0). Yol ağı: nakliye-yol.bin (© OpenStreetMap katkıcıları, ODbL), motor: nakliye-rota.js.
+   Formül (kullanıcının verdiği): birim fiyat (TL/ton/km) = ((motorin × tüketim) + diğer gider) × kâr çarpanı ÷ kapasite; TL/ton = km × birim fiyat.
+   Kayıt: nakliye-v1 (yedek.js yedekler). Motorin, Fiyatlar'ın da kullandığı fiyatlar.json'dan okunur; kullanıcı elle değiştirebilir. */
+(function(){
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function f(v,d){return Number(v).toLocaleString("tr-TR",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function num(v){var x=parseFloat(String(v).replace(/\s/g,"").replace(",","."));return isFinite(x)?x:0}
+function trKey(s){return String(s).replace(/[çÇ]/g,"c").replace(/[ğĞ]/g,"g").replace(/[ıİIî]/g,"i").replace(/[öÖ]/g,"o").replace(/[şŞ]/g,"s").replace(/[üÜû]/g,"u").replace(/[âÂ]/g,"a").toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
+var cmp=function(a,b){return a.localeCompare(b,"tr")};
+var VARS={cons:0.375,oth:20,mar:1.25,cap:27};
+var S=(function(){var o=null;try{o=JSON.parse(localStorage.getItem("nakliye-v1")||"null")}catch(e){}o=o&&typeof o==="object"?o:{};
+ o.d=o.d&&typeof o.d==="object"?o.d:{};["cons","oth","mar","cap"].forEach(function(k){if(!(o.d[k]>0)&&!(k==="oth"&&o.d[k]===0))o.d[k]=VARS[k]});
+ if(!(o.d.mot>0))o.d.mot=0;o.d.motElle=!!o.d.motElle;o.kmElle=o.kmElle&&typeof o.kmElle==="object"?o.kmElle:{};o.liste=Array.isArray(o.liste)?o.liste:[];return o})();
+function save(){try{localStorage.setItem("nakliye-v1",JSON.stringify(S))}catch(e){}}
+var Y=window.NK_YER||[],MOT=null,yolDurum="bekliyor",son=null,degisim=null;
+Y.sort(function(a,b){return cmp(a[0],b[0])});Y.forEach(function(il){il[3].sort(function(a,b){return cmp(a[0],b[0])})});
+function ilBul(ad){for(var i=0;i<Y.length;i++)if(Y[i][0]===ad)return Y[i];return null}
+function yerYap(il,ilce,koyNo){ /* {i,c,k,la,lo} */
+ if(!ilce)return {i:il[0],c:"",k:"",la:il[1]/1e3,lo:il[2]/1e3};
+ if(koyNo==null||koyNo<0)return {i:il[0],c:ilce[0],k:"",la:ilce[1]/1e3,lo:ilce[2]/1e3};
+ return {i:il[0],c:ilce[0],k:ilce[3].split("|")[koyNo],la:ilce[4][2*koyNo]/1e3,lo:ilce[4][2*koyNo+1]/1e3}}
+function yerAd(p,kisa){if(!p)return "Seçin";if(p.k)return p.k+(kisa?"":" · "+p.c+" / "+p.i);if(p.c)return (p.c==="Merkez"?p.i+" Merkez":p.c+(kisa?"":" / "+p.i));return p.i+" (il merkezi)"}
+function yerAlt(p){if(!p)return "";return p.k?p.c+" / "+p.i:(p.c&&p.c!=="Merkez"?p.i:"")}
+function yerKey(p){return p?p.i+"|"+p.c+"|"+p.k:""}
+function rotaKey(a,b){return yerKey(a)+">"+yerKey(b)}
+if(!S.nereden){var m=ilBul("Mersin"),ak=m&&m[3].filter(function(c){return c[0]==="Akdeniz"})[0];if(m)S.nereden=yerYap(m,ak||null)}
+/* ---------- hesap ---------- */
+function birim(){var d=S.d;return d.cap>0?((d.mot*d.cons)+d.oth)*d.mar/d.cap:0}
+function hesapla(a,b){ /* {km, hesapKm, elle, saat, sinif, erisim, kaynak} */
+ if(!a||!b)return null;var r,kaynak="yol";
+ if(window.NKR&&NKR.hazir()){try{r=NKR.rota(a.la,a.lo,b.la,b.lo);if(!r.yol)kaynak="kus"}catch(e){r=null}}
+ if(!r){var k=(window.NKR?NKR.kus(a.la,a.lo,b.la,b.lo):0)*1.3;r={km:k,saat:k/60,sinif:[0,0,0,0,0,0],erisim:k};kaynak="kus"}
+ var hk=Math.round(r.km),el=S.kmElle[rotaKey(a,b)];
+ return {hesapKm:hk,km:el>0?el:hk,elle:el>0,saat:r.saat,sinif:r.sinif,erisim:r.erisim,kaynak:kaynak}}
+function sure(s){var dk=Math.round(s*60/5)*5,h=Math.floor(dk/60);return (h?h+" sa ":"")+(dk%60?dk%60+" dk":h?"":"0 dk")}
+/* ---------- çizim ---------- */
+function ciz(){
+ var a=S.nereden,b=S.nereye,r=birim();
+ $("nkA").innerHTML='<small>Nereden</small><b>'+esc(yerAd(a,1))+'</b><span>'+esc(yerAlt(a))+'</span>';
+ $("nkB").innerHTML='<small>Nereye</small><b>'+esc(yerAd(b,1))+'</b><span>'+esc(yerAlt(b))+'</span>';
+ $("nkB").classList.toggle("bos",!b);
+ ["cons","oth","mar","cap"].forEach(function(k){var e=$("nk_"+k);if(document.activeElement!==e)e.value=String(S.d[k]).replace(".",",")});
+ if(document.activeElement!==$("nk_mot"))$("nk_mot").value=S.d.mot?String(S.d.mot).replace(".",","):"";
+ $("nkMotNot").innerHTML=S.d.motElle?'Elle girdiniz.'+(MOT?' Fiyatlar\'daki güncel: '+f(MOT.tl,2)+' TL/L <button type="button" class="lk" id="nkMotDon">Güncel fiyata dön</button>':''):MOT?'Fiyatlar sayfasındaki güncel fiyat ('+esc(MOT.kaynak||"")+', '+esc(String(MOT.tarih||"").split("-").reverse().join(".").slice(0,5))+'). Değiştirebilirsiniz.':'Güncel fiyat okunamadı; motorin fiyatını kendiniz yazın.';
+ var md=$("nkMotDon");if(md)md.onclick=function(){S.d.motElle=false;if(MOT)S.d.mot=MOT.tl;save();ciz()};
+ $("nkBirim").textContent=r>0&&S.d.mot>0?f(r,4)+" TL/ton/km":"—";
+ $("nkFormul").textContent=S.d.mot>0?"(("+f(S.d.mot,2)+" × "+String(S.d.cons).replace(".",",")+") + "+String(S.d.oth).replace(".",",")+") × "+String(S.d.mar).replace(".",",")+" ÷ "+String(S.d.cap).replace(".",",")+" = "+f(r,4):"Motorin fiyatı girilmedi.";
+ motCiz();
+ var h="";son=null;
+ if(yolDurum==="yukleniyor")h='<p class="mu" id="nkBekle">Yol haritası yükleniyor… (ilk açılışta bir kez indirilir)</p>';
+ else if(!b)h='<p class="mu">Gidilecek yeri seçin: il, ilçe ya da köy.</p>';
+ else if(yerKey(a)===yerKey(b))h='<p class="wa">Çıkış ve varış aynı yer.</p>';
+ else{var x=hesapla(a,b);son=x;
+  var tl=Math.round(x.km*r),ton=S.ton>0?S.ton:S.d.cap,sn=x.sinif,ad=["otoyol","devlet yolu","il yolu","ilçe yolu","köy yolu","diğer"],pr=[];
+  [[0],[1],[2],[3],[4,5]].forEach(function(g,i){var t=g.reduce(function(q,j){return q+sn[j]},0);if(t>=1)pr.push(ad[i]+" "+f(t)+" km")});
+  h='<div class="sn"><div><small>Mesafe (tek yön)</small><b id="nkKm">'+f(x.km)+' km</b></div><div><small>Nakliye</small><b id="nkTl">'+(S.d.mot>0?f(tl)+' TL/ton':'—')+'</b></div></div>'
+   +(x.elle?'<p class="wa sm">Km\'yi siz girdiniz ('+f(x.km)+' km). Programın hesabı: '+f(x.hesapKm)+' km. <button type="button" class="lk" id="nkKmSil">Hesaplanan km\'ye dön</button></p>':'')
+   +(x.kaynak==="kus"?'<p class="wa sm">Yol haritası kullanılamadı; mesafe kuş uçuşu × 1,3 ile tahmin edildi. Km\'yi kendiniz girmeniz daha doğru olur.</p>':'')
+   +'<div class="tn"><label for="nkTon">Yük (ton)</label><input id="nkTon" inputmode="decimal" value="'+String(ton).replace(".",",")+'"><span id="nkTop">'+(S.d.mot>0?'Toplam: <b>'+f(Math.round(tl*ton))+' TL</b>':'')+'</span></div>'
+   +(x.kaynak==="yol"?'<p class="mu sm">Tahmini sürüş: yaklaşık '+sure(x.saat)+' (kamyon, mola hariç).'+(pr.length?' Güzergâh: '+pr.join(' · ')+'.':'')+(x.erisim>=3?' Yola bağlantı: yaklaşık '+f(x.erisim)+' km tahmini.':'')+'</p>':'')
+   +'<details class="dt" id="nkKmD"><summary>Km\'yi kendim gireceğim</summary><div class="tn"><label for="nkKmE">Tek yön km</label><input id="nkKmE" inputmode="numeric" value="'+(x.elle?x.km:'')+'" placeholder="'+x.hesapKm+'"><button type="button" class="btn kb" id="nkKmK">Kaydet</button></div><p class="mu sm">Bildiğiniz gerçek km farklıysa yazın; bu güzergâh için hep o kullanılır.</p></details>'
+   +'<div class="bt2"><button type="button" class="btn" id="nkEkle">'+(listede(a,b)>=0?'Listemde ✓':'Listeme ekle')+'</button><button type="button" class="btn l" id="nkPay">Paylaş</button></div>'
+   +(b.i?'<button type="button" class="btn l" id="nkIlT">'+esc(b.i)+' ilinin bütün ilçelerini göster</button>':'');}
+ $("nkSonuc").innerHTML=h;
+ var e;
+ if((e=$("nkTon")))e.oninput=function(){S.ton=num(this.value);save();var x=son,t=S.ton>0?S.ton:S.d.cap;$("nkTop").innerHTML=S.d.mot>0?'Toplam: <b>'+f(Math.round(Math.round(x.km*birim())*t))+' TL</b>':''};
+ if((e=$("nkKmSil")))e.onclick=function(){delete S.kmElle[rotaKey(a,b)];save();ciz()};
+ if((e=$("nkKmK")))e.onclick=function(){var v=Math.round(num($("nkKmE").value));if(v>0&&v<5000)S.kmElle[rotaKey(a,b)]=v;else delete S.kmElle[rotaKey(a,b)];save();ciz()};
+ if((e=$("nkEkle")))e.onclick=function(){var i=listede(a,b);if(i<0)S.liste.unshift({a:a,b:b});else S.liste.splice(i,1);save();ciz()};
+ if((e=$("nkPay")))e.onclick=function(){paylas(metin([{a:a,b:b}]))};
+ if((e=$("nkIlT")))e.onclick=function(){ilTablo(b.i)};
+ listeCiz()}
+function birimMot(m){var d=S.d;return d.cap>0?((m*d.cons)+d.oth)*d.mar/d.cap:0}
+function trh(t){return String(t||"").split("-").reverse().join(".")}
+function motCiz(){ /* üstteki değişim bandı + Hesap değerleri altındaki motorin geçmişi */
+ var u=$("nkUyari"),g=$("nkMotGecmis"),x=son,h="";
+ if(degisim&&!S.d.motElle){var fk=degisim.yeni-degisim.eski;u.hidden=false;u.innerHTML='<b>Motorin '+(fk>0?'arttı':'düştü')+':</b> '+f(degisim.eski,2)+' → '+f(degisim.yeni,2)+' TL/L ('+(fk>0?'+':'−')+f(Math.abs(fk),2)+'). Birim fiyat '+f(birimMot(degisim.eski),4)+' → '+f(birimMot(degisim.yeni),4)+' TL/ton/km. Bütün fiyatlar yeni motorine göre hesaplandı.'}
+ else if(S.d.motElle&&MOT&&Math.abs(MOT.tl-S.d.mot)>=0.005){u.hidden=false;u.innerHTML='<b>Otomatik motorin takibi kapalı:</b> motorini elle '+f(S.d.mot,2)+' TL/L girdiniz; güncel fiyat '+f(MOT.tl,2)+' TL/L. <button type="button" class="lk" id="nkMotDon2">Güncel fiyata dön</button>';$("nkMotDon2").onclick=function(){S.d.motElle=false;S.d.mot=MOT.tl;save();ciz()}}
+ else u.hidden=true;
+ if(!MOT||!MOT.seri.length){g.innerHTML="";return}
+ var D=[],sr=MOT.seri,i;for(i=1;i<sr.length;i++)if(Math.abs(sr[i][1]-sr[i-1][1])>=0.005)D.push([sr[i][0],sr[i-1][1],sr[i][1]]);
+ h='<h3>Motorin takibi</h3><p class="mu sm">Motorin fiyatı her gün kendiliğinden alınır ('+esc(MOT.kaynak||"")+', Mersin). Değişince birim fiyat, liste ve tablolar kendiliğinden yeniden hesaplanır.</p>';
+ if(!D.length)h+='<p class="mu sm">Son '+sr.length+' günde motorin değişmedi ('+f(MOT.tl,2)+' TL/L).</p>';
+ else{h+='<table class="c"><tr><th>Tarih</th><th class="r">TL/L</th><th class="r">Fark</th><th class="r">Birim fiyat</th></tr>';
+  D.slice(-6).reverse().forEach(function(q){var fk=q[2]-q[1];h+='<tr><td>'+esc(trh(q[0]).slice(0,5))+'</td><td class="pc">'+f(q[1],2)+' → <b>'+f(q[2],2)+'</b></td><td class="pc '+(fk>0?'art':'dus')+'">'+(fk>0?'+':'−')+f(Math.abs(fk),2)+'</td><td class="pc">'+f(birimMot(q[2]),4)+'</td></tr>'});
+  h+='</table><p class="mu sm">Birim fiyat, şu anki tüketim, gider, kâr ve kapasite değerlerinizle hesaplanmıştır.</p>'}
+ g.innerHTML=h}
+function listede(a,b){var k=rotaKey(a,b);for(var i=0;i<S.liste.length;i++)if(rotaKey(S.liste[i].a,S.liste[i].b)===k)return i;return -1}
+function listeCiz(){var r=birim(),L=S.liste;
+ if(!L.length){$("nkListe").innerHTML='<p class="mu sm">Sık kullandığınız güzergâhları "Listeme ekle" ile buraya alın; motorin değişince hepsi kendiliğinden yeniden hesaplanır.</p>';return}
+ var h='<table class="c"><tr><th>Güzergâh</th><th class="r">km</th><th class="r">TL/ton</th><th></th></tr>';
+ L.forEach(function(g,i){var x=hesapla(g.a,g.b);h+='<tr><td><a class="bl" role="button" tabindex="0" data-git="'+i+'">'+esc(yerAd(g.a,1))+' → '+esc(yerAd(g.b,1))+'</a><br><small class="mu">'+esc(g.b.k?g.b.c+" / "+g.b.i:g.b.i)+'</small></td><td class="pc">'+f(x.km)+(x.elle?'*':'')+'</td><td class="pc"><b>'+(S.d.mot>0?f(Math.round(x.km*r)):'—')+'</b></td><td class="pc"><button type="button" class="lk" data-sil="'+i+'" aria-label="Listeden çıkar">✕</button></td></tr>'});
+ h+='</table>'+(L.some(function(g){return S.kmElle[rotaKey(g.a,g.b)]>0})?'<p class="mu sm">* km\'yi siz girdiniz.</p>':'')+'<button type="button" class="btn l" id="nkListePay">Listeyi paylaş</button>';
+ $("nkListe").innerHTML=h;
+ Array.prototype.forEach.call($("nkListe").querySelectorAll("[data-git]"),function(e){e.onclick=function(){var g=S.liste[+this.dataset.git];S.nereden=g.a;S.nereye=g.b;save();ciz();window.scrollTo(0,0)}});
+ Array.prototype.forEach.call($("nkListe").querySelectorAll("[data-sil]"),function(e){e.onclick=function(){S.liste.splice(+this.dataset.sil,1);save();ciz()}});
+ $("nkListePay").onclick=function(){paylas(metin(S.liste))}}
+function metin(L){var r=birim(),t="NAKLİYE (tek yön)\nMotorin: "+f(S.d.mot,2)+" TL/L · Birim fiyat: "+f(r,4)+" TL/ton/km\n";
+ L.forEach(function(g){var x=hesapla(g.a,g.b);t+="\n"+yerAd(g.a)+" → "+yerAd(g.b)+"\n"+f(x.km)+" km × "+f(r,4)+" = "+f(Math.round(x.km*r))+" TL/ton\n"});
+ return t+"\nYemAkıl Nakliye ile hesaplandı; km tahminidir."}
+function paylas(t){if(navigator.share){navigator.share({text:t}).catch(function(){});return}
+ var bitti=function(ok){$("nkMsg").textContent=ok?"Metin kopyalandı; istediğiniz yere yapıştırın.":t;setTimeout(function(){if(ok)$("nkMsg").textContent=""},4000)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){bitti(true)},function(){bitti(false)});else bitti(false)}
+function ilTablo(ilAd){var il=ilBul(ilAd),a=S.nereden,r=birim();if(!il||!a)return;
+ var R=il[3].map(function(c){var p=yerYap(il,c),x=hesapla(a,p);return [c[0],x,p]}).sort(function(u,v){return u[1].km-v[1].km});
+ var h='<h2>'+esc(ilAd)+': bütün ilçeler</h2><p class="mu sm">Çıkış: '+esc(yerAd(a))+'. Satıra dokununca o ilçe seçilir.</p><table class="c"><tr><th>İlçe</th><th class="r">km</th><th class="r">TL/ton</th></tr>';
+ R.forEach(function(q,i){h+='<tr data-ilce="'+i+'" role="button" tabindex="0"><td>'+esc(q[0])+'</td><td class="pc">'+f(q[1].km)+(q[1].elle?'*':'')+'</td><td class="pc"><b>'+(S.d.mot>0?f(Math.round(q[1].km*r)):'—')+'</b></td></tr>'});
+ h+='</table><button type="button" class="btn l" id="nkIlPay">Tabloyu paylaş</button>';
+ $("nkIl").innerHTML=h;$("nkIl").hidden=false;
+ Array.prototype.forEach.call($("nkIl").querySelectorAll("[data-ilce]"),function(e){e.onclick=function(){S.nereye=R[+this.dataset.ilce][2];save();ciz();window.scrollTo(0,0)}});
+ $("nkIlPay").onclick=function(){var t="NAKLİYE: "+yerAd(a)+" → "+ilAd+" (tek yön)\nMotorin: "+f(S.d.mot,2)+" TL/L · Birim fiyat: "+f(r,4)+" TL/ton/km\n\n";R.forEach(function(q){t+=q[0]+": "+f(q[1].km)+" km · "+f(Math.round(q[1].km*r))+" TL/ton\n"});paylas(t+"\nYemAkıl Nakliye ile hesaplandı; km tahminidir.")};
+ $("nkIl").scrollIntoView({block:"start"})}
+/* ---------- yer seçici ---------- */
+var P={taraf:"",il:null,ilce:null,acik:false},IDX=null;
+function idx(){if(IDX)return IDX;IDX=[];Y.forEach(function(il,ii){IDX.push([trKey(il[0]),0,ii,-1,-1]);il[3].forEach(function(c,ci){IDX.push([trKey(c[0]==="Merkez"?il[0]+" merkez":c[0]),1,ii,ci,-1]);if(c[3])c[3].split("|").forEach(function(k,ki){IDX.push([trKey(k),2,ii,ci,ki])})})});return IDX}
+function secAc(taraf){P.taraf=taraf;P.il=null;P.ilce=null;P.acik=true;$("nkSec").hidden=false;document.body.style.overflow="hidden";$("nkSecH").textContent=taraf==="nereden"?"Nereden?":"Nereye?";$("nkAra").value="";secCiz();try{history.pushState({nk:1},"")}catch(e){}setTimeout(function(){$("nkAra").focus()},50)}
+function secKapat(geri){if(!P.acik)return;P.acik=false;$("nkSec").hidden=true;document.body.style.overflow="";if(!geri){try{if(history.state&&history.state.nk)history.back()}catch(e){}}}
+function sec(p){S[P.taraf]=p;save();$("nkIl").hidden=true;secKapat();ciz()}
+function secCiz(){var q=trKey($("nkAra").value),h="",L=$("nkSecL");
+ if(q.length>=2){var I=idx(),bas=[],ic=[],i,e;
+  for(i=0;i<I.length&&bas.length<60;i++){e=I[i];if(e[0].lastIndexOf(q,0)===0)bas.push(e)}
+  if(bas.length<40)for(i=0;i<I.length&&ic.length<40-bas.length;i++){e=I[i];if(e[0].indexOf(q)>0&&(" "+e[0]).indexOf(" "+q)>=0)ic.push(e)}
+  var R=bas.concat(ic).sort(function(u,v){return u[1]-v[1]||(u[0].length-v[0].length)||cmp(u[0],v[0])}).slice(0,60);
+  if(!R.length)h='<p class="mu">Bulunamadı. Yazımı kontrol edin ya da aşağıdan il seçerek ilerleyin.</p>';
+  R.forEach(function(e,n){var il=Y[e[2]],c=e[3]>=0?il[3][e[3]]:null;
+   h+='<button type="button" class="yr" data-r="'+n+'"><b>'+esc(e[1]===0?il[0]:e[1]===1?(c[0]==="Merkez"?il[0]+" Merkez":c[0]):c[3].split("|")[e[4]])+'</b><span>'+(e[1]===0?'il merkezi':e[1]===1?'ilçe · '+esc(il[0]):'köy / mahalle · '+esc(c[0])+' / '+esc(il[0]))+'</span></button>'});
+  L.innerHTML=h;Array.prototype.forEach.call(L.querySelectorAll("[data-r]"),function(b){b.onclick=function(){var e=R[+this.dataset.r],il=Y[e[2]];sec(yerYap(il,e[3]>=0?il[3][e[3]]:null,e[4]))}});return}
+ if(!P.il){h='<p class="mu sm">Adını yazarak arayın ya da ilden başlayarak seçin.</p>';Y.forEach(function(il,i){h+='<button type="button" class="yr" data-il="'+i+'"><b>'+esc(il[0])+'</b><span>'+il[3].length+' ilçe ›</span></button>'});
+  L.innerHTML=h;Array.prototype.forEach.call(L.querySelectorAll("[data-il]"),function(b){b.onclick=function(){P.il=Y[+this.dataset.il];secCiz();L.scrollTop=0}});return}
+ if(!P.ilce){h='<button type="button" class="yr gr" id="nkGeri">‹ Bütün iller</button><button type="button" class="yr" data-ilce="-1"><b>'+esc(P.il[0])+' (il merkezi)</b><span>seç</span></button>';
+  P.il[3].forEach(function(c,i){h+='<button type="button" class="yr" data-ilce="'+i+'"><b>'+esc(c[0])+'</b><span>'+(c[3]?c[3].split("|").length+' köy / mahalle':'')+' ›</span></button>'});
+  L.innerHTML=h;$("nkGeri").onclick=function(){P.il=null;secCiz()};
+  Array.prototype.forEach.call(L.querySelectorAll("[data-ilce]"),function(b){b.onclick=function(){var i=+this.dataset.ilce;if(i<0){sec(yerYap(P.il,null));return}P.ilce=P.il[3][i];secCiz();L.scrollTop=0}});return}
+ var ks=P.ilce[3]?P.ilce[3].split("|"):[],sira=ks.map(function(k,i){return i}).sort(function(u,v){return cmp(ks[u],ks[v])});
+ h='<button type="button" class="yr gr" id="nkGeri">‹ '+esc(P.il[0])+' ilçeleri</button><button type="button" class="yr" data-koy="-1"><b>'+esc(P.ilce[0]==="Merkez"?P.il[0]+" Merkez":P.ilce[0])+' (ilçe merkezi)</b><span>seç</span></button>';
+ sira.forEach(function(i){h+='<button type="button" class="yr" data-koy="'+i+'"><b>'+esc(ks[i])+'</b><span>köy / mahalle</span></button>'});
+ L.innerHTML=h;$("nkGeri").onclick=function(){P.ilce=null;secCiz()};
+ Array.prototype.forEach.call(L.querySelectorAll("[data-koy]"),function(b){b.onclick=function(){sec(yerYap(P.il,P.ilce,+this.dataset.koy))}})}
+/* ---------- bağlama ve yükleme ---------- */
+function bagla(){
+ $("nkA").onclick=function(){secAc("nereden")};$("nkB").onclick=function(){secAc("nereye")};
+ $("nkDegis").onclick=function(){if(!S.nereye)return;var t=S.nereden;S.nereden=S.nereye;S.nereye=t;save();$("nkIl").hidden=true;ciz()};
+ $("nkSecX").onclick=function(){secKapat()};$("nkAra").oninput=secCiz;
+ window.addEventListener("popstate",function(){if(P.acik)secKapat(true)});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&P.acik)secKapat();if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.getAttribute&&e.target.getAttribute("role")==="button"&&e.target.tagName!=="BUTTON"){e.preventDefault();e.target.click()}});
+ ["mot","cons","oth","mar","cap"].forEach(function(k){$("nk_"+k).oninput=function(){var v=num(this.value);S.d[k]=v;if(k==="mot")S.d.motElle=v>0&&!(MOT&&Math.abs(MOT.tl-v)<0.005);save();ciz();if(!$("nkIl").hidden&&S.nereye)ilTablo(S.nereye.i)}});
+ $("nkVarsay").onclick=function(){["cons","oth","mar","cap"].forEach(function(k){S.d[k]=VARS[k]});save();ciz()}}
+function motAl(m){if(m&&m.tl>0){MOT={tl:+m.tl,tarih:m.tarih,kaynak:m.kaynak,seri:Array.isArray(m.seri)?m.seri.filter(function(q){return q&&q[1]>0}):[]};
+  /* V274 motorin takibi (kullanıcı isteği 15.12.2026): güncel motorin her açılışta alınır, bütün fiyatlar onunla hesaplanır; son açılıştan beri değiştiyse üstte bildirilir */
+  if(S.sonMot>0&&Math.abs(S.sonMot-MOT.tl)>=0.005)degisim={eski:S.sonMot,yeni:MOT.tl};S.sonMot=MOT.tl;
+  if(!S.d.motElle||!(S.d.mot>0)){S.d.mot=MOT.tl;S.d.motElle=false}save()}}
+function motorinYukle(){return fetch("fiyatlar.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(D){motAl(D&&D.motorin)}).catch(function(){}).then(ciz)}
+function yolYukle(){yolDurum="yukleniyor";ciz();
+ return fetch("nakliye-yol.bin?v="+(window.NK_YOL_SURUM||1)).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(function(b){NKR.yukle(b);yolDurum="hazir"}).catch(function(){yolDurum="yok"}).then(ciz)}
+window.nkBasla=function(){bagla();ciz();return Promise.all([motorinYukle(),yolYukle()])};
+window.NK={S:S,hesapla:hesapla,birim:birim,yerYap:yerYap,ilBul:ilBul,ciz:ciz,durum:function(){return yolDurum},yolKur:function(b){NKR.yukle(b);yolDurum="hazir";ciz()},secAc:secAc,motAl:function(m){motAl(m);ciz()},ilTablo:ilTablo,save:save};
+})();
