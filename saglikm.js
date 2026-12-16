@@ -236,11 +236,35 @@ function anBul(k){return AN.filter(function(p){return p.k===k})[0]}
 var ANKW=[["işkembe","iskembe"],["börkenek","borkenek"],["kırkbayır","kirkbayir"],["şirden","sirden"],["karaciğer","karaciger"],["akciğer","solunum"],["kalp","kalp"],["böbrek","bobrek"],["bağırsak","bagirsak"],["meme","meme"],["göz","goz"],["beyin","beyin"],["rahim","ureme"],["yumurtalık","ureme"],["tırnak","ayak"]];
 function anKisa(k){var p=anBul(k);return p?p.ad.split("(")[0].trim():""}
 function anbgCips(baslik,self){var lo=String(baslik).toLocaleLowerCase("tr"),gor={},out=[];ANKW.forEach(function(kw){if(kw[1]!==self&&lo.indexOf(kw[0])>=0&&!gor[kw[1]]&&anBul(kw[1])){gor[kw[1]]=1;out.push('<button type="button" class="ch anbgc" data-ank="'+kw[1]+'">'+esc(anKisa(kw[1]))+" ›</button>")}});return out.length?'<div class="anbgl">'+out.join("")+"</div>":""}
+/* Gerçekçi resim + kenarda numara, hedefe ince çizgi/ok (V288b, kullanıcı isteği: numara resmin üstünde değil, dışında; ok çıksın).
+   SG_ANIM[key]: parça sırasıyla [x%,y%] (resim alanının içinde) ya da görünmüyorsa null. Resim kenardaki G%'lik boşluğa göre içe alınır. */
+function anImgMk(key){var im=(window.SG_ANIM||{})[key];if(!im)return "";
+ var G=7,sd={L:[],R:[]};im.forEach(function(c,i){if(c)sd[c[0]<50?"L":"R"].push({n:i+1,tx:c[0],ty:c[1]})});
+ var lines="",dots="",labs="";
+ ["L","R"].forEach(function(s){var ar=sd[s].sort(function(a,b){return a.ty-b.ty}),N=ar.length;
+  ar.forEach(function(p,j){
+   var ly=N<2?50:8+84*j/(N-1),lx=s==="L"?3.4:96.6,anx=s==="L"?6.6:93.4,
+       ax=(G+p.tx*(100-2*G)/100),ay=p.ty,id=key+"|"+p.n;
+   lines+='<line data-mk="'+id+'" x1="'+anx+'" y1="'+ly.toFixed(1)+'" x2="'+ax.toFixed(1)+'" y2="'+ay.toFixed(1)+'"/>';
+   dots+='<span class="anmkd" data-mk="'+id+'" style="left:'+ax.toFixed(1)+'%;top:'+ay.toFixed(1)+'%"></span>';
+   labs+='<button type="button" class="anmk" data-mk="'+id+'" style="left:'+lx+'%;top:'+ly.toFixed(1)+'%" aria-label="'+p.n+'. parça">'+p.n+"</button>"})});
+ return '<svg class="anlns" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+"</svg>"+dots+labs}
+function anMkSec(key,n){var d3=(window.SG_AN3||{})[key];if(!d3)return;var x=d3.parca[n-1];
+ [].forEach.call(document.querySelectorAll('.anfr[data-anfr="'+key+'"] [data-mk]'),function(b){b.classList.toggle("sec",b.getAttribute("data-mk")===key+"|"+n)});
+ var html=x?"<b>"+n+". "+esc(x[0])+"</b><p>"+esc(x[1])+"</p>":"";if(!html)return;
+ var a=$("anmkb-"+key);if(a)a.innerHTML=html;var b=$("anFmkb");if(b)b.innerHTML=html}
+function anD3html(p,d3){var k=p.k,im=(window.SG_ANIM||{})[k];
+ var foto='<h4>Gerçekçi görünüm</h4><div class="anfr" data-anfr="'+k+'"><img class="anfoto" src="anat/'+k+'.webp" alt="'+esc(p.ad)+' - gerçekçi çizim" loading="lazy" decoding="async" data-foto="anat/'+k+'.webp" data-fotoad="'+esc(p.ad)+'">'+(im?anImgMk(k):"")+"</div>";
+ var liste='<ol class="anp">'+d3.parca.map(function(x,i){return "<li"+(im?' class="mkli" data-mk="'+k+"|"+(i+1)+'"':"")+"><b>"+(im?(i+1)+". ":"")+esc(x[0])+"</b> — "+esc(x[1])+"</li>"}).join("")+"</ol>";
+ var govde=im
+  ?foto+'<p class="mu sm">Her numara resmin kenarında durur; ince çizgi parçanın yerini gösterir. Numaraya ya da alttaki listeye dokununca açıklaması görünür. Resme dokununca tam ekran açılır. Not: bazı parçalar resimde görünmez; onlar listede numarasız durur.</p><div class="anmkb" id="anmkb-'+k+'"><p class="mu sm">Bir numaraya dokunun.</p></div><h4>Parçalar</h4>'+liste
+  :foto+'<p class="mu sm">Gerçeğe yakın renkli çizim; dokununca tam ekran açılır. Alttaki şematik çizimde parçalar numaralı; hangi organa bağlandığı en altta.</p><h4>Ayrıntılı çizim</h4><div class="an3" data-antam="'+k+'">'+d3.svg+'</div><button type="button" class="btn l" data-antam="'+k+'">Büyüt ve içinde gezin</button><p class="mu sm">Bu bir çizimdir: büyütülür ve kaydırılır, döndürülemez.</p><p class="mu sm">Şematik çizimdir; ölçekli değildir. Numaralar aşağıdaki listeyle aynıdır.</p><h4>Çizimdeki parçalar</h4>'+liste;
+ return govde+"<h4>Nereyle bağlantılı?</h4><p class='mu sm'>Adı geçen organa gitmek için altındaki düğmeye dokunun.</p>"+d3.bag.map(function(x){return '<div class="anbg"><b>'+esc(x[0])+"</b> — "+esc(x[1])+anbgCips(x[0],k)+"</div>"}).join("")+"<h4>Daha ayrıntılı</h4>"+d3.derin.map(function(x){return "<p>"+esc(x)+"</p>"}).join("")}
 function anDetay(p){if(!p)return '<p class="mu sm anip">Çizimde bir numaraya ya da aşağıdaki listeden bir bölüme dokunun; ne olduğu, ne işe yaradığı, sağlıklıyken nasıl göründüğü ve hangi hastalıklarla ilgili olduğu açılır.</p>';
  var d3=(window.SG_AN3||{})[p.k];
  var hs=(p.h||[]).map(function(k){var h=window.SG_H.filter(function(x){return x.k===k})[0];return h?'<button type="button" class="btn l anh" data-anh="'+k+'">'+esc(h.n)+" ›</button>":""}).join("");
  return '<div class="kt anb" id="anD"><h3>'+(AN.indexOf(p)+1)+". "+esc(p.ad)+"</h3><h4>Nedir?</h4><p>"+esc(p.nd)+"</p><h4>Ne işe yarar?</h4>"+ul(p.is)+'<h4 class="ok">Sağlıklıyken</h4>'+ul(p.sg)+'<h4 class="bad">Şunlar görülürse dikkat</h4>'+ul(p.uy)+(p.not?'<p class="zo">'+esc(p.not)+"</p>":"")
-  +(d3?'<h4>Gerçekçi görünüm</h4><img class="anfoto" src="anat/'+p.k+'.webp" alt="'+esc(p.ad)+' - gerçekçi çizim" loading="lazy" decoding="async" data-foto="anat/'+p.k+'.webp" data-fotoad="'+esc(p.ad)+'"><p class="mu sm">Gerçeğe yakın renkli çizim; dokununca tam ekran açılır. Alttaki şematik çizimde parçalar numaralı; hangi organa bağlandığı en altta.</p><h4>Ayrıntılı çizim</h4><div class="an3" data-antam="'+p.k+'">'+d3.svg+'</div><button type="button" class="btn l" data-antam="'+p.k+'">Büyüt ve içinde gezin</button><p class="mu sm">Bu bir çizimdir: büyütülür ve kaydırılır, döndürülemez.</p><p class="mu sm">Şematik çizimdir; ölçekli değildir. Numaralar aşağıdaki listeyle aynıdır.</p><h4>Çizimdeki parçalar</h4><ol class="anp">'+d3.parca.map(function(x){return "<li><b>"+esc(x[0])+"</b> — "+esc(x[1])+"</li>"}).join("")+"</ol><h4>Nereyle bağlantılı?</h4><p class='mu sm'>Adı geçen organa gitmek için altındaki düğmeye dokunun.</p>"+d3.bag.map(function(x){return '<div class="anbg"><b>'+esc(x[0])+"</b> — "+esc(x[1])+anbgCips(x[0],p.k)+"</div>"}).join("")+"<h4>Daha ayrıntılı</h4>"+d3.derin.map(function(x){return "<p>"+esc(x)+"</p>"}).join(""):"")
+  +(d3?anD3html(p,d3):"")
   +(p.ciz?'<h4>'+esc(p.cizAd)+'</h4><div class="anc">'+p.ciz+'</div>':"")
   +(hs?"<h4>Bu bölümle ilgili hastalıklar</h4>"+hs:"")+"</div>"}
 function sozListe(){var a=norm(U.sozAra).trim();return SOZ.filter(function(z){return !a||norm(z[0]+" "+z[1]+" "+z[2]).indexOf(a)>=0}).sort(function(x,y){return x[0].localeCompare(y[0],"tr")})}
@@ -307,9 +331,13 @@ document.addEventListener("click",function(e){var t=e.target.closest?e.target.cl
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ZM)anTamKapat()});
 window.anTamAc=anTamAc;window.anTamKapat=anTamKapat;window.zmBuyut=zmBuyut;
 /* Gerçekçi resmi tam ekran göster (V287) */
-function anFotoAc(src,ad){var el=$("anFoto");if(!el)return;el.innerHTML='<div class="antu"><b>'+esc(ad||"")+'</b><button type="button" data-fotox="1" aria-label="Kapat">✕</button></div><div class="anfz"><img src="'+src+'" alt="'+esc(ad||"")+'"></div>';el.hidden=false;document.documentElement.style.overflow="hidden"}
+function anFotoAc(src,ad){var el=$("anFoto");if(!el)return;var key=String(src).replace(/^.*\//,"").replace(/\.webp$/,""),mk=anImgMk(key);
+ el.innerHTML='<div class="antu"><b>'+esc(ad||"")+'</b><button type="button" data-fotox="1" aria-label="Kapat">✕</button></div><div class="anfz"><div class="anfr anfrf" data-anfr="'+key+'"><img src="'+src+'" alt="'+esc(ad||"")+'">'+mk+'</div></div>'+(mk?'<div class="anmkb" id="anFmkb"><p class="mu sm">Bir numaraya dokunun.</p></div>':"");
+ el.hidden=false;document.documentElement.style.overflow="hidden"}
 function anFotoKapat(){var el=$("anFoto");if(el){el.hidden=true;el.innerHTML=""}document.documentElement.style.overflow=""}
-document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-foto]"):null;if(t){anFotoAc(t.getAttribute("data-foto"),t.getAttribute("data-fotoad"));return}if(e.target.closest&&e.target.closest("#anFoto"))anFotoKapat()});
+document.addEventListener("click",function(e){var m=e.target.closest?e.target.closest("[data-mk]"):null;if(m){var pr=m.getAttribute("data-mk").split("|");anMkSec(pr[0],+pr[1]);return}
+ var t=e.target.closest?e.target.closest("[data-foto]"):null;if(t){anFotoAc(t.getAttribute("data-foto"),t.getAttribute("data-fotoad"));return}
+ if(e.target.closest&&e.target.closest("#anFoto")){if(e.target.closest("[data-fotox]")||(!e.target.closest(".anfr")&&!e.target.closest(".anmkb")))anFotoKapat()}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){var el=$("anFoto");if(el&&!el.hidden)anFotoKapat()}});
 window.anFotoAc=anFotoAc;window.anFotoKapat=anFotoKapat;
 
@@ -397,7 +425,7 @@ function fKapat(){U.asiF=false;U.hDuz=null;U.yapAc=null;U.defD=null}
 function fKoru(fn,haric){var D={},ilk={};FIDS.forEach(function(id){ilk[id]=FI[id];var f=$(id);if(f)[].forEach.call(f.querySelectorAll("input,select,textarea"),function(e){if(e.id&&e.id!==haric)D[e.id]=e.value})});
  fn();Object.keys(D).forEach(function(k){var e=$(k);if(e)e.value=D[k]});FIDS.forEach(function(id){FI[id]=ilk[id]})}
 var GC={bekle:false,z:0};
-function pencere(){return ["sgSoz","anTam"].some(function(id){var e=$(id);return e&&!e.hidden})}
+function pencere(){return ["sgSoz","anTam","anFoto"].some(function(id){var e=$(id);return e&&!e.hidden})}
 function geriVar(){return pencere()||fAcik()||U.gecmis.length>0}
 function gcGuncelle(){if(GC.bekle)return;var st=history.state,ust=!!(st&&st.sgGeri),b=geriVar();
  try{if(b&&!ust)history.pushState({sgGeri:1},"");else if(!b&&ust){GC.bekle=true;history.back()}}catch(x){GC.bekle=false}}
@@ -405,6 +433,7 @@ function gcPlan(){clearTimeout(GC.z);GC.z=setTimeout(gcGuncelle,0)}
 function geriIslem(){var e;
  if((e=$("sgSoz"))&&!e.hidden){sozKapat();return}
  if((e=$("anTam"))&&!e.hidden){anTamKapat();return}
+ if((e=$("anFoto"))&&!e.hidden){anFotoKapat();return}
  if(fAcik()){if(fKirli()&&!confirm(KIRLI))return;fKapat();if(U.tab==="asi")asiCiz();else if(U.tab==="def")defCiz();return}
  var t=U.gecmis.pop();if(t){sgTab(t,true);try{window.scrollTo(0,0)}catch(x){}}}
 window.addEventListener("popstate",function(){if(GC.bekle){GC.bekle=false;gcGuncelle();return}geriIslem();gcGuncelle()});
