@@ -232,11 +232,15 @@ function defCiz(){var H={},L;sgSaglam(SS.defter).forEach(function(r){if(r.hayvan
 /* Anatomi ve Sözlük (V241) */
 var AN=window.SG_AN||[],SOZ=window.SG_SOZ||[];
 function anBul(k){return AN.filter(function(p){return p.k===k})[0]}
+/* Bağlantı başlığında adı geçen organ(lar)a gitme düğmeleri (V287) */
+var ANKW=[["işkembe","iskembe"],["börkenek","borkenek"],["kırkbayır","kirkbayir"],["şirden","sirden"],["karaciğer","karaciger"],["akciğer","solunum"],["kalp","kalp"],["böbrek","bobrek"],["bağırsak","bagirsak"],["meme","meme"],["göz","goz"],["beyin","beyin"],["rahim","ureme"],["yumurtalık","ureme"],["tırnak","ayak"]];
+function anKisa(k){var p=anBul(k);return p?p.ad.split("(")[0].trim():""}
+function anbgCips(baslik,self){var lo=String(baslik).toLocaleLowerCase("tr"),gor={},out=[];ANKW.forEach(function(kw){if(kw[1]!==self&&lo.indexOf(kw[0])>=0&&!gor[kw[1]]&&anBul(kw[1])){gor[kw[1]]=1;out.push('<button type="button" class="ch anbgc" data-ank="'+kw[1]+'">'+esc(anKisa(kw[1]))+" ›</button>")}});return out.length?'<div class="anbgl">'+out.join("")+"</div>":""}
 function anDetay(p){if(!p)return '<p class="mu sm anip">Çizimde bir numaraya ya da aşağıdaki listeden bir bölüme dokunun; ne olduğu, ne işe yaradığı, sağlıklıyken nasıl göründüğü ve hangi hastalıklarla ilgili olduğu açılır.</p>';
  var d3=(window.SG_AN3||{})[p.k];
  var hs=(p.h||[]).map(function(k){var h=window.SG_H.filter(function(x){return x.k===k})[0];return h?'<button type="button" class="btn l anh" data-anh="'+k+'">'+esc(h.n)+" ›</button>":""}).join("");
  return '<div class="kt anb" id="anD"><h3>'+(AN.indexOf(p)+1)+". "+esc(p.ad)+"</h3><h4>Nedir?</h4><p>"+esc(p.nd)+"</p><h4>Ne işe yarar?</h4>"+ul(p.is)+'<h4 class="ok">Sağlıklıyken</h4>'+ul(p.sg)+'<h4 class="bad">Şunlar görülürse dikkat</h4>'+ul(p.uy)+(p.not?'<p class="zo">'+esc(p.not)+"</p>":"")
-  +(d3?'<h4>Ayrıntılı çizim</h4><div class="an3" data-antam="'+p.k+'">'+d3.svg+'</div><button type="button" class="btn l" data-antam="'+p.k+'">Büyüt ve içinde gezin</button><p class="mu sm">Bu bir çizimdir: büyütülür ve kaydırılır, döndürülemez.</p><p class="mu sm">Şematik çizimdir; ölçekli değildir. Numaralar aşağıdaki listeyle aynıdır.</p><h4>Çizimdeki parçalar</h4><ol class="anp">'+d3.parca.map(function(x){return "<li><b>"+esc(x[0])+"</b> — "+esc(x[1])+"</li>"}).join("")+"</ol><h4>Nereyle bağlantılı?</h4>"+d3.bag.map(function(x){return '<div class="anbg"><b>'+esc(x[0])+"</b> — "+esc(x[1])+"</div>"}).join("")+"<h4>Daha ayrıntılı</h4>"+d3.derin.map(function(x){return "<p>"+esc(x)+"</p>"}).join(""):"")
+  +(d3?'<h4>Gerçekçi görünüm</h4><img class="anfoto" src="anat/'+p.k+'.webp" alt="'+esc(p.ad)+' - gerçekçi çizim" loading="lazy" decoding="async" data-foto="anat/'+p.k+'.webp" data-fotoad="'+esc(p.ad)+'"><p class="mu sm">Gerçeğe yakın renkli çizim; dokununca tam ekran açılır. Alttaki şematik çizimde parçalar numaralı; hangi organa bağlandığı en altta.</p><h4>Ayrıntılı çizim</h4><div class="an3" data-antam="'+p.k+'">'+d3.svg+'</div><button type="button" class="btn l" data-antam="'+p.k+'">Büyüt ve içinde gezin</button><p class="mu sm">Bu bir çizimdir: büyütülür ve kaydırılır, döndürülemez.</p><p class="mu sm">Şematik çizimdir; ölçekli değildir. Numaralar aşağıdaki listeyle aynıdır.</p><h4>Çizimdeki parçalar</h4><ol class="anp">'+d3.parca.map(function(x){return "<li><b>"+esc(x[0])+"</b> — "+esc(x[1])+"</li>"}).join("")+"</ol><h4>Nereyle bağlantılı?</h4><p class='mu sm'>Adı geçen organa gitmek için altındaki düğmeye dokunun.</p>"+d3.bag.map(function(x){return '<div class="anbg"><b>'+esc(x[0])+"</b> — "+esc(x[1])+anbgCips(x[0],p.k)+"</div>"}).join("")+"<h4>Daha ayrıntılı</h4>"+d3.derin.map(function(x){return "<p>"+esc(x)+"</p>"}).join(""):"")
   +(p.ciz?'<h4>'+esc(p.cizAd)+'</h4><div class="anc">'+p.ciz+'</div>':"")
   +(hs?"<h4>Bu bölümle ilgili hastalıklar</h4>"+hs:"")+"</div>"}
 function sozListe(){var a=norm(U.sozAra).trim();return SOZ.filter(function(z){return !a||norm(z[0]+" "+z[1]+" "+z[2]).indexOf(a)>=0}).sort(function(x,y){return x[0].localeCompare(y[0],"tr")})}
@@ -302,6 +306,12 @@ document.addEventListener("click",function(e){var t=e.target.closest?e.target.cl
  if(z==="+")zmBuyut(1.5);else if(z==="-")zmBuyut(1/1.5);else if(z==="0"){if(ZM){ZM.v=ZM.o.slice();zmYaz()}}else if(z==="x")anTamKapat();else anTamAc(t.getAttribute("data-antam"))});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ZM)anTamKapat()});
 window.anTamAc=anTamAc;window.anTamKapat=anTamKapat;window.zmBuyut=zmBuyut;
+/* Gerçekçi resmi tam ekran göster (V287) */
+function anFotoAc(src,ad){var el=$("anFoto");if(!el)return;el.innerHTML='<div class="antu"><b>'+esc(ad||"")+'</b><button type="button" data-fotox="1" aria-label="Kapat">✕</button></div><div class="anfz"><img src="'+src+'" alt="'+esc(ad||"")+'"></div>';el.hidden=false;document.documentElement.style.overflow="hidden"}
+function anFotoKapat(){var el=$("anFoto");if(el){el.hidden=true;el.innerHTML=""}document.documentElement.style.overflow=""}
+document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-foto]"):null;if(t){anFotoAc(t.getAttribute("data-foto"),t.getAttribute("data-fotoad"));return}if(e.target.closest&&e.target.closest("#anFoto"))anFotoKapat()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){var el=$("anFoto");if(el&&!el.hidden)anFotoKapat()}});
+window.anFotoAc=anFotoAc;window.anFotoKapat=anFotoKapat;
 
 /* gy: geri tuşuyla dönülüyor (bölüm geçmişine eklenmez) */
 function sgTab(t,gy){if(ZM)anTamKapat();if(t!==U.tab&&!gy){U.gecmis.push(U.tab);if(U.gecmis.length>30)U.gecmis.shift()}U.tab=t;U.gun=sgBugun();["asi","has","bel","acil","ana","def"].forEach(function(k){$("t-"+k).hidden=k!==t;var b=document.querySelector('[data-tab="'+k+'"]');if(b){b.classList.toggle("on",k===t);b.setAttribute("aria-selected",k===t)}});

@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-saglik-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-saglik.png">
 <link rel="manifest" href="manifest-saglik.json"><title>YemAkıl Sağlık</title>
-<script src="yedek.js?v=286"></script>
+<script src="yedek.js?v=287"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1eeef;--card:#fdfcfc;--tx:#1f1a1c;--mu:#6a6064;--ac:#ff3b5c;--on:#fff;--bd:#d9d0d3;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -118,11 +118,17 @@ ol.anp li:before{counter-increment:anp;content:counter(anp);position:absolute;le
 .anty .et{cursor:pointer}.an3 .et.sec circle{fill:var(--ac)}.an3 .et.sec text{fill:var(--on)}
 #anTamB{flex:none;margin-top:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;max-height:32vh;overflow:auto;font-size:14.5px}#anTamB p{margin:4px 0 0}#anTamB b{color:var(--ac)}
 .anh{text-align:left;margin-top:6px}.anip{margin:8px 2px}
+.anfoto{display:block;width:100%;height:auto;border-radius:12px;margin:2px 0 4px;cursor:zoom-in;background:#fbf8f4}
+.anbgl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.anbgc{font-size:12px}
+#anFoto{position:fixed;inset:0;z-index:50;background:rgba(12,10,8,.93);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px))}
+#anFoto .antu{margin-bottom:8px}#anFoto .antu b{color:#fff}#anFoto .antu button{background:rgba(255,255,255,.16);border:0;color:#fff}
+#anFoto .anfz{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto}
+#anFoto .anfz img{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain}
 [hidden]{display:none!important}
 </style>
 </head>
 <body><main>
-<h1 aria-label="YemAkıl Sağlık" style="display:flex;align-items:center;gap:10px"><img src="icon-saglik-192.png" width="64" height="64" alt="yemakıl Sağlık" style="border-radius:14px"><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v286</span></h1>
+<h1 aria-label="YemAkıl Sağlık" style="display:flex;align-items:center;gap:10px"><img src="icon-saglik-192.png" width="64" height="64" alt="yemakıl Sağlık" style="border-radius:14px"><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v287</span></h1>
 <div id="sgBant" role="alert" hidden></div>
 <section id="t-asi"></section>
 <section id="t-has" hidden></section>
@@ -141,10 +147,11 @@ ol.anp li:before{counter-increment:anp;content:counter(anp);position:absolute;le
 </nav>
 <div id="sgMsg" role="status" hidden></div>
 <div id="anTam" role="dialog" aria-label="Çizimi büyüterek incele" hidden></div>
+<div id="anFoto" role="dialog" aria-label="Gerçekçi çizimi büyüt" hidden></div>
 <div id="sgSoz" role="dialog" aria-label="Terim açıklaması" hidden></div>
-<script src="saglikv.js?v=286"></script>
-<script src="saglika.js?v=286"></script>
-<script src="saglikc.js?v=286"></script>
-<script src="saglikm.js?v=286"></script>
+<script src="saglikv.js?v=287"></script>
+<script src="saglika.js?v=287"></script>
+<script src="saglikc.js?v=287"></script>
+<script src="saglikm.js?v=287"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body></html>
