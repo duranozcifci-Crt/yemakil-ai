@@ -67,7 +67,7 @@ function ciz(){
  else{var x=hesapla(a,b);son=x;
   var T=nakTl(a,b,x.km,r),tl=T.tl,ton=S.ton>0?S.ton:S.d.cap,sn=x.sinif,ad=["otoyol","devlet yolu","il yolu","ilçe yolu","köy yolu","diğer"],pr=[];
   [[0],[1],[2],[3],[4,5]].forEach(function(g,i){var t=g.reduce(function(q,j){return q+sn[j]},0);if(t>=1)pr.push(ad[i]+" "+f(t)+" km")});
-  h='<div class="sn"><div><small>Mesafe (tek yön)</small><b id="nkKm">'+f(x.km)+' km</b></div><div><small>Nakliye</small><b id="nkTl">'+(S.d.mot>0?f(tl)+' TL/ton':'—')+'</b></div></div>'
+  h='<div class="sn"><div id="nkKmKart" class="snc" role="button" tabindex="0" aria-label="Mesafeyi elle düzelt"><small>Mesafe (tek yön)</small><b id="nkKm">'+f(x.km)+' km</b><span class="dz">✎ elle düzelt</span></div><div id="nkTlKart" class="snc" role="button" tabindex="0" aria-label="Nakliye ücretini elle düzelt"><small>Nakliye</small><b id="nkTl">'+(S.d.mot>0?f(tl)+' TL/ton':'—')+'</b><span class="dz">'+(S.d.mot>0?'✎ elle düzelt':'önce motorin girin')+'</span></div></div>'
    +(x.elle?'<p class="wa sm">Km\'yi siz girdiniz ('+f(x.km)+' km). Programın hesabı: '+f(x.hesapKm)+' km. <button type="button" class="lk" id="nkKmSil">Hesaplanan km\'ye dön</button></p>':'')+(T.elle?'<p class="wa sm">Nakliye ücretini siz girdiniz ('+f(T.tl)+' TL/ton). Programın hesabı: '+f(T.tl0)+' TL/ton. <button type="button" class="lk" id="nkTlSil">Hesaplanan ücrete dön</button></p>':'')
    +(x.kaynak==="kus"?'<p class="wa sm">Yol haritası kullanılamadı; mesafe kuş uçuşu × 1,3 ile tahmin edildi. Km\'yi kendiniz girmeniz daha doğru olur.</p>':'')
    +'<div class="tn"><label for="nkTon">Yük (ton)</label><input id="nkTon" inputmode="decimal" value="'+String(ton).replace(".",",")+'"><span id="nkTop">'+(S.d.mot>0?'Toplam: <b>'+f(Math.round(tl*ton))+' TL</b>':'')+'</span></div>'
@@ -82,6 +82,10 @@ function ciz(){
  if((e=$("nkKmK")))e.onclick=function(){var v=Math.round(num($("nkKmE").value));if(v>0&&v<5000)S.kmElle[rotaKey(a,b)]=v;else delete S.kmElle[rotaKey(a,b)];save();ciz()};
  if((e=$("nkTlSil")))e.onclick=function(){delete S.tlElle[rotaKey(a,b)];save();ciz()};
  if((e=$("nkTlK")))e.onclick=function(){var v=Math.round(num($("nkTlE").value));if(v>0&&v<100000)S.tlElle[rotaKey(a,b)]=v;else delete S.tlElle[rotaKey(a,b)];save();ciz()};
+ /* V285: büyük Mesafe / Nakliye kartına dokununca ilgili elle düzeltme kutusu açılır ve imleç içine gelir */
+ function nkDuzeltAc(detId,inpId){var d=$(detId);if(!d)return;d.open=true;try{d.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}var ip=$(inpId);if(ip)try{ip.focus();ip.select()}catch(x){}}
+ if((e=$("nkKmKart"))){e.onclick=function(){nkDuzeltAc("nkKmD","nkKmE")};e.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();this.click()}};}
+ if((e=$("nkTlKart"))){e.onclick=function(){if(S.d.mot>0)nkDuzeltAc("nkTlD","nkTlE");else{var m=$("nk_mot");if(m)try{m.focus();m.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}}};e.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();this.click()}};}
  if((e=$("nkEkle")))e.onclick=function(){var i=listede(a,b);if(i<0)S.liste.unshift({a:a,b:b});else S.liste.splice(i,1);save();ciz()};
  if((e=$("nkPay")))e.onclick=function(){paylas(metin([{a:a,b:b}]))};
  if((e=$("nkIlT")))e.onclick=function(){ilTablo(b.i)};
