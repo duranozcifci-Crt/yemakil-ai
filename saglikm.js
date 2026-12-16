@@ -231,14 +231,12 @@ function defCiz(){var H={},L;sgSaglam(SS.defter).forEach(function(r){if(r.hayvan
 
 /* Anatomi ve Sözlük (V241) */
 var AN=window.SG_AN||[],SOZ=window.SG_SOZ||[];
-var M3={iskembe:"mide",borkenek:"mide",kirkbayir:"mide",sirden:"mide"};
 function anBul(k){return AN.filter(function(p){return p.k===k})[0]}
 function anDetay(p){if(!p)return '<p class="mu sm anip">Çizimde bir numaraya ya da aşağıdaki listeden bir bölüme dokunun; ne olduğu, ne işe yaradığı, sağlıklıyken nasıl göründüğü ve hangi hastalıklarla ilgili olduğu açılır.</p>';
- var d3=(window.SG_AN3||{})[p.k];var m3=window.sg3Var?(window.sg3Var(p.k)?p.k:(M3[p.k]&&window.sg3Var(M3[p.k])?M3[p.k]:"")):"";
+ var d3=(window.SG_AN3||{})[p.k];
  var hs=(p.h||[]).map(function(k){var h=window.SG_H.filter(function(x){return x.k===k})[0];return h?'<button type="button" class="btn l anh" data-anh="'+k+'">'+esc(h.n)+" ›</button>":""}).join("");
  return '<div class="kt anb" id="anD"><h3>'+(AN.indexOf(p)+1)+". "+esc(p.ad)+"</h3><h4>Nedir?</h4><p>"+esc(p.nd)+"</p><h4>Ne işe yarar?</h4>"+ul(p.is)+'<h4 class="ok">Sağlıklıyken</h4>'+ul(p.sg)+'<h4 class="bad">Şunlar görülürse dikkat</h4>'+ul(p.uy)+(p.not?'<p class="zo">'+esc(p.not)+"</p>":"")
   +(d3?'<h4>Ayrıntılı çizim</h4><div class="an3" data-antam="'+p.k+'">'+d3.svg+'</div><button type="button" class="btn l" data-antam="'+p.k+'">Büyüt ve içinde gezin</button><p class="mu sm">Bu bir çizimdir: büyütülür ve kaydırılır, döndürülemez.</p><p class="mu sm">Şematik çizimdir; ölçekli değildir. Numaralar aşağıdaki listeyle aynıdır.</p><h4>Çizimdeki parçalar</h4><ol class="anp">'+d3.parca.map(function(x){return "<li><b>"+esc(x[0])+"</b> — "+esc(x[1])+"</li>"}).join("")+"</ol><h4>Nereyle bağlantılı?</h4>"+d3.bag.map(function(x){return '<div class="anbg"><b>'+esc(x[0])+"</b> — "+esc(x[1])+"</div>"}).join("")+"<h4>Daha ayrıntılı</h4>"+d3.derin.map(function(x){return "<p>"+esc(x)+"</p>"}).join(""):"")
-  +(m3?(window.sg3Gercekci&&window.sg3Gercekci(m3)?'<h4>3 boyutlu model</h4><p class="sm">Gerçek organın biçimi ve dokusu örnek alınarak kodla çizilmiş, numaralı parçaları olan model; internetsiz çalışır. İlk açılışta telefonda hazırlanır (biraz sürebilir), sonra hızlı açılır. Parmağınızla çevirin, büyütün, Kesit ile içini açın.</p>':'<h4>Şematik 3 boyutlu model</h4><p class="sm">Basit şekillerle çizilmiş, numaralı parçaları olan öğretici model; internetsiz de çalışır. Parmağınızla çevirin, büyütün, Kesit ile içini açın.</p>')+'<button type="button" class="btn" data-s3ac="'+m3+'">3 boyutlu modeli aç</button>':"")
   +(p.ciz?'<h4>'+esc(p.cizAd)+'</h4><div class="anc">'+p.ciz+'</div>':"")
   +(hs?"<h4>Bu bölümle ilgili hastalıklar</h4>"+hs:"")+"</div>"}
 function sozListe(){var a=norm(U.sozAra).trim();return SOZ.filter(function(z){return !a||norm(z[0]+" "+z[1]+" "+z[2]).indexOf(a)>=0}).sort(function(x,y){return x[0].localeCompare(y[0],"tr")})}
@@ -246,7 +244,7 @@ function sozCiz(){var L=sozListe();$("sgSozL").innerHTML='<p class="mu sm">'+L.l
 function anaCiz(){var g=U.anaG||"vucut",ust='<h2>Anatomi</h2>'+chips("anag",g,[["vucut","Vücut"],["sozluk","Sözlük"]]);
  if(g==="sozluk"){$("t-ana").innerHTML=ust+'<p class="mu sm">Sağlık bölümünde geçen yabancı terimlerin sade açıklamaları. Metinlerde altı noktalı çizili kelimelere dokunarak da açıklamayı görebilirsiniz.</p><label class="sr">Terim ara<input type="search" id="sgSozAra" placeholder="örnek: asidoz, rapel, BVD" value="'+esc(U.sozAra||"")+'"></label><div id="sgSozL"></div><p class="vu">'+VET+"</p>";sozCiz();return}
  var p=anBul(U.an);
- $("t-ana").innerHTML=ust+'<div class="kt ank">'+window.SG_AN_SVG+'<p class="mu sm">Sığırın sol yandan görünüşü (şematik). Karaciğer, kırkbayır ve bağırsakların büyük bölümü aslında sağ taraftadır; yerleri gösterilmiştir.</p></div>'+(window.sg3Var&&window.sg3Var("inek")?'<button type="button" class="btn" data-s3ac="inek" id="an3I">3 boyutlu bütün inek: deri · kaslar · iskelet · iç organlar</button><p class="mu sm">Kendi kodumuzla çizilmiş model; internetsiz çalışır. Üstteki düğmelerle katman değiştirin, parmağınızla çevirin.</p>':"")+(window.sg3Var&&window.sg3Var("mide")?'<button type="button" class="btn" data-s3ac="mide" id="an3B">Parmakla çevrilen 3 boyutlu model: dört mide</button>':"")+'<div id="anDW">'+anDetay(p)+'</div><h3 class="oh">Bölümler (A\'dan Z\'ye)</h3><div class="anl">'+AN.map(function(q,i){return '<button type="button" class="ch'+(q.k===U.an?" on":"")+'" data-ank="'+q.k+'"><i>'+(i+1)+"</i>"+esc(q.ad)+"</button>"}).join("")+'</div><p class="vu">'+VET+"</p>";
+ $("t-ana").innerHTML=ust+'<div class="kt ank">'+window.SG_AN_SVG+'<p class="mu sm">Sığırın sol yandan görünüşü (şematik). Karaciğer, kırkbayır ve bağırsakların büyük bölümü aslında sağ taraftadır; yerleri gösterilmiştir.</p></div>'+'<div id="anDW">'+anDetay(p)+'</div><h3 class="oh">Bölümler (A\'dan Z\'ye)</h3><div class="anl">'+AN.map(function(q,i){return '<button type="button" class="ch'+(q.k===U.an?" on":"")+'" data-ank="'+q.k+'"><i>'+(i+1)+"</i>"+esc(q.ad)+"</button>"}).join("")+'</div><p class="vu">'+VET+"</p>";
  anSec()}
 function anSec(){[].forEach.call(document.querySelectorAll("#t-ana .ank [data-an]"),function(e){e.classList.toggle("sec",e.getAttribute("data-an")===U.an)})}
 function anAc(k,kay){U.an=k;U.anaG="vucut";anaCiz();if(kay){var d=$("anD");if(d)try{d.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}}
@@ -306,7 +304,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ZM)anTamKap
 window.anTamAc=anTamAc;window.anTamKapat=anTamKapat;window.zmBuyut=zmBuyut;
 
 /* gy: geri tuşuyla dönülüyor (bölüm geçmişine eklenmez) */
-function sgTab(t,gy){if(ZM)anTamKapat();if(window.sg3Kapat)window.sg3Kapat();if(t!==U.tab&&!gy){U.gecmis.push(U.tab);if(U.gecmis.length>30)U.gecmis.shift()}U.tab=t;U.gun=sgBugun();["asi","has","bel","acil","ana","def"].forEach(function(k){$("t-"+k).hidden=k!==t;var b=document.querySelector('[data-tab="'+k+'"]');if(b){b.classList.toggle("on",k===t);b.setAttribute("aria-selected",k===t)}});
+function sgTab(t,gy){if(ZM)anTamKapat();if(t!==U.tab&&!gy){U.gecmis.push(U.tab);if(U.gecmis.length>30)U.gecmis.shift()}U.tab=t;U.gun=sgBugun();["asi","has","bel","acil","ana","def"].forEach(function(k){$("t-"+k).hidden=k!==t;var b=document.querySelector('[data-tab="'+k+'"]');if(b){b.classList.toggle("on",k===t);b.setAttribute("aria-selected",k===t)}});
  if(t==="asi")asiCiz();else if(t==="has")hasTam();else if(t==="bel")belCiz();else if(t==="acil")acilCiz();else if(t==="ana")anaCiz();else defCiz();bantCiz();gcPlan()}
 function sgMsg(t){var m=$("sgMsg");m.textContent=t;m.hidden=false;clearTimeout(sgMsg._z);sgMsg._z=setTimeout(function(){m.hidden=true},3500)}
 function sgPaylas(txt){window._sgSonPaylas=txt;try{if(navigator.share){navigator.share({text:txt}).catch(function(){});return}}catch(e){}
@@ -377,7 +375,7 @@ document.addEventListener("submit",function(e){var f=e.target;if(f.id==="sgHF"){
    var suz=U.defH&&dfAn(r.hayvan)!==dfAn(U.defH);if(suz)U.defH="";U.defD=null;save();defCiz();var yv=[];if(sg.yuv)yv.push("süt "+sg.g+" gün");if(eg.yuv)yv.push("et "+eg.g+" gün");if(yv.length)sgMsg("Arınma süresi bir üst güne yuvarlandı: "+yv.join(", ")+".");else if(suz)sgMsg("Kayıt yazıldı; süzgeç kaldırıldı, tüm hayvanlar gösteriliyor.");return}});
 
 /* ---------- V255: telefonun geri tuşu, yarım kalan form, gün değişimi ----------
-   Geri tuşu: açık pencereyi (terim, tam ekran çizim, 3B model) kapatır, açık formu kapatır (yazılmış bilgi varsa sorar), sonra önceki bölüme döner;
+   Geri tuşu: açık pencereyi (terim, tam ekran çizim) kapatır, açık formu kapatır (yazılmış bilgi varsa sorar), sonra önceki bölüme döner;
    bunların hiçbiri yoksa uygulamadan çıkar. Tarayıcı geçmişinde en çok bir "geri" kaydı tutulur. */
 var FI={},FIDS=["sgHF","sgDF","sgYT"],KIRLI="Yazdığınız bilgiler kaydedilmedi. Kaydetmeden çıkılsın mı?";
 function fImza(id){var f=$(id);if(!f||f.closest("section").hidden)return null;return [].map.call(f.querySelectorAll("input,select,textarea"),function(e){return e.value}).join("\u0001")}
@@ -389,7 +387,7 @@ function fKapat(){U.asiF=false;U.hDuz=null;U.yapAc=null;U.defD=null}
 function fKoru(fn,haric){var D={},ilk={};FIDS.forEach(function(id){ilk[id]=FI[id];var f=$(id);if(f)[].forEach.call(f.querySelectorAll("input,select,textarea"),function(e){if(e.id&&e.id!==haric)D[e.id]=e.value})});
  fn();Object.keys(D).forEach(function(k){var e=$(k);if(e)e.value=D[k]});FIDS.forEach(function(id){FI[id]=ilk[id]})}
 var GC={bekle:false,z:0};
-function pencere(){return ["sgSoz","anTam","sg3"].some(function(id){var e=$(id);return e&&!e.hidden})}
+function pencere(){return ["sgSoz","anTam"].some(function(id){var e=$(id);return e&&!e.hidden})}
 function geriVar(){return pencere()||fAcik()||U.gecmis.length>0}
 function gcGuncelle(){if(GC.bekle)return;var st=history.state,ust=!!(st&&st.sgGeri),b=geriVar();
  try{if(b&&!ust)history.pushState({sgGeri:1},"");else if(!b&&ust){GC.bekle=true;history.back()}}catch(x){GC.bekle=false}}
@@ -397,7 +395,6 @@ function gcPlan(){clearTimeout(GC.z);GC.z=setTimeout(gcGuncelle,0)}
 function geriIslem(){var e;
  if((e=$("sgSoz"))&&!e.hidden){sozKapat();return}
  if((e=$("anTam"))&&!e.hidden){anTamKapat();return}
- if((e=$("sg3"))&&!e.hidden){if(window.sg3Kapat)window.sg3Kapat();return}
  if(fAcik()){if(fKirli()&&!confirm(KIRLI))return;fKapat();if(U.tab==="asi")asiCiz();else if(U.tab==="def")defCiz();return}
  var t=U.gecmis.pop();if(t){sgTab(t,true);try{window.scrollTo(0,0)}catch(x){}}}
 window.addEventListener("popstate",function(){if(GC.bekle){GC.bekle=false;gcGuncelle();return}geriIslem();gcGuncelle()});
