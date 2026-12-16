@@ -630,6 +630,23 @@ export function sayfaKes(v, bugunG) {
     ...(v.yurtici ? { yurtici: { ...v.yurtici, urunler: v.yurtici.urunler.map((u) => ({ ...u, seri: k(u.seri) })) } } : {}),
     ...(v.motorin ? { motorin: { ...v.motorin, seri: k(v.motorin.seri) } } : {}) };
 }
+// Vadeli borsa (CBOT) serilerinde vade geçişi (16.12.2026, kullanıcı kararı: "program vade geçişini tanısın, fiyat artışı saymasın"): CBOT tahıl sözleşmeleri
+// Mart/Mayıs/Temmuz/Eylül/Aralık'ta kapanır; sürekli ön ay serisi o gün (ayın 15'i civarı) bir sonraki vadeye geçer ve taşıma farkı kadar yapay sıçrar. O günleri
+// "vadeDeg"e yazarız: rakam silinmez (yeni vadenin fiyatı doğru, devam eder), ama o günkü yapay adım değişim/uyarı hesabından çıkarılır (fiyat.js fpVade/fpChange).
+// Kural: vade ayının 12–18'i arası, bir önceki güne göre | % | > 4. Her çalıştırmada tüm seriden yeniden hesaplanır (kararlı).
+export function vadeGecisIsle(v) {
+  const VA = { 3: 1, 5: 1, 7: 1, 9: 1, 12: 1 };
+  for (const u of (v.urunler || [])) {
+    if (!(u.sembol && /^Z[CWSM]/.test(u.sembol) && Array.isArray(u.seri))) continue;
+    const g = [];
+    for (let i = 1; i < u.seri.length; i++) {
+      const t = u.seri[i][0], ay = +t.slice(5, 7), gun = +t.slice(8, 10), o = u.seri[i - 1][1];
+      if (VA[ay] && gun >= 12 && gun <= 18 && o > 0 && Math.abs(u.seri[i][1] / o - 1) > 0.04) g.push(t);
+    }
+    if (g.length) u.vadeDeg = g; else delete u.vadeDeg;
+  }
+  return v;
+}
 // "gorulme" (kontrol 18.11.2026): her serinin SON fiyatının bu betikçe ilk görüldüğü an (ISO, dakika). Fiyat uyarıları (fiyat.js fpDikkat) buna bakar:
 // bülteni ertesi gün gelen Gaziantep fiyatı ya da 2 hafta gecikmeli yayımlanan FAO haftalık fiyatı, tarihi eski olsa da geldiği gün "yeni" sayılır.
 // Son tarih değişmediyse eski damga korunur (aynı günün fiyatı düzeltilse de yeniden uyarmaz); önceki dosyada damga yoksa uydurulmaz (bilinmiyor).
@@ -1300,6 +1317,7 @@ const sn = Math.round((Date.now() - BASLANGIC) / 1000), eskiYas = eski ? Date.no
 if (eski && fs.existsSync(OUT) && fs.existsSync(ARSIV) && eskiYas >= 0 && eskiYas < 20 * 36e5 && veriAyni(sonuc, eski)) {
   console.log(`Veri değişmedi: dosyalar yazılmadı (son yazım ${eski.guncel}); ${basarili} kaynak grubu çekildi; ${sn} sn`);
 } else {
+  vadeGecisIsle(sonuc);
   fs.writeFileSync(ARSIV, JSON.stringify(sonuc));
   fs.writeFileSync(OUT, JSON.stringify(sayfaKes(sonuc, bugun)));
   console.log(`${path.basename(OUT)} (son ${SAYFA_GUN} gün) ve ${path.basename(ARSIV)} yazıldı: ${basarili} kaynak grubu çekildi, ${sonuc.urunler.filter((u) => u.eski).length} dünya serisi eski kaldı; USD/TRY ${kur.at(-1)[1].toFixed(2)} (${kur.at(-1)[0]}); ${sn} sn`);
