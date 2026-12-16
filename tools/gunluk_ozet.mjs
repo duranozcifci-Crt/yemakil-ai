@@ -147,18 +147,45 @@ export function ozet(D, uy = [], opt = {}) {
   return satir.join("\n") + "\n";
 }
 
+// Gün içi (intraday) bildirimi: yalnız YENİ ve ÖNEMLİ fiyat hareketi (t:'hareket' = %eşikten çok değişim, t:'uc' = 3 ayın en yükseği/düşüğü)
+// olunca kısa bir bildirim metni döndürür; yoksa "" (boş → bildirim gönderilmez). "Şüpheli" (güvenilir değil, fiyat oynak) ve yalnız bilgi
+// veren maddeler (kur eski, Gaziantep bülteni gecikti…) gün içi bildirim üretmez; onlar her sabahki tam özette (ozet) görünür.
+// Pencere: opt.yeniden (önceki kontrol/bildirim anı, ms) ya da opt.pencere (son N saat). Hiçbiri yoksa sabah bildirim penceresi kullanılır.
+// "gorulme" zaman damgası sayesinde pencere dakika hassasiyetindedir: bir fiyat yalnız ilk görüldüğü anı içeren pencerede çıkar, tekrar etmez (spam olmaz).
+export function degisim(D, uy = [], opt = {}) {
+  if (veriSorunu(D)) return ""; // veri yoksa gün içi bildirim üretme (veri sorununu her sabahki tam özet zaten yazar)
+  const simdi = opt.simdi != null ? +opt.simdi : Date.now();
+  const bas = opt.yeniden != null && isFinite(+opt.yeniden) ? +opt.yeniden
+    : (opt.pencere != null && isFinite(+opt.pencere) && +opt.pencere > 0 ? simdi - +opt.pencere * 36e5 : pencereBasi(simdi, opt.bildirim));
+  const o2 = { ...opt, simdi, yeniden: bas, yakin: Array.isArray(opt.yakin) ? opt.yakin : YAKIN_BOLGE };
+  const A = analiz(D, uy, o2);
+  const har = (A.dikkat || []).filter((x) => x.t === "hareket" || x.t === "uc");
+  if (!har.length) return "";
+  const ks = har.map((x) => x.k), sat = [];
+  // bildirim başlığı (ilk satır) + kısa gövde
+  sat.push("⚠ " + ks.slice(0, 2).join(" · ") + (har.length > 2 ? ` (+${har.length - 2} hareket)` : ""));
+  sat.push(`Gün içi · Borsa günü ${A.son ? gun(A.son) : "—"} · USD/TL ${tr(A.kur, 2)}`);
+  sat.push("", "**⚠ Fiyat hareketi (gün içi)**");
+  har.forEach((x) => sat.push("- " + x.m));
+  sat.push("", "En son bildirimden beri ilk kez görülen önemli fiyat hareketleri (tekrar yazılmaz). Tam tablo için YemAkıl Fiyatlar’ı açın; her sabah tam özet gelir.");
+  return sat.join("\n") + "\n";
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(process.argv[1])) {
   // Kullanım: node tools/gunluk_ozet.mjs [fiyatlar.json] [uyarilar.json] [--simdi=2026-11-19T05:06:00Z] [--onceki=2026-11-18T05:06:00Z]
+  //          [--degisim] [--pencere=3]   (--degisim: gün içi kısa bildirim, yalnız yeni önemli hareket varsa yazar; --pencere: son N saatte ilk görülen)
   const arg = process.argv.slice(2), yol = arg.filter((a) => !a.startsWith("--")), sec = (k) => { const a = arg.find((x) => x.startsWith("--" + k + "=")); return a ? Date.parse(a.split("=")[1]) : NaN; };
+  const secN = (k) => { const a = arg.find((x) => x.startsWith("--" + k + "=")); return a ? Number(a.split("=")[1]) : NaN; };
   const a = ayarOku(yol[1] || KOK + "uyarilar.json");
   let D;
   try { D = JSON.parse(fs.readFileSync(yol[0] || "fiyatlar.json", "utf8")); } catch (e) { process.stdout.write(VERI_YOK("dosya bulunamadı ya da açılamadı")); process.exit(1); }
-  if (veriSorunu(D)) { process.stdout.write(VERI_YOK(veriSorunu(D))); process.exit(1); }
+  if (veriSorunu(D)) { process.stdout.write(arg.includes("--degisim") ? "" : VERI_YOK(veriSorunu(D))); process.exit(1); }
   const opt = {};
   if (a.esik) opt.esik = a.esik;
   if (a.bildirim) opt.bildirim = a.bildirim;
   if (a.hata) opt.hata = a.hata;
   if (isFinite(sec("simdi"))) opt.simdi = sec("simdi");
   if (isFinite(sec("onceki"))) opt.yeniden = sec("onceki");
-  process.stdout.write(ozet(D, a.uy, opt));
+  if (isFinite(secN("pencere"))) opt.pencere = secN("pencere");
+  process.stdout.write(arg.includes("--degisim") ? degisim(D, a.uy, opt) : ozet(D, a.uy, opt));
 }
