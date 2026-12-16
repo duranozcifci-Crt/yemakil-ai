@@ -19,7 +19,12 @@ function fpTekSapma(seri,i){var a=seri[i-1],x=seri[i],c=seri[i+1];if(!a||!x||!c|
  var z=seri[i-2];/* zikzak (oynak seri: 12 ↔ 16) tek sapma sayılmaz: bir önceki komşu da sakin olmalı */if(z&&z[1]>0&&Math.abs(z[1]/a[1]-1)>0.03)return x;
  if(Math.abs(da)>0.06&&Math.abs(dc)>0.06&&da*dc>0&&Math.abs(a[1]/c[1]-1)<=0.03)return [x[0],a[1],'sapma'];return x}window.fpTekSapma=fpTekSapma;
 window.fpRef=function(seri,n){if(!seri||seri.length<2)return null;var last=seri[seri.length-1],lim=dAdd(last[0],-n),ref=null,ri=-1;for(var i=seri.length-1;i>=0;i--){if(seri[i][0]<=lim){ref=seri[i];ri=i;break}}if(!ref||!(ref[1]>0))return null;if(gunFark(lim,ref[0])>(n<=7?3:Math.round(n/4)))return null;return fpTekSapma(seri,ri)};
-window.fpChange=function(seri,n){var r=fpRef(seri,n);return r?(seri[seri.length-1][1]/r[1]-1)*100:null};
+window.fpChange=function(seri,n){var r=fpRef(seri,n);if(!r)return null;var raw=seri[seri.length-1][1]/r[1];if(seri.vd){var son=seri[seri.length-1][0];for(var d in seri.vd)if(d>r[0]&&d<=son&&seri.vd[d]>0)raw/=seri.vd[d]}return (raw-1)*100};
+/* Vadeli borsa (Chicago) serisinde vade geçişi (denetim 16.12.2026, kullanıcı kararı: "program vade geçişini tanısın, fiyat artışı saymasın"): her ~3 ayda bir eski
+   sözleşme kapanıp bir sonrakine geçilir; sürekli ön ay serisinde o gün taşıma farkı kadar (buğday Ara→Mar ~%6) yapay bir sıçrama olur. Betik bu günü "vadeDeg"e yazar;
+   rakam silinmez (yeni vadenin fiyatı doğru, devam eder) ama o günkü yapay adım değişim/uyarı hesabından çıkarılır (seri.vd oranı fpChange'de bölünür). */
+function fpVade(seri,vd){if(!vd||!vd.length||!seri||seri.length<2)return seri;var ix={},m={},i;for(i=0;i<seri.length;i++)ix[seri[i][0]]=i;vd.forEach(function(d){var k=ix[d];if(k>0&&seri[k-1][1]>0)m[d]=seri[k][1]/seri[k-1][1]});if(Object.keys(m).length){try{Object.defineProperty(seri,'vd',{value:m,enumerable:false,configurable:true})}catch(e){seri.vd=m}}return seri}
+window.fpVade=fpVade;
 function fpNeden(s,n,yd){if(!s||!s.length)return 'veri yok';var last=s[s.length-1][0],lim=dAdd(last,-n);if(s[0][0]>lim)return 'birikiyor';if(s.length>=2){var gs=[];for(var i=1;i<s.length;i++)gs.push(gunFark(s[i][0],s[i-1][0]));gs.sort(function(a,b){return a-b});if(gs[Math.floor(gs.length/2)]>20&&n<20)return yd?'aylık':'seyrek işlem'}return yd?'fiyat yok':'işlem yok'}
 function renk(v){return v>=0.05?"var(--bad)":v<=-0.05?"var(--ok)":"inherit"}
 function yuzde(v){return (v>=0.05?"+":v<=-0.05?"−":"")+f(Math.abs(v),1)+'%'}
@@ -71,7 +76,7 @@ function fpEnGec(D){var t=today(),r=fpRefGun(D);return dAdd(/^\d{4}-\d{2}-\d{2}$
 function fpMerkez(D){var eg=fpEnGec(D),Y=(D&&D.yurtici&&Array.isArray(D.yurtici.urunler))?D.yurtici.urunler:[],U=(D&&Array.isArray(D.urunler))?D.urunler:[];
  var M=HAM.map(function(h){var L=[],cok=h.k.length>1;
   Y.forEach(function(u){if(u&&Array.isArray(u.seri)&&h.k.indexOf(u.ad)>=0)L.push({yer:"yi",ad:u.ad,borsa:u.borsa||"Borsa",tur:u.tur||"",etiket:(u.borsa||"Borsa")+(u.tur?" "+u.tur:"")+(cok?ekGl(u.ad):""),not:u.not||"",seri:fpSeriTemiz(u.seri,eg,1),gor:u.gorulme||"",bolge:u.bolge||"",seyrek:!!u.seyrek,mik:Array.isArray(u.mik)&&u.mik[1]>0?u.mik:null})});
-  U.forEach(function(u){if(u&&Array.isArray(u.seri)&&h.k.indexOf(u.ad)>=0){var sr=fpTekil(fpSeriTemiz(u.seri,eg,0)),kk=fpKoken(u);if(!sr.length)return;L.push({yer:"yd",sem:u.sembol||"",icp:u.sembol==="AB"&&!kk,ad:u.ad,etiket:(u.merkez?u.merkez:u.sembol==="USDA"?"ABD iç piyasa (USDA, haftalık)":"Chicago vadeli")+(cok?ekGl(u.ad):""),seri:sr,usd:sr.map(function(p){return [p[0],p[1]/fpKur(D,p[0])]}),koken:kk,gor:u.gorulme||"",bolge:u.bolge||""})}});
+  U.forEach(function(u){if(u&&Array.isArray(u.seri)&&h.k.indexOf(u.ad)>=0){var sr=fpTekil(fpSeriTemiz(u.seri,eg,0)),kk=fpKoken(u);if(!sr.length)return;L.push({yer:"yd",sem:u.sembol||"",icp:u.sembol==="AB"&&!kk,ad:u.ad,etiket:(u.merkez?u.merkez:u.sembol==="USDA"?"ABD iç piyasa (USDA, haftalık)":"Chicago vadeli")+(cok?ekGl(u.ad):""),seri:fpVade(sr,u.vadeDeg),usd:fpVade(sr.map(function(p){return [p[0],p[1]/fpKur(D,p[0])]}),u.vadeDeg),koken:kk,gor:u.gorulme||"",bolge:u.bolge||""})}});
   return {ad:h.ad,L:L,h:h}});
  var son="";M.forEach(function(m){m.L.forEach(function(x){if(x.yer==="yi"&&x.seri.length){var d=x.seri[x.seri.length-1][0];if(d>son)son=d}})});
  var ctx={ref:fpRefGun(D),son:son};M.forEach(function(m){m.L.forEach(function(x){x.b=fpBak(x,ctx)});fpGeride(m.L)});M.son=son;return M}
