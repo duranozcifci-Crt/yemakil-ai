@@ -1983,6 +1983,21 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
   ok('V289 Gebe sekmesi: "Son 21 gün" düğmesi yakın dönem hedeflerini açar (gebelik 268. gün, HP hedefi 14); "Doğuma kalan gün" 40 yazınca erken kuru döneme döner',g2.dp===268&&g2.cls==='kuruYakin'&&g2.cp===14&&g2.kal==='14'&&g2.bin==='268'&&g2.krit&&g3.dp===242&&g3.cls==='kuruUzak'&&g3.pr==='true,false',JSON.stringify([g2,g3]));
   ok('V289 Gebe sekmesi: Süt\'e dönünce sağmal rasyonu ve sağmal ekranı geri gelir (gebelik günü taşmaz, dönem kutusunda kuru seçeneği yok); Gebe\'ye dönünce gebe rasyonu ve günü yerinde; sayfa yenilenince Gebe açık kalır',g4.m==='lak'&&g4.dp===0&&g4.n===3&&g4.h==='Irk ve verim'&&g4.md!=='none'&&g4.opt==='lak,duve'&&g4.ust&&g5.m==='kuru'&&g5.dp===242&&g5.n===1&&g5.cp&&g6.m==='kuru'&&g6.n===1&&g6.pr==='gebe'&&/Gebe hayvan/.test(g6.h),JSON.stringify([g4,g5,g6]));
   ok('V289 Gebe sekmesi: rehberdeki düğmeler gebe koyuna (Küçükbaş, geç gebelik) ve gebe düveye (Süt, düve) götürür; JS hatası yok',g7.t==='koyun'&&g7.km==='gebe'&&g8.m==='duve'&&g8.pr==='sut'&&g8.sw<=360&&!ge.length,JSON.stringify([g7,g8,ge.slice(0,2)]));
+  /* ---------- V290: Gebe "günlük ihtiyaç" kartı + döneme özel premiks ---------- */
+  await g.evaluate(()=>{localStorage.clear()});await g.reload();await g.waitForTimeout(700);
+  await g.click('#seg button[data-t="gebe"]');await g.waitForTimeout(300);
+  await g.evaluate(()=>{S.b.bw=650;S.b.dp=250;save();renderBin();applyRef();if(window.gebeSync)gebeSync();renderCmp()});await g.waitForTimeout(300);
+  const i1=await g.evaluate(()=>{var e=document.getElementById('gebeIht'),t=e.innerText,mE=t.match(/E vitamini\s*([\d\.]+) IU/),mA=t.match(/A vitamini\s*([\d\.]+) IU/);return {vis:!e.hidden,bas:/Bu hayvanın günlük ihtiyacı/.test(t),km:/Kuru madde/.test(t),mp:/Metabolik protein/.test(t),se:/Selenyum/.test(t),pmx:!!document.getElementById('gbPmx'),E:mE?+mE[1].replace(/\./g,''):0,A:mA?+mA[1].replace(/\./g,''):0}});
+  await g.click('[data-gd="y"]');await g.waitForTimeout(300);
+  const i2=await g.evaluate(()=>{var mE=document.getElementById('gebeIht').innerText.match(/E vitamini\s*([\d\.]+) IU/);return mE?+mE[1].replace(/\./g,''):0});
+  await g.evaluate(()=>{var d=document.querySelector('#gebeIht details');if(d)d.open=true});await g.waitForTimeout(100);
+  const po1=await g.evaluate(()=>document.getElementById('gbPmxOut').innerText);
+  await g.fill('#gbPmx','300');await g.evaluate(()=>document.getElementById('gbPmx').dispatchEvent(new Event('input',{bubbles:true})));await g.waitForTimeout(200);
+  const po2=await g.evaluate(()=>({t:document.getElementById('gbPmxOut').innerText,ekg:(document.getElementById('gbPmxOut').innerText.match(/E vitamini\s*([\d\.]+) IU\/kg/)||[])[1]}));
+  ok('V290 Gebe günlük ihtiyaç kartı: başlık, kuru madde/MP/selenyum satırları ve premiks girişi var; A vitamini 110 IU/kg canlı ağırlık (650 kg → 71.500), E vitamini erken kuru dönemde 1,6 IU/kg (1.040)',i1.vis&&i1.bas&&i1.km&&i1.mp&&i1.se&&i1.pmx&&i1.A===71500&&i1.E===1040,JSON.stringify(i1));
+  ok('V290 Gebe: "Son 21 gün"de E vitamini 3,0 IU/kg ile yaklaşık iki katına çıkar (1.040 → 1.950)',i2===1950,JSON.stringify([i1.E,i2]));
+  ok('V290 Gebe premiks: günde verilen premiks değişince 1 kg premikteki değerler yeniden hesaplanır (300 g → E 1.950÷0,3 = 6.500 IU/kg)',po1!==po2.t&&po2.ekg==='6.500',JSON.stringify([po2.ekg]));
+  ok('V290 çözücü: anyonik tuz/DCAD programı yalnız doğuma 3 hafta ve az kala (yd) önerilir, uzak kuru dönemde değil',/anionPlan=yd&&P\.dcad/.test(html0)&&/if\(anion\|\|\(yd&&P\.dcad&&m\.dcad>P\.dcad\[1\]\)\)/.test(html0),'gate');
   await g.close();}
  await b.close();done();
 })().catch(e=>{ok('Test koşucusu',false,e.message);done()});
