@@ -2018,8 +2018,14 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
   const hF=await v291(230,false),hC=await v291(265,false);  /* yüksek DCAD (gerçek yemler) */
   ok('V291 anyonik/DCAD yalnız son 21 günde (doğuma ≤3 hafta): dcad<0 rasyonda uzak kuru dönemde (7,4 hf) katkı anyonik program ÖNERMEZ ve değerlendirme tablosunda kalsiyum hedefi normal kuru dönem (%0,35–0,60) kalır; son 21 günde (2,4 hf) katkı anyonik programı önerir ve tablo hedefi anyonik (%1,00–1,50) olur — iki panel aynı kararı verir (V290 panel-arası çelişki giderildi)',
     aF.dcad<0&&aC.dcad<0&&aF.anyon===false&&aC.anyon===true&&/0,35.{1,3}0,60/.test(aF.caRef)&&/1,00.{1,3}1,50/.test(aC.caRef),JSON.stringify([aF,aC]));
-  ok('V291 yüksek DCAD (gerçek yemler, eşik üstü): uzak kuru dönemde anyonik program çıkmaz, son 21 günde çıkar — dönem kuralı tek başına belirleyici (aynı rasyon, yalnız doğuma kalan gün farklı)',
-    hF.dcad>300&&hC.dcad>100&&hF.anyon===false&&hC.anyon===true&&hF.dcad===hC.dcad,JSON.stringify([hF,hC]));
+  ok('V291 yüksek DCAD (gerçek yemler, eşik üstü): uzak kuru dönemde anyonik program çıkmaz, son 21 günde çıkar — dönem kuralı tek başına belirleyici (aynı rasyon, yalnız doğuma kalan gün farklı); pozitif yüksek DCAD\'de değerlendirme tablosu kalsiyum hedefini anyoniğe (%1,0–1,5) YÜKSELTMEZ (tablo yalnız dcad<0\'da anyonik Ca hedefi gösterir; katkının "anyoniğe dönüştürün" önerisi ayrıdır)',
+    hF.dcad>300&&hC.dcad>100&&hF.anyon===false&&hC.anyon===true&&hF.dcad===hC.dcad&&!/1,00.{1,3}1,50/.test(hC.caRef),JSON.stringify([hF,hC]));
+  /* kod-şekil: dört panelin HEPSİNDE close-up gate'i var, eski gate'siz kalıplar gitti (gelecekte biri gate'i kaldırırsa yakalanır) */
+  var V291yeni=['AN=D&&wkToCalv()<=3&&window.metrics&&metrics(curItems()).dcad<0','AN2=D&&wkToCalv()<=3&&window.metrics&&metrics(curItems()).dcad<0','AN=D&&wkToCalv()<=3&&(function','!(cl&&MX0.dcad<0)','!(cl&&m.dcad<0)','anion=dry&&wkToCalv()<=3&&P.dcad&&m.dcad<0','anionPlan=dry&&wkToCalv()<=3&&P.dcad&&(m.dcad<0||m.dcad>P.dcad[1])'];
+  var V291eski=['AN=D&&window.metrics&&metrics(curItems()).dcad<0','AN2=D&&window.metrics&&metrics(curItems()).dcad<0','!(MX0.dcad<0)','anion=dry&&P.dcad&&m.dcad<0'];
+  var v291yok=V291yeni.filter(p=>html.indexOf(p)<0),v291kalan=V291eski.filter(p=>html.indexOf(p)>=0);
+  ok('V291 kod-şekil: anyonik/DCAD gate\'i dört panelde de var (değerlendirme tablosu AN, çözüm asistanı AN2, çözücü AN, süt humması kartı+simOku cl&&, katkı anion/anionPlan) ve V290 öncesi gate\'siz kalıplar kaynaktan kalkmış',
+    v291yok.length===0&&v291kalan.length===0,JSON.stringify({eksik:v291yok,gate_siz_kalan:v291kalan}));
   await g.close();}
  await b.close();done();
 })().catch(e=>{ok('Test koşucusu',false,e.message);done()});
