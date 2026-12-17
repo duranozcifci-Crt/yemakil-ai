@@ -2000,16 +2000,19 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
   /* ---------- V291: anyonik/DCAD programı yalnız son 21 günde — 4 panel tutarlı ---------- */
   await g.evaluate(()=>{var s=JSON.parse(JSON.stringify(S.feeds.find(x=>/Soya küspesi, %44/.test(x.n))));
     s.n="__TEST_ANYONIK";s.ca=20;s.ph=0;s.ext=Object.assign({},s.ext||{},{cl:55,s:3,na:0,k:0});s.on=false;s.kg=0;S.feeds.push(s);});
+  const v291caRow=()=>{var t=document.querySelector('#cmp table.c');if(!t)return null; /* ilk table.c = "Rasyon değerlendirmesi" */
+    return [...t.querySelectorAll('tr')].find(function(tr){return tr.cells.length>=3&&/^Kalsiyum, %/.test((tr.cells[0]&&tr.cells[0].innerText)||'')})||null;};
   const v291=async(dp,syn)=>{
     await g.evaluate(([dp,syn])=>{S.type="sut";S.b.mode="kuru";S.b.dp=dp;S.b.bw=700;S.b.bcs=3.5;S.b.par=2;
       S.feeds.forEach(x=>{x.on=false;x.kg=0});
       var rat=syn?{"Mısır silajı, Feedipedia, KM %32":11,"Buğday samanı":4,"Kuru yonca, Feedipedia, ortalama":2,"Soya küspesi, %44 HP, standart":1,"__TEST_ANYONIK":0.6}
                  :{"Kuru yonca, Feedipedia, ortalama":9,"Melas, Feedipedia pancar melası":1,"Buğday samanı":2};
       Object.keys(rat).forEach(n=>{var x=S.feeds.find(x=>x.n===n);x.on=true;x.kg=rat[n]});save();renderCmp();},[dp,syn]);
-    await g.waitForTimeout(90);
-    return await g.evaluate(()=>{var m=metrics(curItems()),mm=window.microMix(m),caRef=null;
-      [...document.querySelectorAll('#cmp table.c tr')].forEach(tr=>{if(/^Kalsiyum/.test((tr.cells[0]&&tr.cells[0].innerText)||''))caRef=tr.cells[2].innerText.replace(/\s+/g,' ').trim();});
-      return {dp:S.b.dp,wk:+wkToCalv().toFixed(2),dcad:Math.round(m.dcad),ca:+m.ca.toFixed(2),anyon:/Anyonik tuz programı/.test(mm),caRef:caRef};});
+    /* eval tablosu (ilk table.c) kalsiyum satırı tam gelene kadar bekle: renderCmp setTimeout kullanır */
+    await g.waitForFunction(fn=>{var t=document.querySelector('#cmp table.c');return !!t&&[...t.querySelectorAll('tr')].some(function(tr){return tr.cells.length>=3&&/^Kalsiyum, %/.test((tr.cells[0]&&tr.cells[0].innerText)||'')})},v291caRow.toString(),{timeout:8000}).catch(()=>{});
+    return await g.evaluate((rowFnStr)=>{var m=metrics(curItems()),mm=window.microMix(m);
+      var row=(0,eval)('('+rowFnStr+')')();var caRef=row?row.cells[2].innerText.replace(/\s+/g,' ').trim():null;
+      return {dp:S.b.dp,wk:+wkToCalv().toFixed(2),dcad:Math.round(m.dcad),ca:+m.ca.toFixed(2),anyon:/Anyonik tuz programı/.test(mm),caRef:caRef};},v291caRow.toString());
   };
   const aF=await v291(230,true),aC=await v291(265,true);    /* dcad<0 (sentetik yem), cross-panel */
   const hF=await v291(230,false),hC=await v291(265,false);  /* yüksek DCAD (gerçek yemler) */
