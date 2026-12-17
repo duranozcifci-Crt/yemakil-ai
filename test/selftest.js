@@ -1997,6 +1997,26 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
   ok('V290 Gebe günlük ihtiyaç kartı: başlık, kuru madde/MP/selenyum satırları ve premiks girişi var; A vitamini 110 IU/kg canlı ağırlık (650 kg → 71.500), E vitamini erken kuru dönemde 1,6 IU/kg (1.040)',i1.vis&&i1.bas&&i1.km&&i1.mp&&i1.se&&i1.pmx&&i1.A===71500&&i1.E===1040,JSON.stringify(i1));
   ok('V290 Gebe: "Son 21 gün"de E vitamini 3,0 IU/kg ile yaklaşık iki katına çıkar (1.040 → 1.950)',i2===1950,JSON.stringify([i1.E,i2]));
   ok('V290 Gebe premiks: detay ilk açıldığında varsayılan 150 g ile tablo dolu gelir (boş "miktarı yazın" değil) ve premiks değişince yeniden hesaplanır (300 g → E 1.950÷0,3 = 6.500 IU/kg)',/IU\/kg/.test(po1)&&po1!==po2.t&&po2.ekg==='6.500',JSON.stringify([po1.slice(0,40),po2.ekg]));
+  /* ---------- V291: anyonik/DCAD programı yalnız son 21 günde — 4 panel tutarlı ---------- */
+  await g.evaluate(()=>{var s=JSON.parse(JSON.stringify(S.feeds.find(x=>/Soya küspesi, %44/.test(x.n))));
+    s.n="__TEST_ANYONIK";s.ca=20;s.ph=0;s.ext=Object.assign({},s.ext||{},{cl:55,s:3,na:0,k:0});s.on=false;s.kg=0;S.feeds.push(s);});
+  const v291=async(dp,syn)=>{
+    await g.evaluate(([dp,syn])=>{S.type="sut";S.b.mode="kuru";S.b.dp=dp;S.b.bw=700;S.b.bcs=3.5;S.b.par=2;
+      S.feeds.forEach(x=>{x.on=false;x.kg=0});
+      var rat=syn?{"Mısır silajı, Feedipedia, KM %32":11,"Buğday samanı":4,"Kuru yonca, Feedipedia, ortalama":2,"Soya küspesi, %44 HP, standart":1,"__TEST_ANYONIK":0.6}
+                 :{"Kuru yonca, Feedipedia, ortalama":9,"Melas, Feedipedia pancar melası":1,"Buğday samanı":2};
+      Object.keys(rat).forEach(n=>{var x=S.feeds.find(x=>x.n===n);x.on=true;x.kg=rat[n]});save();renderCmp();},[dp,syn]);
+    await g.waitForTimeout(90);
+    return await g.evaluate(()=>{var m=metrics(curItems()),mm=window.microMix(m),caRef=null;
+      [...document.querySelectorAll('#cmp table.c tr')].forEach(tr=>{if(/^Kalsiyum/.test((tr.cells[0]&&tr.cells[0].innerText)||''))caRef=tr.cells[2].innerText.replace(/\s+/g,' ').trim();});
+      return {dp:S.b.dp,wk:+wkToCalv().toFixed(2),dcad:Math.round(m.dcad),ca:+m.ca.toFixed(2),anyon:/Anyonik tuz programı/.test(mm),caRef:caRef};});
+  };
+  const aF=await v291(230,true),aC=await v291(265,true);    /* dcad<0 (sentetik yem), cross-panel */
+  const hF=await v291(230,false),hC=await v291(265,false);  /* yüksek DCAD (gerçek yemler) */
+  ok('V291 anyonik/DCAD yalnız son 21 günde (doğuma ≤3 hafta): dcad<0 rasyonda uzak kuru dönemde (7,4 hf) katkı anyonik program ÖNERMEZ ve değerlendirme tablosunda kalsiyum hedefi normal kuru dönem (%0,35–0,60) kalır; son 21 günde (2,4 hf) katkı anyonik programı önerir ve tablo hedefi anyonik (%1,00–1,50) olur — iki panel aynı kararı verir (V290 panel-arası çelişki giderildi)',
+    aF.dcad<0&&aC.dcad<0&&aF.anyon===false&&aC.anyon===true&&/0,35.{1,3}0,60/.test(aF.caRef)&&/1,00.{1,3}1,50/.test(aC.caRef),JSON.stringify([aF,aC]));
+  ok('V291 yüksek DCAD (gerçek yemler, eşik üstü): uzak kuru dönemde anyonik program çıkmaz, son 21 günde çıkar — dönem kuralı tek başına belirleyici (aynı rasyon, yalnız doğuma kalan gün farklı)',
+    hF.dcad>300&&hC.dcad>100&&hF.anyon===false&&hC.anyon===true&&hF.dcad===hC.dcad,JSON.stringify([hF,hC]));
   await g.close();}
  await b.close();done();
 })().catch(e=>{ok('Test koşucusu',false,e.message);done()});
