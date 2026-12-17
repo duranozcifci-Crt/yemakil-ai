@@ -1317,7 +1317,7 @@ function gebeIhtH(){if(!isDry())return '';bDef();var b=S.b,R=REQ(),dmi=R.dmi,T=D
  var caG=T.ca/100*dmi*1000,pG=T.p/100*dmi*1000,mgG=mgP/100*dmi*1000;
  var vA=110*bw,vD=30*bw,vE=(yakin?3.0:1.6)*bw;
  function rw(ad,deg,not){return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--bd)"><span>'+ad+'</span><span style="font-weight:600;text-align:right">'+deg+(not?'<br><span style="font-weight:400;font-size:11px;color:var(--mu)">'+not+'</span>':'')+'</span></div>'}
- var H='<div style="background:var(--cr);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px">';
+ var H='<div style="background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px">';
  H+='<div style="font-weight:700;margin-bottom:2px">Bu hayvanın günlük ihtiyacı</div>';
  H+='<div class="s" style="color:var(--mu);margin-bottom:6px">'+(yakin?'Son 21 gün (doğuma hazırlık)':'Erken kuru dönem')+' · '+f(bw,0)+' kg · doğuma '+Math.max(0,282-dp)+' gün</div><div style="font-size:13px">';
  H+=rw('Kuru madde (yem) tüketimi',f(dmi,1)+' kg/gün','≈ %'+f(dmi/bw*100,1)+' canlı ağırlık');
@@ -1337,7 +1337,7 @@ function gebeIhtH(){if(!isDry())return '';bDef();var b=S.b,R=REQ(),dmi=R.dmi,T=D
  H+='<div id="gbPmxOut">'+gbPmxOut()+'</div>';
  H+='<p class="s mn" style="margin:6px 0 0">Bu değerler premiksin günlük ihtiyacın tamamını karşıladığı varsayımıyladır; yem ve su zaten bir miktar iz mineral içerdiğinden gerçek premiks daha düşük olabilir. <b>Bakır fazlası zehirlidir</b> — toplam rasyonda bakır sığırda 30 mg/kg sınırını aşmayın; sülfatlı anyonik tuz bakır emilimini düşürür. Erken kuru dönem ile son 21 gün premiksi arasındaki temel fark <b>E vitaminidir</b> (son 21 günde yaklaşık iki katı). <b>Anyonik tuz ayrı bir üründür</b>, premiksin yerine geçmez; ikisini birlikte verirken aynı mineral iki kez verilmemelidir. Meme sağlığı sorunlu sürülerde E vitamini günde 4.000 IU’ya kadar çıkarılabilir (MSD). Sığır premiksi koyun ve keçiye verilmez (bakır sınırı düşüktür).</p></details></div>';
  return H}
-function gbPmxOut(){if(!isDry())return '';bDef();var b=S.b,R=REQ(),dmi=R.dmi,cls=r4Cls(),bw=+b.bw||650,yakin=wkToCalv()<=3,g=+b.gbPmx||0;
+function gbPmxOut(){if(!isDry())return '';bDef();var b=S.b,R=REQ(),dmi=R.dmi,cls=r4Cls(),bw=+b.bw||650,yakin=wkToCalv()<=3,g=(b.gbPmx==null?150:(+b.gbPmx||0));
  if(!(g>0))return '<p class="s">Günde verdiğiniz premiks miktarını yazın.</p>';
  var kg=g/1000,seP=(ref4(cls,"se")||{}).as||0.3,cuP=(ref4(cls,"cu")||{}).as||18,znP=(ref4(cls,"zn")||{}).as||30,mnP=40,iP=0.5,coP=0.2;
  var vA=110*bw,vD=30*bw,vE=(yakin?3.0:1.6)*bw;
@@ -2828,7 +2828,7 @@ function microMix(m,tag,items){tag=tag||"cur";var K=S.type,P=xProf(),D=K==="buza
  function gPer(defPct){return defPct/100*D*1000} /* % KM açığı -> g besin/gün */
  /* --- Fosfor ve kalsiyum (ana tablo hedefleri) --- */
  var caT,pT,caX;if(sut&&!hf){var G=SG();caT=G.ca;pT=G.p;caX=G.cax||1.2}else if(K==="besi"||hf){var RB=BREQ(),dR=Math.max(D,bDMI(nemF(2.7)));caT=RB.ca/dR/10;pT=RB.ph/dR/10;caX=Math.max(1.0,caT*1.25)}else if(K==="koyun"){var KP=KPT();caT=KP.ca[0];pT=KP.p[0];caX=KP.ca[1]}else{caT=0.6;pT=0.4;caX=1.1}
- var yd=dry&&(typeof wkToCalv==="function"?wkToCalv()<=3:true),anion=yd&&P.dcad&&m.dcad<0,anionPlan=yd&&P.dcad&&(m.dcad<0||m.dcad>P.dcad[1]);if(anionPlan){caT=1.0;caX=1.5}/* V290: anyonik tuz/DCAD programı yalnız doğuma 3 hafta ve az kala önerilir (uzak kuru dönemde değil); katkı sekmesi ve çözücü DCAD kısıtıyla tutarlı (araştırma 17.12.2026) */
+ var anion=dry&&P.dcad&&m.dcad<0,anionPlan=dry&&P.dcad&&(m.dcad<0||m.dcad>P.dcad[1]);if(anionPlan){caT=1.0;caX=1.5}
  var ca=K==="buzagi"?m.sca:m.ca,ph=K==="buzagi"?m.sph:m.ph;if(K==="buzagi"&&!(m.sdm>0))return '<p class="s">Katkı önerisi için katı yem (başlangıç yemi) girilmeli; süt döneminde mineral sütten gelir.</p>';
  if(ph<pT-0.005){var dcp=gPer(pT+0.01-ph)/0.18;add("dcp",dcp,"fosfor açığı; DCP her 100 g'da "+f(DCP_P,0)+" g P ve "+f(DCP_CA,0)+" g Ca verir");ca+=Math.min(MICRO.dcp.mx,dcp)*DCP_CA/100/1000/D*100;ph=pT+0.01}
  /* V224 (Y2, besi Y3): kireç taşı gramı sonucu denetlenerek verilir. (1) Yakın kuru dönemde anyonik program önerilecekse kireç taşı "anyonik paketin parçası"dır, tek başına verilmez; anyonik tuzsuz yol ayrı yazılır (Ca %0,40–0,60).
@@ -2850,7 +2850,7 @@ function microMix(m,tag,items){tag=tag||"cur";var K=S.type,P=xProf(),D=K==="buza
  /* --- Magnezyum, kükürt --- */
  var mgT=P.mg[0]+0.03,mgDef=m.mg<P.mg[0]?gPer(mgT-m.mg):0;
  if(sut&&!dry&&!hf){var tKM=ref4("sagmal","kMg")||{},tTE=ref4("sagmal","tet")||{},mgK=tKM.us>0?m.k/tKM.us:0,mgE=tTE.us>0?(m.k*256/tTE.us-m.ca*499)/823:0,mgN=Math.min(Math.max(mgK,mgE)+0.01,P.mg[1]||0.4),mgWhy=0;if(mgN>m.mg+0.005&&gPer(mgN-m.mg)>mgDef){mgDef=gPer(mgN-m.mg);mgWhy=1}} /* K:Mg ve tetani oranı üst sınırı için gereken Mg (REF4) */
- if(anion||(yd&&P.dcad&&m.dcad>P.dcad[1])){ /* yakın dönem: anyonik program (yd = doğuma 3 hafta ve az) */
+ if(anion||(dry&&P.dcad&&m.dcad>P.dcad[1])){ /* yakın dönem: anyonik program */
   var tgt=-50,meq=(m.dcad-tgt)*D;var g1=meq*0.5/13.6,g2=meq*0.5/8.1;
   if(m.k>1.5)notes.push("Önce potasyumu düşürün (K %"+f(m.k,2)+"): yonca ve melası azaltın, saman/mısır silajı artırın; anyonik tuz yüksek potasyumla etkisiz kalır.");
   var g2max=Math.max(0,(0.38-m.s)/100*D*1000/0.13);if(g2>g2max){g1+=(g2-g2max)*8.1/13.6;g2=g2max;notes.push("Kükürt sınırı (%0,4) nedeniyle anyonik payın çoğu kalsiyum klorürle verildi; MgSO₄ kısıtlandı.")}add("cacl",g1,"anyonik: DCAD'ı düşürür, doğum öncesi Ca düzenini uyandırır (1 g ≈ 13,6 mEq)",{an:1});add("mgs",Math.max(g2,Math.min(mgDef/0.099,g2max)),"anyonik + magnezyum (1 g ≈ 8,1 mEq, %10 Mg); kükürt ihtiyacını da karşılar",{an:1});

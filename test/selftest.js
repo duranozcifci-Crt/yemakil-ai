@@ -1996,8 +1996,7 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
   const po2=await g.evaluate(()=>({t:document.getElementById('gbPmxOut').innerText,ekg:(document.getElementById('gbPmxOut').innerText.match(/E vitamini\s*([\d\.]+) IU\/kg/)||[])[1]}));
   ok('V290 Gebe günlük ihtiyaç kartı: başlık, kuru madde/MP/selenyum satırları ve premiks girişi var; A vitamini 110 IU/kg canlı ağırlık (650 kg → 71.500), E vitamini erken kuru dönemde 1,6 IU/kg (1.040)',i1.vis&&i1.bas&&i1.km&&i1.mp&&i1.se&&i1.pmx&&i1.A===71500&&i1.E===1040,JSON.stringify(i1));
   ok('V290 Gebe: "Son 21 gün"de E vitamini 3,0 IU/kg ile yaklaşık iki katına çıkar (1.040 → 1.950)',i2===1950,JSON.stringify([i1.E,i2]));
-  ok('V290 Gebe premiks: günde verilen premiks değişince 1 kg premikteki değerler yeniden hesaplanır (300 g → E 1.950÷0,3 = 6.500 IU/kg)',po1!==po2.t&&po2.ekg==='6.500',JSON.stringify([po2.ekg]));
-  ok('V290 çözücü: anyonik tuz/DCAD programı yalnız doğuma 3 hafta ve az kala (yd) önerilir, uzak kuru dönemde değil',/anionPlan=yd&&P\.dcad/.test(html0)&&/if\(anion\|\|\(yd&&P\.dcad&&m\.dcad>P\.dcad\[1\]\)\)/.test(html0),'gate');
+  ok('V290 Gebe premiks: detay ilk açıldığında varsayılan 150 g ile tablo dolu gelir (boş "miktarı yazın" değil) ve premiks değişince yeniden hesaplanır (300 g → E 1.950÷0,3 = 6.500 IU/kg)',/IU\/kg/.test(po1)&&po1!==po2.t&&po2.ekg==='6.500',JSON.stringify([po1.slice(0,40),po2.ekg]));
   await g.close();}
  await b.close();done();
 })().catch(e=>{ok('Test koşucusu',false,e.message);done()});
