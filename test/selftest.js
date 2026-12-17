@@ -773,7 +773,7 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
  const w360=await E(()=>document.documentElement.scrollWidth);ok('360 px, tüm açılır bölümler açıkken taşma yok',w360<=360,String(w360));
  await E(()=>document.querySelectorAll('details').forEach(d=>d.open=false));await p.setViewportSize({width:390,height:844});
  /* Sekme geçişleri ve genişlik */
- const widths={};for(const t of ["sut","besi","koyun","buzagi","yem","mikro"]){await p.click('#seg button[data-t="'+t+'"]');await p.waitForTimeout(300);widths[t]=await E(()=>document.documentElement.scrollWidth)}
+ const widths={};for(const t of ["gebe","sut","besi","koyun","buzagi","yem","mikro"]){await p.click('#seg button[data-t="'+t+'"]');await p.waitForTimeout(300);widths[t]=await E(()=>document.documentElement.scrollWidth)}
  ok('Hiçbir sekme 390 px\'i taşmıyor',Object.values(widths).every(w=>w<=390),JSON.stringify(widths));
   /* V199: Rasyon ekranı sırası — girilen rasyonun hemen altında "Rasyon değerlendirmesi", sonra durum/çözümler/riskler; kaydet-rapor ve kopyala aşağıda, kopyala kapalı kutuda */
   {const od=await E(()=>{var o={},keep=S.type;["sut","besi","koyun","buzagi"].forEach(function(t){S.type=t;try{renderSeg();showPanels()}catch(e){}renderCmp();var tx=document.getElementById('cmp').innerText,i=tx.indexOf('Rasyon değerlendirmesi');o[t]=[i,i===-1||i<=5]});S.type=keep;try{renderSeg();showPanels()}catch(e){}renderCmp();
@@ -1476,9 +1476,9 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
   const bzm=bz1.match(/yaklaşık (\d+) gün sonra, yani (\d+) günlükken/);
   ok('Buzağı (O10): "iki katına" cümlesi yaşı hesaba katar — 20 günlük buzağıda "X gün sonra, yani 20+X günlükken … hedefin gerisinde"; 5 günlük buzağıda 60 günü geçmiyorsa uyarı yok',!!bzm&&+bzm[2]===20+ +bzm[1]&&+bzm[2]>60&&/hedefin gerisinde/.test(bz1)&&/günlükken ulaşır \(hedef: 56–60 günlükken\)\.$/.test(bz2)&&!/gerisinde/.test(bz2),bz1+' || '+bz2);
   /* O11 */
-  await q.evaluate(()=>ogrSet(true));await q.click('#seg button[data-t="sut"]');await q.selectOption('#mode','kuru');await q.waitForTimeout(400);await q.reload();await q.waitForTimeout(600);
+  await q.evaluate(()=>ogrSet(true));await q.click('#seg button[data-t="sut"]');await q.click('#seg button[data-t="gebe"]');await q.waitForTimeout(400);await q.reload();await q.waitForTimeout(600);
   const ogH=()=>q.evaluate(()=>{var e=document.querySelector('.ogrB[data-ogr="sut"]'),l=e?[...e.querySelectorAll('li')].map(x=>x.innerText).filter(x=>/Şimdiki hedefler/.test(x))[0]||'':'',F=x=>String(x).replace('.',',');return {l:l.slice(0,170),ok:l.indexOf('HP %'+F(S.t.sut.CP)+',')>=0&&l.indexOf('kaba yem %'+F(S.t.sut.kMin)+'–'+F(S.t.sut.kMax))>=0,nis:e?/Nişasta hedefi %22–27/.test(e.innerText):null,mode:S.b.mode}});
-  const og1=await ogH();await q.selectOption('#mode','lak');await q.waitForTimeout(500);const og2=await ogH();await q.evaluate(()=>{var e=document.querySelector('#bin [data-b="milk"]');e.value=45;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});await q.waitForTimeout(500);const og3=await ogH();await q.selectOption('#mode','kuru');await q.waitForTimeout(500);const og4=await ogH();
+  const og1=await ogH();await q.click('#seg button[data-t="sut"]');await q.selectOption('#mode','lak');await q.waitForTimeout(500);const og2=await ogH();await q.evaluate(()=>{var e=document.querySelector('#bin [data-b="milk"]');e.value=45;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});await q.waitForTimeout(500);const og3=await ogH();await q.click('#seg button[data-t="gebe"]');await q.waitForTimeout(500);const og4=await ogH();
   ok('Öğretici (O11): "Şimdiki hedefler" satırı dönem (kuru → sağmal → kuru) ve hayvan bilgisi (süt 45 kg) değişince o anki hedeflerle yeniden yazılır; kuru dönemde sağmalın "Nişasta hedefi %22–27" satırı kalmaz',og1.ok&&og2.ok&&og3.ok&&og4.ok&&og2.mode==='lak'&&og2.l!==og1.l&&og3.l!==og2.l&&og4.nis===false&&og2.nis===true,JSON.stringify([og1,og2,og3,og4]));
   await q.evaluate(()=>ogrSet(false));
   /* O12 */
@@ -1627,7 +1627,7 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
   await zseg('sut');await z.evaluate(()=>{Object.assign(S.b,{bw:700,mode:"kuru",dp:265,bcs:3.5,par:2,milk:0});save()});
   await zrat({"Mısır silajı, Feedipedia, KM %32":12,"Buğday samanı":5,"Kuru yonca, Feedipedia, ortalama":2,"Soya küspesi, %44 HP, standart":1});
   const zY=await zpm('sut',['asidoz','humma']);
-  await zseg('sut');await z.evaluate(()=>{S.b.dp=230;save()});const zU=await zpm('sut',['asidoz','humma']),zUk=zkm(zU);
+  await zseg('gebe');await z.evaluate(()=>{S.b.dp=230;save()});const zU=await zpm('sut',['asidoz','humma']),zUk=zkm(zU);
   ok('Denetim S2 kuru inek: doğuma 3 haftadan az kala sodyum bikarbonat soluk (katyon–anyon dengesini yükseltir, süt humması riski), anyonik tuz reçetede; doğuma 7 hafta varken anyonik tuz soluk ("son 3 haftada verilir"), bikarbonat ve toksin bağlayıcı hayvanın yem tüketimine oranlanır (inek dozu 200 g verilmez); tablo = metin',/kuru dönem inek/.test(zY.hay)&&zY.dz["Sodyum bikarbonat"].off&&/süt humması riskini artırır/.test(zY.dz["Sodyum bikarbonat"].nd)&&!zY.dz["Anyonik tuz"].off&&zU.dz["Anyonik tuz"].off&&/son 3 haftada/.test(zU.dz["Anyonik tuz"].nd)&&!zU.dz["Sodyum bikarbonat"].off&&zUk>8&&zUk<16&&Math.abs(zU.dz["Sodyum bikarbonat"].d-200*zUk/22)<=6&&/yem tüketimi düşük/.test(zU.dz["Sodyum bikarbonat"].nd)&&zU.dz["Toksin bağlayıcı"].d<50&&zesit(zY)&&zesit(zU),JSON.stringify([zY.hay,zY.dz,zU.hay,zU.dz]).slice(0,700));
   /* V8: besi — doz, gösterilen besi referansıyla tutarlı */
   await zseg('besi');await z.evaluate(()=>{Object.assign(S.bb,{bw:600,adg:1300,sex:"b",breed:"sim",temp:20,bcs:3});save();renderBesiIn()});
@@ -1958,6 +1958,32 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
   ok('Denetim 5 — yeni iletiler ve tablo notları 360 px genişlikte sayfayı taşırmıyor (buzağı uyarısı, bakır notu, firma yemi iletisi + bilgi satırı, iki türlü silaj adı)',!tasma.length,tasma.join(' | '));
   ok('Denetim 5 — bütün bu adımlarda JS hatası yok',!ze.length,ze.slice(0,3).join(' | '));
   await z.close();}
+ /* ---------- V289: "Gebe" sekmesi (ayrı bölüm; Süt motorunun kuru dönem görünümü) ---------- */
+ {const g=await b.newPage({viewport:{width:360,height:800}});const ge=[];g.on('pageerror',e=>ge.push(e.message));await g.goto('file://'+path.resolve(FILE));await g.waitForTimeout(700);
+  await g.evaluate(()=>{localStorage.clear()});await g.reload();await g.waitForTimeout(700);
+  await g.evaluate(()=>{var x=S.feeds.filter(f=>f.dm>0).slice(0,3);x.forEach((f,i)=>{f.on=true;f.kg=[20,3,2][i]});renderFarm();renderCmp()});
+  const sg=await g.evaluate(()=>[...document.querySelectorAll('#seg button')].map(x=>x.dataset.t).join());
+  await g.click('#seg button[data-t="gebe"]');await g.waitForTimeout(400);
+  const g1=await g.evaluate(()=>({t:S.type,m:S.b.mode,dp:S.b.dp,n:curItems().length,sw:document.documentElement.scrollWidth,h:document.getElementById('sutH').textContent,pr:[...document.querySelectorAll('#seg [aria-pressed="true"]')].map(x=>x.dataset.t).join(),cls:r4Cls(),md:getComputedStyle(document.getElementById('mode')).display,reh:!!document.getElementById('gebeReh'),kal:document.getElementById('gbKal').value}));
+  await g.click('[data-gd="y"]');await g.waitForTimeout(300);
+  const g2=await g.evaluate(()=>({dp:S.b.dp,cls:r4Cls(),cp:S.t.sut.CP,kal:document.getElementById('gbKal').value,bin:document.querySelector('#bin [data-b="dp"]').value,krit:/Kritik dönem \(doğuma son 3 hafta\)/.test(document.getElementById('cmp').innerText)||curItems().length===0}));
+  await g.fill('#gbKal','40');await g.waitForTimeout(300);
+  const g3=await g.evaluate(()=>({dp:S.b.dp,cls:r4Cls(),pr:[...document.querySelectorAll('[data-gd]')].map(x=>x.getAttribute('aria-pressed')).join()}));
+  await g.evaluate(()=>{var x=S.feeds.filter(f=>f.dm>0)[5];x.on=true;x.kg=8;renderFarm();renderCmp()});
+  await g.click('#seg button[data-t="sut"]');await g.waitForTimeout(300);
+  const g4=await g.evaluate(()=>({m:S.b.mode,dp:S.b.dp,n:curItems().length,h:document.getElementById('sutH').textContent,md:getComputedStyle(document.getElementById('mode')).display,opt:[...document.getElementById('mode').options].filter(o=>!o.hidden).map(o=>o.value).join(),ust:document.getElementById('gebeUst').hidden}));
+  await g.click('#seg button[data-t="besi"]');await g.click('#seg button[data-t="gebe"]');await g.waitForTimeout(300);
+  const g5=await g.evaluate(()=>({m:S.b.mode,dp:S.b.dp,n:curItems().length,cp:/Süt tarafındaki/.test(document.getElementById('copyRat').innerHTML)}));
+  await g.reload();await g.waitForTimeout(700);
+  const g6=await g.evaluate(()=>({m:S.b.mode,n:curItems().length,pr:[...document.querySelectorAll('#seg [aria-pressed="true"]')].map(x=>x.dataset.t).join(),h:document.getElementById('sutH').textContent}));
+  await g.evaluate(()=>{document.getElementById('gebeReh').open=true});await g.click('[data-gg="koyun"]');await g.waitForTimeout(300);const g7=await g.evaluate(()=>({t:S.type,km:S.k.mode}));
+  await g.click('#seg button[data-t="gebe"]');await g.evaluate(()=>{document.getElementById('gebeReh').open=true});await g.click('[data-gg="duve"]');await g.waitForTimeout(300);
+  const g8=await g.evaluate(()=>({m:S.b.mode,pr:[...document.querySelectorAll('#seg [aria-pressed="true"]')].map(x=>x.dataset.t).join(),sw:document.documentElement.scrollWidth}));
+  ok('V289 Gebe sekmesi: Süt\'ün yanında ayrı düğme; basınca kuru dönem ekranı açılır (başlık, dönem kutusu gizli, rehber var), kendi boş rasyonuyla başlar, 360 px\'i taşırmaz',sg==='sut,gebe,besi,koyun,buzagi,yem,mikro'&&g1.t==='sut'&&g1.m==='kuru'&&g1.dp===250&&g1.n===0&&g1.sw<=360&&/Gebe hayvan/.test(g1.h)&&g1.pr==='gebe'&&g1.cls==='kuruUzak'&&g1.md==='none'&&g1.reh&&g1.kal==='32',JSON.stringify([sg,g1]));
+  ok('V289 Gebe sekmesi: "Son 21 gün" düğmesi yakın dönem hedeflerini açar (gebelik 268. gün, HP hedefi 14); "Doğuma kalan gün" 40 yazınca erken kuru döneme döner',g2.dp===268&&g2.cls==='kuruYakin'&&g2.cp===14&&g2.kal==='14'&&g2.bin==='268'&&g2.krit&&g3.dp===242&&g3.cls==='kuruUzak'&&g3.pr==='true,false',JSON.stringify([g2,g3]));
+  ok('V289 Gebe sekmesi: Süt\'e dönünce sağmal rasyonu ve sağmal ekranı geri gelir (gebelik günü taşmaz, dönem kutusunda kuru seçeneği yok); Gebe\'ye dönünce gebe rasyonu ve günü yerinde; sayfa yenilenince Gebe açık kalır',g4.m==='lak'&&g4.dp===0&&g4.n===3&&g4.h==='Irk ve verim'&&g4.md!=='none'&&g4.opt==='lak,duve'&&g4.ust&&g5.m==='kuru'&&g5.dp===242&&g5.n===1&&g5.cp&&g6.m==='kuru'&&g6.n===1&&g6.pr==='gebe'&&/Gebe hayvan/.test(g6.h),JSON.stringify([g4,g5,g6]));
+  ok('V289 Gebe sekmesi: rehberdeki düğmeler gebe koyuna (Küçükbaş, geç gebelik) ve gebe düveye (Süt, düve) götürür; JS hatası yok',g7.t==='koyun'&&g7.km==='gebe'&&g8.m==='duve'&&g8.pr==='sut'&&g8.sw<=360&&!ge.length,JSON.stringify([g7,g8,ge.slice(0,2)]));
+  await g.close();}
  await b.close();done();
 })().catch(e=>{ok('Test koşucusu',false,e.message);done()});
 
