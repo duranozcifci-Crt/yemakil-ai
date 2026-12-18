@@ -472,6 +472,23 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
  ok('V292 besi: alt sınır korunur (300 kg girişi canlı ağırlık+30=380 kg\'a yükseltilir)',bfin.lo===380,JSON.stringify(bfin));
  ok('V292 besi: olağan kesim ağırlığı (600 kg) aynen kullanılır',bfin.norm===600,JSON.stringify(bfin));
  ok('V292 kaynak kodda: bFin üst sınır (×1,25 kırpma) kaldırılmış, alt sınır Math.max ile korunmuş',/function bFin\(\)\{var b=BA\(\);return Math\.max\(b\.bw\+30,b\.fin\|\|0\)\}/.test(html)&&!/mx=Math\.round\(\(b\.hf\?b\.fin:B\.fin\)\*1\.25\),mn=b\.bw\+30/.test(html));
+ /* V293: zorlu rasyon denemelerinde bulunan 3 paneller-arası/uç tutarsızlığın düzeltmesi */
+ /* (1) besi/düve fosfor üst sınırı: çözüm asistanı (tgtB) değerlendirme tablosuyla aynı (REF4'ten), eski sabit 0,5 yok */
+ ok('V293 kaynak: tgtB fosfor üst sınırı REF4\'ten okunuyor (tablo ile aynı), eski sabit 0,5 yok',/\["ph",R\.ph\/Math\.max\(Dc,dmiR\)\/10,Math\.max\(\(ref4\(b\.hf\?"duve":"besi","ph"\)\|\|\{\}\)\.us\|\|0\.5/.test(html)&&!/\["ph",R\.ph\/Math\.max\(Dc,dmiR\)\/10,Math\.max\(0\.5,R\.ph/.test(html));
+ /* (2) buzağı nişasta alt hedefi: çözüm asistanı (tgtC) döneme duyarlı (sütten kesilmiş 18), eski sabit [20,35] yok */
+ ok('V293 kaynak: tgtC nişasta alt hedefi döneme duyarlı (W?18:20), eski sabit [20,35] yok',/sta=W\?\[18,35\]:\[20,35\]/.test(html)&&!/kb=W\?\[5,25\]:\[0,10\],sta=\[20,35\]/.test(html));
+ /* (3) MPsut dcNDF: CP girişi 20'de sınırlı, yüksek proteinde RDP/MP çökmüyor */
+ ok('V293 kaynak: MPsut dcNDF regresyonunda CP 20\'de sınırlı (cpR), eski sınırsız cp yok',/var cpR=Math\.min\(cp,20\)/.test(html)&&/6\.63\*cpR-0\.211\*cpR\*cpR/.test(html)&&!/6\.63\*cp-0\.211\*cp\*cp-0\.387/.test(html));
+ const v293=await E(()=>{var o={},F=n=>S.feeds.filter(y=>(y.fam||y.n)===n||y.n.indexOf(n)===0)[0],off=()=>S.feeds.forEach(y=>{y.on=false;y.kg=0}),set=(n,kg)=>{var y=F(n);if(y){y.on=true;y.kg=kg}};
+  /* yüksek protein (~%29): RDP ve MP hedefi çökmemeli */
+  S.type="sut";Object.assign(S.b,{bw:650,milk:35,fat:3.7,pr:3.2,mode:"lak",wk:9});off();set("Mısır silajı, Feedipedia, KM %28",22);set("Soya küspesi, %44",6);set("Üre",0.25);set("Arpa, Feedipedia",3);save();
+  var mh=metrics(curItems()),Qh=MPsut(mh);o.hiCP=mh.cp;o.hiRdpReq=Qh.rdpReq;o.hiMcp=Qh.mcp0||Qh.mcp;
+  /* normal rasyon: RDP hedefi makul ve değişmemiş aralıkta */
+  off();set("Mısır silajı, Feedipedia, KM %28",24);set("Kuru yonca, Erken çiçek",4);set("Arpa, Feedipedia",4);set("Soya küspesi, %44",2);save();
+  var mn=metrics(curItems()),Qn=MPsut(mn);o.nCP=mn.cp;o.nRdpReq=Qn.rdpReq;
+  return o});
+ ok('V293 süt: yüksek proteinde (CP≈%'+(v293.hiCP||0).toFixed(0)+') RDP ihtiyaç hedefi çökmüyor (>1000 g)',v293.hiRdpReq>1000,JSON.stringify({cp:v293.hiCP,rdpReq:v293.hiRdpReq,mcp:v293.hiMcp}));
+ ok('V293 süt: normal rasyonda RDP ihtiyaç hedefi makul aralıkta (900–2600 g) — düzeltme normali bozmuyor',approx(v293.nRdpReq,900,2600),JSON.stringify({cp:v293.nCP,rdpReq:v293.nRdpReq}));
  /* V115: süt ineği hastalık rehberi */
  const hz=await E(()=>{var o={},L=HZ.sut;o.n=L.length;o.full=L.every(d=>d.b.length&&d.i.length&&d.t.length&&d.h.length&&d.q.length&&d.o.length&&d.a&&d.s);
   o.dose=[];L.forEach(d=>d.t.forEach(t=>{if(/V/.test(t[1])&&/\d+\s*(mg|ml|mL|IU|g\/|g\s|cc)/.test(t[0]+' '+t[2]))o.dose.push(d.k+': '+t[0])}));
