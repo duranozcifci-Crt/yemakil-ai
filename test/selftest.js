@@ -462,6 +462,16 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
  ok('Süt: doğum haftası 0 ketozis kontrollerini kapatmıyor (hafta 0 ≈ hafta 1)',au.k0!==undefined&&au.k0>=au.k1-1&&au.k0>0,JSON.stringify({k0:au.k0,k1:au.k1}));
  ok('Etiket: "Selenyum 0.150 mg" 0,15; "Kobalt 0,500 mg" 0,5; "1.000 IU/g" 1.000.000 IU/kg; "10 mg/g" 10.000 mg/kg',au.lb.se===0.15&&au.lb.co===0.5&&au.lb.vitA===1000000&&au.lb.cu===10000,JSON.stringify(au.lb));
  ok('Kaynak kodda: güvenlik sınırları gevşetilmez, besi üre sınırı %1, premiks element toplamı, mineral 1 g hassasiyet',/güvenlik sınırları \(üre, gossipol, tuz, yağ\) asla gevşetilmez/.test(html)&&/\[\/\^Üre\/,0,1,"kesif yemde en çok %1/.test(html)&&/Element toplamı ve yasal sınır/.test(html)&&/isMin\(x\)\?Math\.round\(res\.x\[q\]\*100\/x\.dm\*1000\)\/1000/.test(html));
+ /* V292: besi kesim ağırlığı üst sınırı (ırk×1,25) kaldırıldı; yalnız fiziksel alt sınır (canlı ağırlık+30) korunur */
+ const bfin=await E(()=>{S.type="besi";var o={};
+  S.bb=Object.assign(B_def(),{breed:"ang",sex:"b",bw:350,fin:800,adg:1300});o.hi=bFin();      /* 800 > ang tipik 620×1,25=775: eskiden 775'e kırpılırdı, artık aynen 800 */
+  S.bb=Object.assign(B_def(),{breed:"ang",sex:"b",bw:350,fin:300,adg:1300});o.lo=bFin();      /* 300 < canlı 350+30=380: alt sınıra yükseltilir */
+  S.bb=Object.assign(B_def(),{breed:"ang",sex:"b",bw:350,fin:600,adg:1300});o.norm=bFin();    /* olağan değer aynen kalır */
+  return o});
+ ok('V292 besi: girilen yüksek kesim ağırlığı (800 kg) ırk×1,25 üst sınırına kırpılmaz, aynen kullanılır',bfin.hi===800,JSON.stringify(bfin));
+ ok('V292 besi: alt sınır korunur (300 kg girişi canlı ağırlık+30=380 kg\'a yükseltilir)',bfin.lo===380,JSON.stringify(bfin));
+ ok('V292 besi: olağan kesim ağırlığı (600 kg) aynen kullanılır',bfin.norm===600,JSON.stringify(bfin));
+ ok('V292 kaynak kodda: bFin üst sınır (×1,25 kırpma) kaldırılmış, alt sınır Math.max ile korunmuş',/function bFin\(\)\{var b=BA\(\);return Math\.max\(b\.bw\+30,b\.fin\|\|0\)\}/.test(html)&&!/mx=Math\.round\(\(b\.hf\?b\.fin:B\.fin\)\*1\.25\),mn=b\.bw\+30/.test(html));
  /* V115: süt ineği hastalık rehberi */
  const hz=await E(()=>{var o={},L=HZ.sut;o.n=L.length;o.full=L.every(d=>d.b.length&&d.i.length&&d.t.length&&d.h.length&&d.q.length&&d.o.length&&d.a&&d.s);
   o.dose=[];L.forEach(d=>d.t.forEach(t=>{if(/V/.test(t[1])&&/\d+\s*(mg|ml|mL|IU|g\/|g\s|cc)/.test(t[0]+' '+t[2]))o.dose.push(d.k+': '+t[0])}));

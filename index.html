@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json"><title>YemAkıl Rasyon</title>
-<script src="yedek.js?v=291"></script>
+<script src="yedek.js?v=292"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3efeb;--card:#fdfcfb;--tx:#1f1a17;--mu:#6b625b;--ac:#d9580a;--on:#fff;--bd:#dcd3cb;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -110,7 +110,7 @@ details.ogrB{border-left:3px solid var(--ac);padding:0 0 2px 10px;margin:8px 0}d
 body:not(.ogr-on) .ogrB,body:not(.ogr-on) .ogrL{display:none!important}
 table.ogrT{width:100%;table-layout:fixed;font-size:12px;margin:4px 0 6px;border-collapse:collapse}table.ogrT th,table.ogrT td{text-align:left;white-space:normal;overflow-wrap:anywhere;padding:4px 3px;vertical-align:top}table.ogrT th:nth-child(1),table.ogrT td:nth-child(1){width:34%}table.ogrT th:nth-child(3),table.ogrT td:nth-child(3){width:25%}table.ogrT tr.ogrG td{font-weight:600;color:var(--ac);padding-top:8px}details.ogrP{border-bottom:1px dashed var(--bd);padding:1px 0}details.ogrP summary{font-size:13px;padding:6px 0;cursor:pointer}details.ogrP p.s{margin:3px 0 3px 8px}.ogrB p.ogrKy{font-size:12px;color:var(--mu)}
 </style></head><body><main>
-<h1 aria-label="YemAkıl Rasyon" style="display:flex;align-items:center;gap:10px;background:#fff;color:#111;border-bottom:1px solid #e3e3e3;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px"><img src="logo-rasyon-yuvarlak.png" width="64" height="64" alt="yemakıl Rasyon" style="border-radius:14px"><button type="button" id="ogrTgl" aria-pressed="false" title="Öğretici mod: her bölümde ne işe yaradığını ve sonuçların nasıl okunduğunu anlatır">🎓 Öğretici</button><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="color:#555;font-size:11px;font-weight:400;opacity:.75">v291</span></h1>
+<h1 aria-label="YemAkıl Rasyon" style="display:flex;align-items:center;gap:10px;background:#fff;color:#111;border-bottom:1px solid #e3e3e3;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px"><img src="logo-rasyon-yuvarlak.png" width="64" height="64" alt="yemakıl Rasyon" style="border-radius:14px"><button type="button" id="ogrTgl" aria-pressed="false" title="Öğretici mod: her bölümde ne işe yaradığını ve sonuçların nasıl okunduğunu anlatır">🎓 Öğretici</button><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="color:#555;font-size:11px;font-weight:400;opacity:.75">v292</span></h1>
 
 <div class="seg" id="seg"></div>
 <div id="sutPanel" style="scroll-margin-top:8px"><h2 id="sutH">Irk ve verim</h2>
@@ -989,7 +989,7 @@ function vUse(grp,k,v,def){var L=VLIM(grp,k);if(typeof v!=="number"||!isFinite(v
 var VOPT={b:/^(temp|mun|bcsc|rh)$/,bb:/^(dof|so4|rh)$/,kk:/^$/,cc:/^$/};
 function vUsedVal(g,k){try{if(g==="b"){bDef();return S.b[k]}if(g==="bb"){var b=B_def();return k==="fin"?bFin():b[k]}if(g==="kk")return K_def()[k];if(g==="cc")return C_def()[k]}catch(e){}return undefined}
 function vNote(el,fix){var g=vGrp(el);if(!g||g[0]==="fd"||el.type!=="number")return;var raw=String(el.value).trim(),lab=el.closest("label"),ms=lab&&lab.querySelector(".vuse");if(raw===""&&VOPT[g[0]].test(g[1])){if(ms)ms.remove();return}
- var u=vUsedVal(g[0],g[1]);if(typeof u!=="number"||!isFinite(u)){if(ms)ms.remove();return}var v=raw===""?NaN:parseFloat(raw.replace(",",".")),dif=isNaN(v)?!(raw===""&&u===0):Math.abs(v-u)>1e-9,dyn=g[0]==="bb"&&g[1]==="fin",DY=" (kesim ağırlığı canlı ağırlıktan en az 30 kg fazla olmalı; üst sınır ırkın olağan kesim ağırlığının 1,25 katı).";
+ var u=vUsedVal(g[0],g[1]);if(typeof u!=="number"||!isFinite(u)){if(ms)ms.remove();return}var v=raw===""?NaN:parseFloat(raw.replace(",",".")),dif=isNaN(v)?!(raw===""&&u===0):Math.abs(v-u)>1e-9,dyn=g[0]==="bb"&&g[1]==="fin",DY=" (kesim ağırlığı canlı ağırlıktan en az 30 kg fazla olmalı; girdiğiniz değer aynen kullanılır).";
  if(!dif){if(ms&&!fix)ms.remove();return}if(lab&&!ms){ms=document.createElement("small");ms.className="vuse";lab.appendChild(ms)}var us=f(u,u%1?(Math.round(u*10)%10&&Math.round(u*100)%10?2:1):0);
  if(fix){el.value=u;el.classList.remove("vbad");if(ms)ms.textContent=(raw===""?"Boş bırakılamaz; ":f(v,v%1?1:0)+" kullanılamıyor; ")+us+" alındı"+(dyn?DY:".")}
  else if(ms)ms.textContent="Hesapta "+us+" kullanılıyor"+(dyn?DY:".")}
@@ -2163,7 +2163,7 @@ function bPhase(){var b=BA(),fr=b.bw/bFin();if(b.hf)return b.dp>0?2:fr<0.55?0:1;
 var HPH=[{n:"Genç düve (tohumlama öncesi)",me:[2.2,2.65],sta:[8,22],ndf:[32,50],adf:[18,32],kb:[50,100],fn:25,dm:[30,85]},{n:"Tohumlama çağı düve",me:[2.1,2.55],sta:[8,20],ndf:[35,55],adf:[20,35],kb:[60,100],fn:30,dm:[30,88]},{n:"Gebe düve",me:[2.1,2.55],sta:[8,18],ndf:[38,60],adf:[22,38],kb:[65,100],fn:30,dm:[30,88]}];
 function PHT(){var b=BA(),ph=bPhase();if(b.hf)return HPH[ph];var P=BPH[ph];if(ph===2)P=Object.assign({},P,{kb:[/^hol/.test(b.breed)?10:8,P.kb[1]]});return P} /* bitişte kaba alt sınırı risk kartıyla aynı: Holstein %10, etçi %8 (Samuelson 2016) */
 var BPH=[{n:"Başlangıç (adaptasyon)",me:[2.5,2.85],sta:[12,30],ndf:[28,45],adf:[14,28],kb:[25,70],fn:15,dm:[35,70]},{n:"Geliştirme",me:[2.6,2.9],sta:[18,35],ndf:[22,38],adf:[11,24],kb:[15,55],fn:10,dm:[35,75]},{n:"Bitiş",me:[2.65,2.95],sta:[22,40],ndf:[18,32],adf:[9,20],kb:[15,45],fn:8,dm:[35,80]}];
-function bFin(){var b=BA(),B=BB[b.breed],mx=Math.round((b.hf?b.fin:B.fin)*1.25),mn=b.bw+30;return Math.max(mn,Math.min(mx,b.fin))}
+function bFin(){var b=BA();return Math.max(b.bw+30,b.fin||0)} /* V292: üst sınır (ırk×1,25) kaldırıldı — kullanıcı kendi kesim ağırlığını girer; yalnız fiziksel alt sınır (canlı ağırlık+30) korunur, çok yüksek değer finW ile uyarılır */
 /* Düve ham protein hedefi (kullanıcı kararı 02.12.2026): besi modelinden (NRC 2000 MP ÷ 0,66) çıkan değer düvede düşük kalıyordu (200 kg'da %12 dolayı). Alt taban NRC 2001 düve tablolarından (iri ırk, ergin 680 kg: 150 kg %16,9; 200 kg %15,0) ve NASEM 2021'den (ergin 700 kg: 420 kg %12,7); gebeliğin son döneminde en az %13,0 (NRC 2001: 550–650 kg gebe düve %13,7–13,0). Ara ağırlıklar doğrusal; ağırlık ergin ağırlığa (680 kg) oranlanır. Model daha yüksek isterse o geçerlidir; üst sınır %17. */
 function hfCpMin(bw,dp,mw){var w=bw*680/(mw>0?mw:680),v=w<=150?16.9:w<=200?16.9-(w-150)*1.9/50:w<=420?15.0-(w-200)*2.3/220:12.7;if(dp>=210)v=Math.max(v,13.0);return Math.round(v*10)/10}
 /* Denetim 08.12.2026: HP hedefi, metabolik protein ihtiyacını hayvanın gerçekten yiyeceği KM'ye böler (Ca ve P gibi: en az beklenen tüketim, en çok onun DMICAP katı; artış hesabı bGain de aynı sınırı kullanır).
@@ -2213,7 +2213,7 @@ function renderCmpBesi(){var el=$("cmp"),b=BA(),B=BB[b.breed],HF=!!b.hf;
   ["Ca:P oranı",cpr,1.5,4,1,MALE?"Ca:P düşük: üriner taş riski; kireç taşı ekleyin, fosfatı azaltın":"Ca:P düşük: kemik gelişimi için kireç taşı ekleyin, fosfatı azaltın","Ca:P çok yüksek: fosfor yetersiz kalabilir"]];
  var okc=0,notes=[],C4=r4Cls(),tr=rows.map(function(p){var r=r4Tr(p,C4);if(r.ok)okc++;else if(r.note)notes.push(r.note);return r.h}).join("");
  /* durum */
- var finW=HF?'':bFin()!==b.fin?'<p class="wa" style="margin:0 0 6px;font-size:13px"><b>Hedef kesim ağırlığı '+f(b.fin,0)+' kg bu ırk için olağan dışı;</b> hesapta '+f(bFin(),0)+' kg kullanıldı ('+B.n+' için tipik '+B.fin+' kg). Hedef ağırlık, hayvanın yağlanıp kesime geldiği ağırlıktır; mevcut ağırlıktan en az 30 kg, ırk tipik değerinin en çok %25 üstü olabilir.</p>':'';
+ var finMx=Math.round((b.hf?b.fin:B.fin)*1.25),finW=HF?'':(bFin()!==b.fin?'<p class="wa" style="margin:0 0 6px;font-size:13px"><b>Kesim ağırlığı en az canlı ağırlık + 30 kg olmalı;</b> mevcut ağırlık '+f(b.bw,0)+' kg olduğundan hesapta '+f(bFin(),0)+' kg kullanıldı.</p>':(b.fin>finMx?'<p class="wa" style="margin:0 0 6px;font-size:13px"><b>Hedef kesim ağırlığı '+f(b.fin,0)+' kg bu ırk için olağan dışı yüksek</b> ('+B.n+' için tipik '+B.fin+' kg); yine de <b>girdiğiniz değer aynen kullanıldı</b>. Hedef ağırlık, hayvanın yağlanıp kesime geldiği ağırlıktır.</p>':''));
  var tgtA=b.adg,ratio=tgtA>0?adg/tgtA:1,vd=ratio<0.85?["Artış hedefin altında","no"]:ratio>1.15?["Artış hedefin üstünde","ok"]:["Artış hedefe uygun","ok"];
  var fut=[],sol=[],li=function(t){return '<li>'+t+'</li>'},AZY=lim==="protein"&&azYem(dm,dmiR,m.cp,cpAlt);
  if(GEB){fut.push('Bu rasyonla günlük artış yaklaşık '+f(adg,0)+' g ('+lim+' sınırlıyor). Düve gebe ('+f(b.dp,0)+'. gün; doğuma yaklaşık '+f(b.dleft,0)+' gün): hedef, yavru hariç günde '+f(tgtA,0)+' g ana vücut artışıdır (doğumdan sonra olgun ağırlığın %82\'si ≈ '+f(b.tgtM,0)+' kg; şu an yavru ve zarlar hariç ≈ '+f(b.bw-b.cw,0)+' kg). Gebelik payı ihtiyaca ayrıca eklenmiştir.'+(YAK?' <b>Doğuma 3 hafta ve az kaldı:</b> bu dönemde amaç kilo aldırmak değil, yem tüketimini korumak ve doğuma hazırlamaktır (kalsiyum dengesi, kesif yeme kademeli alıştırma); “Kuru dönem (yakın)” kurallarını uygulayın.':SON?' Gebeliğin son 2 ayında hızlı kilo aldırmak (yağlandırmak) güç doğum ve doğum sonrası ketozis riskini artırır; hedef bu yüzden 600 g ile sınırlıdır.':''))}
@@ -2528,7 +2528,7 @@ $("cin").oninput=function(e){var q=e.target.dataset.cc;if(q){var v=e.target.valu
 if(S.type==="koyun"){renderKIn();applyRefK(S.t.koyun);renderTargets()}
 if(S.type==="buzagi"){renderCIn();applyRefC(S.t.buzagi);renderTargets()}
 </script>
-<script src="veri.js?v=291"></script><script>
+<script src="veri.js?v=292"></script><script>
 /* ===== ÖĞRETİCİ MOD (V206): tek anahtar "yemakil-ogretici" ("1"/"0") — ortak arayüz tercihi (Fiyatlar ve Sipariş de okur), uygulama verisi değildir.
    Açıkken her bölüme "Öğretici · …" kutusu (ne işe yarar / nasıl kullanılır / sonuçlar nasıl okunur) ve riskli kartlara tek satır "neden → sonuç → ne yapmalı" eklenir.
    Hesaplamalara dokunmaz: kutular yalnız görünüme eklenir, raporda yer almaz. Eski Çiftlik yemi "Öğretici mod" kutucuğu (S.ym.teach) bu anahtara taşınır. ===== */
@@ -2962,7 +2962,7 @@ function shareReport(){shareTxt("YemAkıl Rasyon raporu",reportText())}
  renderSaved();
 })();
 renderCmp();
-</script><script src="saglik.js?v=291"></script>
+</script><script src="saglik.js?v=292"></script>
 <script>
 /* ===== YEM YAP: çiftlikte karma yem formülasyonu (en düşük maliyet, hedef analiz) ===== */
 var YPRE={"Süt 19":{cp:19,sta:27,me:2725,ndf:24,ca:[0.8,1.2],p:[0.45,0.7]},"Süt 21":{cp:21,sta:27,me:2875,ndf:22,ca:[0.8,1.2],p:[0.45,0.7]},"Süt 23 (pik)":{cp:23,sta:27,me:2975,ndf:22,ca:[0.8,1.2],p:[0.45,0.7]},"Kuru dönem 16":{cp:16,sta:26,me:2625,ndf:28,ca:[0.3,0.6],p:[0.3,0.5]},"Düve 16":{cp:16,sta:26,me:2625,ndf:28,ca:[0.6,1.0],p:[0.4,0.6]},"Besi başlangıç 16":{cp:16,sta:28,me:2725,ndf:24,ca:[0.6,1.0],p:[0.35,0.55]},"Besi geliştirme 15":{cp:15,sta:30,me:2675,ndf:24,ca:[0.6,1.0],p:[0.35,0.55]},"Besi bitiş 14":{cp:14,sta:39,me:2775,ndf:20,ca:[0.6,1.0],p:[0.3,0.5]},"Toklu besi 13":{cp:13,sta:40,me:2800,ndf:20,ca:[0.9,1.3],p:[0.3,0.42]},"Kuzu büyütme 17":{cp:17,sta:30,me:2800,ndf:20,ca:[0.9,1.3],p:[0.3,0.42]},"Koyun süt 16":{cp:16,sta:25,me:2650,ndf:26,ca:[0.7,1.1],p:[0.4,0.6]},"Buzağı başlangıç 18":{cp:18,sta:27,me:2812,ndf:20,ca:[0.7,1.0],p:[0.45,0.65]},"Buzağı büyütme 17":{cp:17,sta:27,me:2762,ndf:22,ca:[0.7,1.0],p:[0.4,0.6]}};
