@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json"><title>YemAkıl Rasyon</title>
-<script src="yedek.js?v=292"></script>
+<script src="yedek.js?v=293"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3efeb;--card:#fdfcfb;--tx:#1f1a17;--mu:#6b625b;--ac:#d9580a;--on:#fff;--bd:#dcd3cb;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -110,7 +110,7 @@ details.ogrB{border-left:3px solid var(--ac);padding:0 0 2px 10px;margin:8px 0}d
 body:not(.ogr-on) .ogrB,body:not(.ogr-on) .ogrL{display:none!important}
 table.ogrT{width:100%;table-layout:fixed;font-size:12px;margin:4px 0 6px;border-collapse:collapse}table.ogrT th,table.ogrT td{text-align:left;white-space:normal;overflow-wrap:anywhere;padding:4px 3px;vertical-align:top}table.ogrT th:nth-child(1),table.ogrT td:nth-child(1){width:34%}table.ogrT th:nth-child(3),table.ogrT td:nth-child(3){width:25%}table.ogrT tr.ogrG td{font-weight:600;color:var(--ac);padding-top:8px}details.ogrP{border-bottom:1px dashed var(--bd);padding:1px 0}details.ogrP summary{font-size:13px;padding:6px 0;cursor:pointer}details.ogrP p.s{margin:3px 0 3px 8px}.ogrB p.ogrKy{font-size:12px;color:var(--mu)}
 </style></head><body><main>
-<h1 aria-label="YemAkıl Rasyon" style="display:flex;align-items:center;gap:10px;background:#fff;color:#111;border-bottom:1px solid #e3e3e3;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px"><img src="logo-rasyon-yuvarlak.png" width="64" height="64" alt="yemakıl Rasyon" style="border-radius:14px"><button type="button" id="ogrTgl" aria-pressed="false" title="Öğretici mod: her bölümde ne işe yaradığını ve sonuçların nasıl okunduğunu anlatır">🎓 Öğretici</button><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="color:#555;font-size:11px;font-weight:400;opacity:.75">v292</span></h1>
+<h1 aria-label="YemAkıl Rasyon" style="display:flex;align-items:center;gap:10px;background:#fff;color:#111;border-bottom:1px solid #e3e3e3;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px"><img src="logo-rasyon-yuvarlak.png" width="64" height="64" alt="yemakıl Rasyon" style="border-radius:14px"><button type="button" id="ogrTgl" aria-pressed="false" title="Öğretici mod: her bölümde ne işe yaradığını ve sonuçların nasıl okunduğunu anlatır">🎓 Öğretici</button><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="color:#555;font-size:11px;font-weight:400;opacity:.75">v293</span></h1>
 
 <div class="seg" id="seg"></div>
 <div id="sutPanel" style="scroll-margin-top:8px"><h2 id="sutH">Irk ve verim</h2>
@@ -2291,7 +2291,7 @@ function tgtB(Dc){var R=BREQ(),P=PHT(),b=BA();
  var mec=Math.min(P.me[1],Math.max(P.me[0],m.me||2.7)),mer=bMEreq(mec);
  var cpT=bCpT(R,dmiR,Dc);
  return{fL:1/KL,low:low,Dc:Dc,R:{dmi:dmiR,cp:cpT},s:{ca:R.ca/Math.max(Dc,dmiR)/10,p:R.ph/Math.max(Dc,dmiR)/10},e:{req:mer,lim:[0.98,1.12]},extra:[{fn:function(x){return mx(x).na-0.08},op:">=",b:0}].concat((!b.hf&&m.ph>0)?[{fn:function(x){return x.ca-Math.min(2,Math.max(1,m.ca/m.ph))*x.ph},op:">=",b:0}]:[]).concat(eeX()),rlo:0.98,rhi:Math.max(1.15,(m.meT/mer)*1.05), /* V224: beside öneri Ca:P oranını kötüleştirmez (2:1'e kadar; idrar taşı) */dlo:dlo,dhi:dhi,meLo:P.me[0],meHi:P.me[1],fnMin:P.fn,dmLo:P.dm[0],dmHi:P.dm[1],
-  par:[["cp",b.hf?cpT:cpT-1,Math.max(cpT+2.5,13.5)],["ndf",P.ndf[0],P.ndf[1]],["adf",P.adf[0],P.adf[1]],["kb",P.kb[0],P.kb[1]],["ca",R.ca/Math.max(Dc,dmiR)/10,Math.max(1.0,R.ca/Math.max(Dc,dmiR)/10*1.25)],["ph",R.ph/Math.max(Dc,dmiR)/10,Math.max(0.5,R.ph/Math.max(Dc,dmiR)/10*1.25)],["sta",P.sta[0],P.sta[1]],["me",P.me[0],P.me[1]]]}}
+  par:[["cp",b.hf?cpT:cpT-1,Math.max(cpT+2.5,13.5)],["ndf",P.ndf[0],P.ndf[1]],["adf",P.adf[0],P.adf[1]],["kb",P.kb[0],P.kb[1]],["ca",R.ca/Math.max(Dc,dmiR)/10,Math.max(1.0,R.ca/Math.max(Dc,dmiR)/10*1.25)],["ph",R.ph/Math.max(Dc,dmiR)/10,Math.max((ref4(b.hf?"duve":"besi","ph")||{}).us||0.5,R.ph/Math.max(Dc,dmiR)/10*1.25)]/* V293: üst sınır değerlendirme tablosuyla aynı (REF4'ten: besi 0,35; eskiden sabit 0,50 idi, panel çelişiyordu) */,["sta",P.sta[0],P.sta[1]],["me",P.me[0],P.me[1]]]}}
 if(S.type==="besi"||isHf()){if(S.type==="besi"){renderBesiIn();applyRefB(S.t.besi);renderTargets()}}
 </script>
 <script>
@@ -2515,7 +2515,7 @@ var LIQR=/^(Tam yağlı süt|Süt ikame)/;
 function tgtC(Dc){var c=C_def(),it=cItems(),m=metrics(it),R=CREQ(m),W=R.W,lq=m.lqd||0,sd=m.sdm||0,st=R.st,tS=Math.max(sd*0.98,Math.min(Math.max(st,0.2),sd*1.5+0.1)),lo=W?Dc<0.85*st:false;
  if(W){tS=Math.max(Dc*0.98,Math.min(st*1.05,Dc*1.3))}
  var dlo=lq+tS,dhi=lq+Math.max(tS*1.05,tS+0.05),mec=Math.min(3.4,Math.max(2.8,sd>0?m.sme/sd:3.1)),mer=R.me;
- var cp=W?[16,20]:[18,22],ndf=W?[15,35]:[12,30],adf=W?[7,20]:[5,16],kb=W?[5,25]:[0,10],sta=[20,35],me=[2.6,3.4];
+ var cp=W?[16,20]:[18,22],ndf=W?[15,35]:[12,30],adf=W?[7,20]:[5,16],kb=W?[5,25]:[0,10],sta=W?[18,35]:[20,35],me=[2.6,3.4];/* V293: nişasta alt sınırı döneme duyarlı (sütten kesilmiş=18, değerlendirme tablosuyla aynı; eskiden sabit 20 idi, panel çelişiyordu) */
  var rows=W?[["Katı yem KM, kg","sdm",st*0.75,st*1.3,2],["Toplam ME, Mcal","meT",mer*0.95,mer*1.15,2],["HP (katı), %","scp",cp[0],cp[1],1],["Nişasta (katı), %","ssta",sta[0],sta[1],1],["NDF (katı), %","sndf",ndf[0],ndf[1],1],["Kaba (katı), %","skb",kb[0],kb[1],0],["Kalsiyum (katı), %","sca",0.6,1.1,2],["Fosfor (katı), %","sph",0.4,0.7,2]]
   :[["Sıvı KM, kg","lqd",cKesim(m)?null:R.minLq,1.3,2],["Başlangıç yemi KM, kg","sdm",c.age>14?st*0.6:0,st*1.4+0.1,2],["Toplam ME, Mcal","meT",mer*0.95,mer*1.15,2],["HP (katı), %","scp",cp[0],cp[1],1],["Nişasta (katı), %","ssta",sta[0],sta[1],1],["NDF (katı), %","sndf",ndf[0],ndf[1],1],["Kaba (katı), %","skb",kb[0],kb[1],0],["Kalsiyum (katı), %","sca",0.6,1.1,2],["Fosfor (katı), %","sph",0.4,0.75,2]];
  return{fL:1/KL,low:lo,Dc:Dc,R:{dmi:lq+st,cp:(cp[0]+cp[1])/2},s:{ca:0.6,p:0.4},e:{req:mer,lim:[0.95,1.15]},rlo:0.95,rhi:Math.max(1.2,(g_mei(m)/mer)*1.05),dlo:dlo,dhi:dhi,meLo:me[0],meHi:me[1],fnMin:0,dmLo:5,dmHi:100,rows:rows,stepUp:false,liq:LIQR,fix:LIQR,
@@ -2528,7 +2528,7 @@ $("cin").oninput=function(e){var q=e.target.dataset.cc;if(q){var v=e.target.valu
 if(S.type==="koyun"){renderKIn();applyRefK(S.t.koyun);renderTargets()}
 if(S.type==="buzagi"){renderCIn();applyRefC(S.t.buzagi);renderTargets()}
 </script>
-<script src="veri.js?v=292"></script><script>
+<script src="veri.js?v=293"></script><script>
 /* ===== ÖĞRETİCİ MOD (V206): tek anahtar "yemakil-ogretici" ("1"/"0") — ortak arayüz tercihi (Fiyatlar ve Sipariş de okur), uygulama verisi değildir.
    Açıkken her bölüme "Öğretici · …" kutusu (ne işe yarar / nasıl kullanılır / sonuçlar nasıl okunur) ve riskli kartlara tek satır "neden → sonuç → ne yapmalı" eklenir.
    Hesaplamalara dokunmaz: kutular yalnız görünüme eklenir, raporda yer almaz. Eski Çiftlik yemi "Öğretici mod" kutucuğu (S.ym.teach) bu anahtara taşınır. ===== */
@@ -2768,7 +2768,8 @@ function MPsut(m){ /* NASEM 2021 (Nutrient Requirements of Dairy Cattle, 8. bask
   rumende sindirilen NDF ve nişasta (Bölüm 6), mikrobiyal N = Vm/(1 + KmNDF/RDNDF + KmSt/RDSt), Vm = 100,8 + 81,56·RDP (kg), en çok RDP N (Bölüm 6);
   emilen mikrobiyal gerçek protein = MiCP × 0,80 × 0,824; MP ihtiyacı: dışkı (12 + 0,12·NDF%)·KMA × 0,73, deri 0,20·CA^0,6 × 0,86, idrar 0,053·CA × 6,25, süt TP; verim 0,69 (Bölüm 6). */
  var b=S.b,dmi=m.dm_>0?m.dm_:0.1,ndf=m.ndf||0,st=m.sta||0,cp=m.cp||0,adf=m.adf||0,fw=m.fwet||0,fnd=m.fn||0;
- var dcNDF=-31.9+0.721*ndf-0.247*st+6.63*cp-0.211*cp*cp-0.387*(ndf>0?adf/ndf*100:0)-0.121*fw+1.51*dmi;dcNDF=Math.min(90,Math.max(0.1,dcNDF));
+ var cpR=Math.min(cp,20);/* V293: dcNDF regresyonu CP≈%16'da tepe yapar, yüksek proteinde (≥~%26) negatife düşüp %0,1'e kırpılınca mikrobiyal protein/RDP hedefi anlamsız biçimde çöküyordu; CP girişi 20'de sınırlanır — normal rasyonları (CP≤20) hiç etkilemez */
+ var dcNDF=-31.9+0.721*ndf-0.247*st+6.63*cpR-0.211*cpR*cpR-0.387*(ndf>0?adf/ndf*100:0)-0.121*fw+1.51*dmi;dcNDF=Math.min(90,Math.max(0.1,dcNDF));
  var dcSt=70.6-1.45*dmi+0.424*fnd+1.39*st-0.0219*st*st-0.154*fw;dcSt=Math.min(100,Math.max(0.1,dcSt));
  var rdNDF=Math.max(0.001,dcNDF/100*ndf/100*dmi),rdSt=Math.max(0.001,dcSt/100*st/100*dmi),rdpKg=Math.max(0,m.rdp||0)/1000,rdpMax=(rdpKg/dmi*100<=12)?rdpKg:dmi*0.12;
  var Vm=100.8+81.56*rdpMax,miN0=Vm/(1+0.0939/rdNDF+0.0274/rdSt),miN=Math.min(miN0,rdpKg*1000/6.25),mcp=miN*6.25,mcp0=miN0*6.25;
@@ -2962,7 +2963,7 @@ function shareReport(){shareTxt("YemAkıl Rasyon raporu",reportText())}
  renderSaved();
 })();
 renderCmp();
-</script><script src="saglik.js?v=292"></script>
+</script><script src="saglik.js?v=293"></script>
 <script>
 /* ===== YEM YAP: çiftlikte karma yem formülasyonu (en düşük maliyet, hedef analiz) ===== */
 var YPRE={"Süt 19":{cp:19,sta:27,me:2725,ndf:24,ca:[0.8,1.2],p:[0.45,0.7]},"Süt 21":{cp:21,sta:27,me:2875,ndf:22,ca:[0.8,1.2],p:[0.45,0.7]},"Süt 23 (pik)":{cp:23,sta:27,me:2975,ndf:22,ca:[0.8,1.2],p:[0.45,0.7]},"Kuru dönem 16":{cp:16,sta:26,me:2625,ndf:28,ca:[0.3,0.6],p:[0.3,0.5]},"Düve 16":{cp:16,sta:26,me:2625,ndf:28,ca:[0.6,1.0],p:[0.4,0.6]},"Besi başlangıç 16":{cp:16,sta:28,me:2725,ndf:24,ca:[0.6,1.0],p:[0.35,0.55]},"Besi geliştirme 15":{cp:15,sta:30,me:2675,ndf:24,ca:[0.6,1.0],p:[0.35,0.55]},"Besi bitiş 14":{cp:14,sta:39,me:2775,ndf:20,ca:[0.6,1.0],p:[0.3,0.5]},"Toklu besi 13":{cp:13,sta:40,me:2800,ndf:20,ca:[0.9,1.3],p:[0.3,0.42]},"Kuzu büyütme 17":{cp:17,sta:30,me:2800,ndf:20,ca:[0.9,1.3],p:[0.3,0.42]},"Koyun süt 16":{cp:16,sta:25,me:2650,ndf:26,ca:[0.7,1.1],p:[0.4,0.6]},"Buzağı başlangıç 18":{cp:18,sta:27,me:2812,ndf:20,ca:[0.7,1.0],p:[0.45,0.65]},"Buzağı büyütme 17":{cp:17,sta:27,me:2762,ndf:22,ca:[0.7,1.0],p:[0.4,0.6]}};
