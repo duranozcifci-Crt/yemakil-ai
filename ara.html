@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ara">
+<link rel="icon" type="image/png" href="icon-ara-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-ara.png">
+<link rel="manifest" href="manifest-ara.json"><title>YemAkıl Ara</title>
+<script src="yedek.js?v=295"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9eee9;--card:#fbfcfb;--tx:#16251c;--mu:#5b6b60;--ac:#1d5c4a;--on:#fff;--bd:#cbd5cd;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111815;--card:#1a241f;--tx:#e6ede8;--mu:#93a499;--ac:#5fc4a0;--on:#0b1511;--bd:#2c3a32;--bad:#f0877e;--ok:#7fd49a;--wa:#e8b04a}}
+:root[data-theme="dark"]{--bg:#111815;--card:#1a241f;--tx:#e6ede8;--mu:#93a499;--ac:#5fc4a0;--on:#0b1511;--bd:#2c3a32;--bad:#f0877e;--ok:#7fd49a;--wa:#e8b04a}
+*,*:before,*:after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.45 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-inset-bottom,0px))}
+h1{position:sticky;top:0;z-index:15;margin:-16px -14px 12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px;background:#fff;color:#111;border-bottom:1px solid #e3e3e3;font-size:18px;font-weight:600;display:flex;align-items:center;gap:10px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) h1{background:#0b1511;color:#e6ede8;border-bottom-color:#2c3a32}}
+:root[data-theme="dark"] h1{background:#0b1511;color:#e6ede8;border-bottom-color:#2c3a32}
+p.s{color:var(--mu);margin:0 0 12px;font-size:13px}
+.srb{position:sticky;top:64px;z-index:14;background:var(--bg);padding:6px 0 8px;margin:0 0 4px}
+#q{width:100%;padding:13px 14px;font-size:17px;border:2px solid var(--ac);border-radius:12px;background:var(--card);color:var(--tx);outline:none}
+#q::placeholder{color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ac);color:var(--on);border-color:var(--ac)}
+#sonuc{margin-top:6px}
+.grp{margin:0 0 16px}
+.grpH{font-size:13px;font-weight:600;color:var(--mu);margin:10px 0 6px;letter-spacing:.02em}
+.it{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px 13px;margin:0 0 8px}
+.it .t{font-weight:600;font-size:15px;margin:0 0 2px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bd{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--on);white-space:nowrap}
+.bd.yem{background:#1d6b3a}.bd.hastalik{background:#a8281f}.bd.asi{background:#5a3ea8}.bd.anatomi{background:#1d5c7a}.bd.sozluk{background:#8a6100}.bd.kavram{background:#4a5b52}
+.it .sub{font-size:12px;color:var(--mu);font-weight:400}
+.it .d{font-size:13px;color:var(--tx);margin:3px 0 0}
+.it .go{display:inline-block;margin-top:7px;font-size:13px;color:var(--ac);text-decoration:none;font-weight:600;border:1px solid var(--ac);border-radius:999px;padding:4px 11px}
+mark{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) mark{background:#6b5410;color:#fff}}
+#bos{color:var(--mu);font-size:14px;padding:18px 2px;text-align:center}
+#dur{color:var(--mu);font-size:12px;margin:2px 0 0}
+footer{color:var(--mu);font-size:12px;text-align:center;margin-top:20px}
+</style></head><body>
+<main>
+<h1 aria-label="YemAkıl Ara" style="display:flex;align-items:center;gap:10px"><img src="icon-ara-192.png" width="64" height="64" alt="yemakıl Ara" style="border-radius:14px"><span>Ara</span><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;text-decoration:none;color:inherit">▲ YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v295</span></h1>
+<p class="s">YemAkıl'daki her şeyi tek yerden arayın: yem/hammadde, hastalık, aşı, anatomi, sözlük ve rasyon ölçüleri. Sonuca dokununca ilgili programda açılır. İnternetsiz çalışır.</p>
+<div class="srb">
+<input type="search" id="q" placeholder="Ara: mısır, ketozis, işkembe, nişasta, aşı…" autocomplete="off" aria-label="Arama" enterkeyhint="search">
+<div class="chips" id="chips" role="group" aria-label="Tür süzgeci"></div>
+<p id="dur"></p>
+</div>
+<div id="sonuc" aria-live="polite"></div>
+<div id="bos" hidden></div>
+<footer>YemAkıl — tek arama. İçerik YemAkıl'ın kendi verisinden gelir; her program ayrı çalışır.</footer>
+</main>
+<script src="ara-index.js?v=295"></script>
+<script src="ara.js?v=295"></script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+</body></html>

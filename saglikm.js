@@ -446,4 +446,12 @@ document.addEventListener("visibilitychange",gunBak);window.addEventListener("fo
 window.sgPlan=sgPlan;window.sgPlanMetin=sgPlanMetin;window.sgDozHesap=sgDozHesap;window.sgYog=sgYog;window.sgDozNeden=sgDozNeden;window.sgNum=sgNum;window.sgBul=sgBul;window.sgArinma=sgArinma;window.sgKart=sgKart;window.sgTab=sgTab;window.sgAc=sgAc;window.sgEk=sgEk;window.sgBugun=sgBugun;window.sgTr=sgTr;window.sgDefMetin=sgDefMetin;
 window.sgVeri=function(){return SS};window.sgArGun=sgArGun;window.sgDurum=function(){return U};window.sgGunBak=gunBak;window.sgGeri=function(){return {var:geriVar(),acik:fAcik(),kirli:fKirli(),pencere:pencere()}};window.sozIsle=sozIsle;window.anAc=anAc;window.sgVET=VET;
 sgTab("asi");
+/* Tek Arama'dan deep-link (V295): ara.html → saglik.html#ara=TİP:DEĞER (h hastalık, an anatomi, s sözlük indeksi, asi program) */
+function araHash(){try{var m=(location.hash.match(/^#ara=(.+)$/)||[])[1];if(!m)return;m=decodeURIComponent(m);var i=m.indexOf(":");if(i<0)return;var tip=m.slice(0,i),val=m.slice(i+1);
+ if(tip==="h")sgAc(val);
+ else if(tip==="an"){sgTab("ana");anAc(val,true);}
+ else if(tip==="s"){var n=parseInt(val,10);if(n>=0&&n<SOZ.length){sgTab("ana");sozAc(n);var sz=$("sgSoz");if(sz)try{sz.scrollIntoView({block:"center"})}catch(e){}}}
+ else if(tip==="asi")sgTab("asi");
+}catch(e){}}
+araHash();window.addEventListener("hashchange",araHash);
 })();
