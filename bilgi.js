@@ -20,7 +20,7 @@ function rolKisa(r){return {enerji:"Enerji",protein:"Protein",kaba:"Kaba yem",si
 var HMAP={asidoz:"22",sara:"23",aflatoksin:"68",mikotoksin:"68",kuf:"68",nitrat:"67",ure:"66",timpani:"25",sisme:"25",idraryolu:"27",idrartasi:"27",pem:"28",tetani:"44"};
 
 /* besin satır tanımları */
-var BESROWS=[["dm","Kuru madde","%"],["me","Enerji (ME)","Mcal/kg KM"],["cp","Ham protein","% KM"],["nisasta","Nişasta","% KM"],["seker","Şeker","% KM"],["yag","Ham yağ","% KM"],["bypass","Bypass protein (RUP)","% HP"],["lizin","Lizin","% HP"],["metiyonin","Metiyonin","% HP"],["ndf","NDF (lif)","% KM"],["adf","ADF","% KM"],["ca","Kalsiyum","% KM"],["ph","Fosfor","% KM"]];
+var BESROWS=[["dm","Kuru madde","%"],["me","Enerji (ME)","ME/kg KM"],["cp","Ham protein","% KM"],["nisasta","Nişasta","% KM"],["seker","Şeker","% KM"],["yag","Ham yağ","% KM"],["bypass","Bypass protein (RUP)","% HP"],["lizin","Lizin","% HP"],["metiyonin","Metiyonin","% HP"],["ndf","NDF (lif)","% KM"],["adf","ADF","% KM"],["ca","Kalsiyum","% KM"],["ph","Fosfor","% KM"]];
 
 /* her yem için aranabilir metin */
 var ADLAR=Object.keys(B);
