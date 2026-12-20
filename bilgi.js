@@ -1,0 +1,162 @@
+/* YemAkıl Bilgi Bankası — liste, arama ve hammadde kartı. window.BILGI'den okur. Çevrimdışı. */
+(function(){
+"use strict";
+var B=(window.BILGI&&window.BILGI.yem)||{};
+var $=function(id){return document.getElementById(id)};
+
+/* Türkçe harfe duyarsız arama anahtarı */
+function fold(s){return (s||"").toString().toLowerCase()
+  .replace(/ı/g,"i").replace(/İ/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g")
+  .replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/â/g,"a").replace(/î/g,"i").replace(/û/g,"u");}
+function esc(s){return (s==null?"":String(s)).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});}
+
+/* rol → görünen ad, sıra, rozet sınıfı */
+var ROLAD={enerji:"Enerji yemleri",protein:"Protein yemleri",kaba:"Kaba yemler ve lifli yan ürünler",silaj:"Silajlar",vitamin:"Vitaminler",mineral:"Mineraller ve mineral kaynakları","katkı":"Katkı maddeleri"};
+var ROLSIRA=["enerji","protein","kaba","silaj","vitamin","mineral","katkı"];
+var ROLCLS={enerji:"enerji",protein:"protein",kaba:"kaba",silaj:"silaj",vitamin:"vitamin",mineral:"mineral","katkı":"katki"};
+function rolKisa(r){return {enerji:"Enerji",protein:"Protein",kaba:"Kaba yem",silaj:"Silaj",vitamin:"Vitamin",mineral:"Mineral","katkı":"Katkı"}[r]||r;}
+
+/* "dikkat" h anahtarı → Sağlık hastalık kartı indeksi (SG_H) */
+var HMAP={asidoz:"22",sara:"23",aflatoksin:"68",mikotoksin:"68",kuf:"68",nitrat:"67",ure:"66",timpani:"25",sisme:"25",idraryolu:"27",idrartasi:"27",pem:"28",tetani:"44"};
+
+/* besin satır tanımları */
+var BESROWS=[["dm","Kuru madde","%"],["me","Enerji (ME)","Mcal/kg KM"],["cp","Ham protein","% KM"],["ndf","NDF (lif)","% KM"],["adf","ADF","% KM"],["ca","Kalsiyum","% KM"],["ph","Fosfor","% KM"]];
+
+/* her yem için aranabilir metin */
+var ADLAR=Object.keys(B);
+ADLAR.forEach(function(ad){var o=B[ad];var parts=[ad,o.ozet,o.gorev,o.eksiklik,o.isleme,o.saklama,o.turkiye,ROLAD[o.rol]||o.rol];
+  if(o.kullan)["sut","besi","buzagi","koyun"].forEach(function(k){parts.push(o.kullan[k])});
+  (o.birlikte||[]).forEach(function(bl){parts.push(bl.yem,bl.neden)});
+  (o.dikkat||[]).forEach(function(d){parts.push(d.b,d.m)});
+  (o.kaynaklar||[]).forEach(function(k){parts.push(k)});
+  o._f=fold(parts.join(" "));});
+
+var curRol="";
+
+/* ---- Liste görünümü ---- */
+function skor(ad,o,q){ // basit: ad başı > ad içi > metin
+  var fa=fold(ad);
+  if(!q)return 1;
+  if(fa.indexOf(q)===0)return 100;
+  if(fa.indexOf(q)>=0)return 60;
+  if(o._f.indexOf(q)>=0)return 20;
+  return 0;
+}
+function vurgula(t,q){if(!q)return esc(t);var ft=fold(t),i=ft.indexOf(q);if(i<0)return esc(t);
+  return esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length));}
+
+function renderListe(){
+  var q=fold(($("q").value||"").trim());
+  var box=$("liste");box.innerHTML="";
+  var hit=ADLAR.map(function(ad){return {ad:ad,o:B[ad],s:skor(ad,B[ad],q)};})
+    .filter(function(x){return x.s>0 && (!curRol||x.o.rol===curRol);});
+  // türe göre grupla
+  var grp={};hit.forEach(function(x){(grp[x.o.rol]=grp[x.o.rol]||[]).push(x);});
+  var n=hit.length,html="";
+  ROLSIRA.forEach(function(rol){
+    var arr=grp[rol];if(!arr||!arr.length)return;
+    arr.sort(function(a,b){return b.s-a.s||a.ad.localeCompare(b.ad,"tr");});
+    html+='<div class="grp"><div class="grpH">'+esc(ROLAD[rol]||rol)+' ('+arr.length+')</div>';
+    arr.forEach(function(x){
+      var ozetK=(x.o.ozet||"").split(". ")[0];if(ozetK.length>90)ozetK=ozetK.slice(0,88)+"…";
+      html+='<button class="it" data-ad="'+esc(x.ad)+'"><span class="t">'+vurgula(x.ad,q)+' <span class="bd '+(ROLCLS[rol]||"")+'">'+esc(rolKisa(rol))+'</span></span><span class="d">'+esc(ozetK)+'</span></button>';
+    });
+    html+='</div>';
+  });
+  box.innerHTML=html;
+  $("bos").hidden=n>0;
+  if(!n)$("bos").textContent=q?('"'+($("q").value.trim())+'" için hammadde bulunamadı.'):"Bu türde hammadde yok.";
+  $("dur").textContent=n+" hammadde"+(curRol?" · "+rolKisa(curRol):"")+(q?" · arama":"");
+}
+
+function renderChips(){
+  var say={};ADLAR.forEach(function(ad){var r=B[ad].rol;say[r]=(say[r]||0)+1;});
+  var c=$("chips");c.innerHTML="";
+  var mk=function(key,ad,n){var b=document.createElement("button");b.className="chip";b.textContent=ad+(n!=null?" ("+n+")":"");
+    b.setAttribute("aria-pressed",curRol===key?"true":"false");b.onclick=function(){curRol=key;renderChips();renderListe();};return b;};
+  c.appendChild(mk("","Tümü",ADLAR.length));
+  ROLSIRA.forEach(function(r){if(say[r])c.appendChild(mk(r,rolKisa(r),say[r]));});
+}
+
+/* ---- Kart (detay) görünümü ---- */
+function besinTablo(o){
+  if(!o.besin)return "";
+  var rows="";BESROWS.forEach(function(r){var v=o.besin[r[0]];if(v==null||v==="")return;
+    rows+='<tr><td>'+esc(r[1])+'</td><td>'+esc(v)+'<span class="u">'+esc(r[2])+'</span></td></tr>';});
+  if(!rows)return "";
+  return '<div class="sec"><h2>Besin değeri</h2><table class="bt"><tbody>'+rows+'</tbody></table><p class="note">Tipik ortalama değerlerdir; ürüne, hasada ve işleme göre değişir.</p></div>';
+}
+function kullanBlok(o){
+  if(!o.kullan)return "";
+  var ks=[["sut","Süt"],["besi","Besi"],["buzagi","Buzağı"],["koyun","Koyun"]];
+  var h="";ks.forEach(function(k){var v=o.kullan[k[0]];if(!v)return;h+='<div><b>'+k[1]+':</b> '+esc(v)+'</div>';});
+  if(!h)return "";
+  return '<div class="sec"><h2>Hangi hayvana, ne kadar</h2><div class="kuse">'+h+'</div></div>';
+}
+function birlikteBlok(o){
+  if(!o.birlikte||!o.birlikte.length)return "";
+  var h="";o.birlikte.forEach(function(x){
+    h+='<div class="bl"><span class="b">'+esc(x.yem)+'</span><div class="m">'+esc(x.neden)+'</div></div>';
+  });
+  return '<div class="sec"><h2>🤝 Birlikte iyi gider</h2>'+h+'</div>';
+}
+function islemeBlok(o){
+  if(!o.isleme)return "";
+  return '<div class="sec"><h2>Hazırlama ve işleme</h2><div>'+esc(o.isleme)+'</div></div>';
+}
+function dikkatBlok(o){
+  if(!o.dikkat||!o.dikkat.length)return "";
+  var h="";o.dikkat.forEach(function(d){
+    var dl="";if(d.h&&HMAP[d.h])dl='<a class="dlnk" href="saglik.html#ara=h:'+esc(HMAP[d.h])+'">→ Sağlık: ilgili hastalık</a>';
+    h+='<div class="dk"><span class="b">'+esc(d.b)+'</span><div class="m">'+esc(d.m)+'</div>'+(d.k?'<div class="k">Kaynak: '+esc(d.k)+'</div>':'')+dl+'</div>';
+  });
+  return '<div class="sec"><h2>⚠ Nelere dikkat</h2>'+h+'</div>';
+}
+function renderKart(ad){
+  var o=B[ad];if(!o){location.hash="";return;}
+  var h='<button class="kbak" id="kbak">← Listeye dön</button>';
+  h+='<div class="kh">'+esc(ad)+' <span class="bd '+(ROLCLS[o.rol]||"")+'">'+esc(rolKisa(o.rol))+'</span></div>';
+  if(o.ozet)h+='<p class="kozet">'+esc(o.ozet)+'</p>';
+  h+=besinTablo(o);
+  if(o.gorev)h+='<div class="sec"><h2>Görevi — ne işe yarar</h2><div>'+esc(o.gorev)+'</div></div>';
+  if(o.eksiklik)h+='<div class="sec"><h2>Eksikliğinde ne olur</h2><div>'+esc(o.eksiklik)+'</div></div>';
+  h+=kullanBlok(o);
+  h+=birlikteBlok(o);
+  h+=islemeBlok(o);
+  h+=dikkatBlok(o);
+  if(o.saklama)h+='<div class="sec"><h2>Saklama ve kalite</h2><div>'+esc(o.saklama)+'</div></div>';
+  if(o.turkiye){var fl=o.fiyat?'<a class="lnk" href="fiyat.html" style="margin-top:9px">Fiyatlar\'da gör →</a>':'';
+    h+='<div class="sec"><h2>Türkiye\'de</h2><div>'+esc(o.turkiye)+'</div>'+fl+'</div>';}
+  // rasyona ekle — yalnız yem kütüphanesinde bulunan (besin değeri olan) hammaddelerde
+  var ref=o.ref||ad;
+  if(o.besin){
+    h+='<div class="sec"><h2>Rasyonda kullan</h2><div>Bu hammaddeyi Rasyon programında yem listenize ekleyip hesaba katın.</div><a class="lnk go" href="index.html#ara=yem:'+encodeURIComponent(ref)+'">Rasyona ekle →</a></div>';
+  }
+  if(o.kaynaklar&&o.kaynaklar.length){
+    h+='<div class="sec"><h2>Kaynaklar</h2><ul class="kay">'+o.kaynaklar.map(function(k){return '<li>'+esc(k)+'</li>';}).join('')+'</ul></div>';
+  }
+  var k=$("kart");k.innerHTML=h;
+  $("kbak").onclick=function(){location.hash="";};
+  try{window.scrollTo(0,0);}catch(e){}
+}
+
+/* ---- Yönlendirme ---- */
+function route(){
+  var m=(location.hash.match(/^#yem=(.+)$/)||[])[1];
+  if(m){
+    var ad=decodeURIComponent(m);
+    if(B[ad]){$("liste-view").hidden=true;$("kart").hidden=false;renderKart(ad);return;}
+  }
+  $("kart").hidden=true;$("kart").innerHTML="";$("liste-view").hidden=false;
+}
+
+/* başlat */
+var t;
+$("q").addEventListener("input",function(){clearTimeout(t);t=setTimeout(renderListe,110);});
+$("liste").addEventListener("click",function(e){var b=e.target.closest(".it");if(b)location.hash="yem="+encodeURIComponent(b.getAttribute("data-ad"));});
+window.addEventListener("hashchange",route);
+renderChips();renderListe();route();
+window.bilgiAra=function(q){$("q").value=q||"";curRol="";renderChips();renderListe();};
+/* senkron kart oluştur ve HTML'i döndür (öz-denetim ve derin bağlantı yardımcısı) */
+window.bilgiKart=function(ad){if(B[ad]){$("liste-view").hidden=true;$("kart").hidden=false;renderKart(ad);}return ($("kart")||{}).innerHTML||"";};
+})();

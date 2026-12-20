@@ -225,17 +225,17 @@ if(path.basename(FILE)==='nakliye.html'){
   ok('Nakliye diğer parçalara bağlı: yedek.js nakliye-v1 kaydını yedekler; sayfa ve simgeleri çevrimdışı önbellekte; büyük veri dosyaları sürüm değişse de silinmeyen ayrı önbellekte; GitHub öz-denetimi nakliye.html\'i de çalıştırır',/"nakliye-v1":"Nakliye"/.test(ydk)&&['./nakliye.html','./nakliye.js','./nakliye-rota.js','./manifest-nakliye.json','./icon-nakliye-192.png'].every(u=>swn.indexOf('"'+u+'"')>0)&&/const NV="nakliye-veri"/.test(swn)&&/k!==C&&k!==NV/.test(swn)&&/sayfalar\.js nakliye\.html/.test(wfn)&&fs.statSync(path.join(dir,'nakliye-yol.bin')).size>1e6);
  }
  if(path.basename(FILE)==='yemakil.html'){const ln=await E(()=>[...document.querySelectorAll('nav a')].map(a=>a.getAttribute('href')+':'+a.querySelector('b').textContent));
-  const geri=['index.html','fiyat.html','saglik.html','nakliye.html'].filter(f=>/<h1[^]*?<a href="yemakil\.html"[^]*?<\/h1>/.test(fs.readFileSync(path.join(dir,f),'utf8')));
+  const geri=['index.html','fiyat.html','saglik.html','nakliye.html','bilgi.html'].filter(f=>/<h1[^]*?<a href="yemakil\.html"[^]*?<\/h1>/.test(fs.readFileSync(path.join(dir,f),'utf8')));
   const swt=fs.readFileSync(path.join(dir,'sw.js'),'utf8');
-  ok('Giriş sayfası (V151; V274 Nakliye eklendi): tek YemAkıl logosu altında dört ayrı program (Rasyon, Fiyatlar, Sağlık, Nakliye); her programın başlığında YemAkıl\'a dönüş düğmesi; giriş sayfası ve simgeleri çevrimdışı önbellekte',ln.join()==="index.html:Rasyon,fiyat.html:Fiyatlar,saglik.html:Sağlık,nakliye.html:Nakliye"&&!/sipari/i.test(html0)&&geri.length===4&&['./yemakil.html','./manifest-yemakil.json','./icon-yemakil-192.png','./apple-touch-icon-yemakil.png'].every(u=>swt.indexOf('"'+u+'"')>0),JSON.stringify({ln,geri}));
+  ok('Giriş sayfası (V151; V274 Nakliye, V296 Bilgi Bankası eklendi): tek YemAkıl logosu altında beş ayrı program (Rasyon, Fiyatlar, Sağlık, Nakliye, Bilgi Bankası); her programın başlığında YemAkıl\'a dönüş düğmesi; giriş sayfası ve simgeleri çevrimdışı önbellekte',ln.join()==="index.html:Rasyon,fiyat.html:Fiyatlar,saglik.html:Sağlık,nakliye.html:Nakliye,bilgi.html:Bilgi Bankası"&&!/sipari/i.test(html0)&&geri.length===5&&['./yemakil.html','./manifest-yemakil.json','./icon-yemakil-192.png','./apple-touch-icon-yemakil.png'].every(u=>swt.indexOf('"'+u+'"')>0),JSON.stringify({ln,geri}));
   /* V238: Sipariş programı kaldırıldı — eski adres giriş sayfasına yönlenir, kayıt silinmez; yerine Sağlık kartı */
   {const pr=await b.newPage({viewport:{width:390,height:844}});const er=[];pr.on('pageerror',e=>er.push(e.message));await pr.goto('file://'+FILE);await pr.evaluate(()=>localStorage.setItem('siparis-v1',JSON.stringify({sip:{ls:[],cari:[{ad:'DURAN KAYIT'}]}})));
    await pr.goto('file://'+path.join(dir,'siparis.html')).catch(()=>{});await pr.waitForURL(/yemakil\.html$/,{timeout:5000}).catch(()=>{});await pr.waitForTimeout(500);
    const yn=await pr.evaluate(()=>[location.pathname.split('/').pop(),/DURAN KAYIT/.test(localStorage.getItem('siparis-v1')||''),document.querySelectorAll('nav a.ap').length,document.body.innerText]);await pr.close();
    const sh=fs.readFileSync(path.join(dir,'siparis.html'),'utf8'),yokF=['siparis.js','manifest-siparis.json','icon-siparis-192.png','icon-siparis-512.png','icon-siparis-maskable-512.png','apple-touch-icon-siparis.png'].filter(f=>fs.existsSync(path.join(dir,f)));
    const kalan=['yemakil.html','fiyat.html','saglik.html','manifest-yemakil.json','manifest-fiyat.json','manifest-saglik.json','manifest.json'].filter(f=>/sipari/i.test(fs.readFileSync(path.join(dir,f),'utf8')));
-   ok('Sipariş kaldırıldı (V238): eski adres (siparis.html) yalnız birkaç satırlık yönlendirme — giriş sayfasına anında yönleniyor, kayıtlı veriyi ("siparis-v1") silmiyor; Sipariş dosyaları (siparis.js, manifest, simgeler) depoda yok; giriş sayfası, Fiyatlar, Sağlık ve uygulama tanımlarında "Sipariş" sözü geçmiyor; servis çalışanı silinen dosyaları önbelleğe almaya çalışmıyor, Sağlık dosyalarını alıyor; giriş sayfasında dört kart (V274: Nakliye eklendi)',
-    yn[0]==='yemakil.html'&&yn[1]&&yn[2]===4&&!/sipari/i.test(yn[3])&&sh.length<600&&/location\.replace\("yemakil\.html"\)/.test(sh)&&/http-equiv="refresh"/.test(sh)&&!/Sipari|localStorage|download|<button/i.test(sh)&&!yokF.length&&!kalan.length&&!/siparis\.js|manifest-siparis|icon-siparis|paylas-veri/.test(swt)&&['./saglik.html','./saglikm.js','./saglikv.js','./manifest-saglik.json','./icon-saglik-192.png','./icon-saglik-512.png','./icon-saglik-maskable-512.png','./apple-touch-icon-saglik.png','./siparis.html'].every(u=>swt.indexOf('"'+u+'"')>0)&&!er.length,JSON.stringify([yn.slice(0,3),sh.length,yokF,kalan])+er.join('|'));}}
+   ok('Sipariş kaldırıldı (V238): eski adres (siparis.html) yalnız birkaç satırlık yönlendirme — giriş sayfasına anında yönleniyor, kayıtlı veriyi ("siparis-v1") silmiyor; Sipariş dosyaları (siparis.js, manifest, simgeler) depoda yok; giriş sayfası, Fiyatlar, Sağlık ve uygulama tanımlarında "Sipariş" sözü geçmiyor; servis çalışanı silinen dosyaları önbelleğe almaya çalışmıyor, Sağlık dosyalarını alıyor; giriş sayfasında beş kart (V274: Nakliye, V296: Bilgi Bankası eklendi)',
+    yn[0]==='yemakil.html'&&yn[1]&&yn[2]===5&&!/sipari/i.test(yn[3])&&sh.length<600&&/location\.replace\("yemakil\.html"\)/.test(sh)&&/http-equiv="refresh"/.test(sh)&&!/Sipari|localStorage|download|<button/i.test(sh)&&!yokF.length&&!kalan.length&&!/siparis\.js|manifest-siparis|icon-siparis|paylas-veri/.test(swt)&&['./saglik.html','./saglikm.js','./saglikv.js','./manifest-saglik.json','./icon-saglik-192.png','./icon-saglik-512.png','./icon-saglik-maskable-512.png','./apple-touch-icon-saglik.png','./siparis.html'].every(u=>swt.indexOf('"'+u+'"')>0)&&!er.length,JSON.stringify([yn.slice(0,3),sh.length,yokF,kalan])+er.join('|'));}}
 /* Otomatik yedek (yedek.js): her değişiklikten sonra telefonda yedek, saklama kuralı, geri dönüş + geri alma, eski yedek dosyaları, anahtar yedeğe girmiyor, telefon dışına gönderme ve hatırlatma */
 if(path.basename(FILE)==='yemakil.html'){
   const yk=await E(async()=>{var o={},W=ms=>new Promise(r=>setTimeout(r,ms)),I=YK._ic,C0=window.confirm;window.confirm=()=>true;
@@ -1139,7 +1139,42 @@ if(path.basename(FILE)==='yemakil.html'){
   ok('Tek Arama: "mısır" yem sonucu verir ve Rasyon’a deep-link’ler (index.html#ara=yem:…); Türkçe harfe duyarsız ("misir" de bulur)',a.misir.length>0&&a.misir.some(function(x){return /index\.html#ara=yem:/.test(decodeURIComponent(x.u))})&&a.misirDuz>0,JSON.stringify({misir:a.misir.length,duz:a.misirDuz}));
   ok('Tek Arama: "ketozis" hastalık kartına, "işkembe" anatomi organına deep-link; olmayan kelimede sonuç yok',a.ketozis.some(function(x){return /saglik\.html#ara=h:/.test(decodeURIComponent(x.u))})&&a.iskembe.some(function(x){return /saglik\.html#ara=an:/.test(decodeURIComponent(x.u))})&&a.yok===0,JSON.stringify({ketozis:(a.ketozis[0]||{}).t,iskembe:(a.iskembe[0]||{}).t}));
   ok('Tek Arama çevrimdışı: ara.html ve veri/simge dosyaları sw önbelleğinde',['./ara.html','./ara.js','./ara-index.js','./manifest-ara.json','./icon-ara-192.png','./apple-touch-icon-ara.png'].every(function(u){return swt.indexOf('"'+u+'"')>0}));
-  ok('Tek Arama: giriş sayfasında arama çubuğu ara.html’e gider; dört programın başlığında “Ara” bağlantısı var',/action="ara\.html"/.test(fs.readFileSync(path.join(dir,'yemakil.html'),'utf8'))&&['index.html','fiyat.html','saglik.html','nakliye.html'].every(function(f){return /href="ara\.html"/.test(fs.readFileSync(path.join(dir,f),'utf8'))}));
+  ok('Tek Arama: dört programın başlığında “Ara” bağlantısı var (giriş sayfası arama kutusu V296’da kaldırıldı)',['index.html','fiyat.html','saglik.html','nakliye.html'].every(function(f){return /href="ara\.html"/.test(fs.readFileSync(path.join(dir,f),'utf8'))}));
+ }
+ if(path.basename(FILE)==='bilgi.html'){
+  const swt=fs.readFileSync(path.join(dir,'sw.js'),'utf8');
+  const a=await E(()=>{
+   var B=(window.BILGI&&window.BILGI.yem)||{};var adlar=Object.keys(B);
+   var YEMROL=['enerji','protein','kaba','silaj'];
+   var o={say:adlar.length,yemSay:0,besinTam:0,besinKart:0,vmkSay:0,gorevTam:0,kaynakTam:0,rasyon:0,hastalik:0,fiyat:0,roller:{}};
+   adlar.forEach(function(ad){
+    var e=B[ad];o.roller[e.rol]=(o.roller[e.rol]||0)+1;
+    var yemRol=YEMROL.indexOf(e.rol)>=0;
+    if(e.besin)o.besinKart++;
+    if(yemRol){o.yemSay++;if(e.besin&&e.besin.dm!=null&&e.besin.me!=null&&e.besin.cp!=null)o.besinTam++;}
+    else{o.vmkSay++;if(e.gorev)o.gorevTam++;}
+    if(e.kaynaklar&&e.kaynaklar.length)o.kaynakTam++;
+    var html=window.bilgiKart(ad);
+    if(/index\.html#ara=yem:/.test(html))o.rasyon++;
+    if(/saglik\.html#ara=h:/.test(html))o.hastalik++;
+    if(/href="fiyat\.html"/.test(html))o.fiyat++;
+   });
+   // örnek bir yem kartı (ilk besinli) ve örnek bir vitamin/mineral kartı
+   function bul(f){for(var i=0;i<adlar.length;i++){if(f(B[adlar[i]]))return adlar[i];}return null;}
+   var y=bul(function(e){return YEMROL.indexOf(e.rol)>=0&&e.besin;});
+   if(y){var hy=window.bilgiKart(y);
+    o.ornekYem={ad:y,besin:/Besin değeri/.test(hy),kullan:/Hangi hayvana/.test(hy),birlikte:/Birlikte iyi gider/.test(hy)};}
+   var v=bul(function(e){return YEMROL.indexOf(e.rol)<0&&!e.besin;});
+   if(v){var hv=window.bilgiKart(v);
+    o.ornekVmk={ad:v,gorev:/Görevi/.test(hv),rasyonYok:!/index\.html#ara=yem:/.test(hv)};}
+   window.bilgiAra('');o.listeDolu=document.querySelectorAll('#liste .it').length;
+   return o;});
+  ok('Bilgi Bankası (V296): çevrimdışı bilgi bankası (window.BILGI.yem) ≥60 kart; yem + vitamin/mineral/katkı birlikte; her kartta kaynak var',a.say>=60&&a.vmkSay>0&&a.kaynakTam===a.say,JSON.stringify({say:a.say,yemSay:a.yemSay,vmkSay:a.vmkSay,kaynakTam:a.kaynakTam,roller:a.roller}));
+  ok('Bilgi Bankası: her yem kartında besin değeri (kütüphaneden); her vitamin/mineral/katkı kartında "Görevi" bölümü var',a.besinTam===a.yemSay&&a.gorevTam===a.vmkSay&&a.yemSay>0,JSON.stringify({besinTam:a.besinTam,yemSay:a.yemSay,gorevTam:a.gorevTam,vmkSay:a.vmkSay}));
+  ok('Bilgi Bankası: örnek yem kartında besin+kullanım+birlikte; örnek vitamin/mineral kartında "Görevi" var ve Rasyon bağlantısı gösterilmez',a.ornekYem&&a.ornekYem.besin&&a.ornekYem.kullan&&a.ornekYem.birlikte&&a.ornekVmk&&a.ornekVmk.gorev&&a.ornekVmk.rasyonYok,JSON.stringify({yem:a.ornekYem,vmk:a.ornekVmk}));
+  ok('Bilgi Bankası: besin değeri olan her kart Rasyon’a (index.html#ara=yem:…) bağlanır; bazı kartlarda ilgili hastalık (saglik.html#ara=h:…) ve fiyatı izlenen yemlerde Fiyatlar (fiyat.html) bağlantısı var',a.rasyon===a.besinKart&&a.rasyon>0&&a.hastalik>0&&a.fiyat>0,JSON.stringify({rasyon:a.rasyon,besinKart:a.besinKart,besinTam:a.besinTam,hastalik:a.hastalik,fiyat:a.fiyat}));
+  ok('Bilgi Bankası çevrimdışı: bilgi.html ve veri/simge dosyaları sw önbelleğinde',['./bilgi.html','./bilgi.js','./bilgi-veri.js','./manifest-bilgi.json','./icon-bilgi-192.png','./apple-touch-icon-bilgi.png'].every(function(u){return swt.indexOf('"'+u+'"')>0}));
+  ok('Bilgi Bankası: giriş sayfasında Bilgi Bankası kartı var; arama listesi dolu',/href="bilgi\.html"/.test(fs.readFileSync(path.join(dir,'yemakil.html'),'utf8'))&&a.listeDolu>0,JSON.stringify({listeDolu:a.listeDolu}));
  }
  ok('390 px taşma yok',await E(()=>document.documentElement.scrollWidth)<=390);
  ok('Tarayıcı JS hatası yok',!errs.length,errs.slice(0,3).join(' | '));
