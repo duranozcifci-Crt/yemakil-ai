@@ -14,6 +14,8 @@ const { chromium } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BESIN_ALAN = ['dm', 'me', 'cp', 'ndf', 'adf', 'ca', 'ph'];
+// V297: genişletilmiş besin — motorun kendi hesabından (mx0/staOf/carbOf), yalnız >0 ise yazılır.
+const EK_ALAN = ['nisasta', 'seker', 'yag', 'bypass', 'lizin', 'metiyonin'];
 
 (async () => {
   const icerik = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'bilgi_icerik.json'), 'utf8'));
@@ -26,8 +28,16 @@ const BESIN_ALAN = ['dm', 'me', 'cp', 'ndf', 'adf', 'ca', 'ph'];
   await p.waitForTimeout(800);
   const lib = await p.evaluate(() => {
     const m = {};
+    const num = v => (typeof v === 'number' && isFinite(v)) ? v : null;
     if (typeof S !== 'undefined' && S.feeds) S.feeds.forEach(f => {
-      m[f.n] = { dm: f.dm, me: f.me, cp: f.cp, ndf: f.ndf, adf: f.adf, ca: f.ca, ph: f.ph };
+      const o = { dm: f.dm, me: f.me, cp: f.cp, ndf: f.ndf, adf: f.adf, ca: f.ca, ph: f.ph };
+      // Genişletilmiş besin: motorun kendi yem-başına hesabından (kütüphaneyle birebir tutarlı).
+      try { if (typeof staOf === 'function') o.nisasta = num(staOf(f)); } catch (e) {}
+      try { if (typeof carbOf === 'function') o.seker = num(carbOf(f).sug); } catch (e) {}
+      try {
+        if (typeof mx0 === 'function') { const x = mx0(f); o.yag = num(x.ee); o.bypass = num(x.rup); o.lizin = num(x.lys); o.metiyonin = num(x.met); }
+      } catch (e) {}
+      m[f.n] = o;
     });
     return m;
   });
@@ -46,19 +56,26 @@ const BESIN_ALAN = ['dm', 'me', 'cp', 'ndf', 'adf', 'ca', 'ph'];
     // Vitamin/mineral/katkı → besin beklenmiyor, uyarı yok.
     if (!L && yemRol && !e.besinYok) eksik.push(e.ad + ' (ref: ' + ref + ')');
     const besin = {};
-    if (L) BESIN_ALAN.forEach(k => { besin[k] = (L[k] == null ? null : Math.round(L[k] * 100) / 100); });
+    if (L) {
+      BESIN_ALAN.forEach(k => { besin[k] = (L[k] == null ? null : Math.round(L[k] * 100) / 100); });
+      // Genişletilmiş besin yalnız YEM rollerinde anlamlıdır (mineral/vitamin/katkıda gösterilmez);
+      // yalnız >0 olanları yaz.
+      if (yemRol) EK_ALAN.forEach(k => { if (L[k] != null && L[k] > 0) besin[k] = Math.round(L[k] * 10) / 10; });
+    }
     yem[e.ad] = {
       ref: ref, rol: e.rol, ozet: e.ozet,
       gorev: e.gorev || '', eksiklik: e.eksiklik || '',
-      kullan: e.kullan || null,
+      kullan: e.kullan || null, oran: e.oran || null,
       birlikte: e.birlikte || [], isleme: e.isleme || '',
+      artilar: e.artilar || [], eksiler: e.eksiler || [], neZaman: e.neZaman || '',
+      kalite: e.kalite || null,
       dikkat: e.dikkat || [], saklama: e.saklama || '', turkiye: e.turkiye || '',
       fiyat: !!e.fiyat, besin: L ? besin : null, kaynaklar: e.kaynaklar || []
     };
   }
 
   const bugun = new Date().toISOString().slice(0, 10);
-  const out = 'window.BILGI=' + JSON.stringify({ v: 296, uretim: bugun, say: Object.keys(yem).length, yem }) + ';\n';
+  const out = 'window.BILGI=' + JSON.stringify({ v: 297, uretim: bugun, say: Object.keys(yem).length, yem }) + ';\n';
   fs.writeFileSync(path.join(ROOT, 'bilgi-veri.js'), out);
   console.log('bilgi-veri.js yazıldı:', Object.keys(yem).length, 'hammadde');
   if (eksik.length) { console.log('UYARI — kütüphanede ref bulunamadı (besin boş):'); eksik.forEach(x => console.log('  -', x)); }

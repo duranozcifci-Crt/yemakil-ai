@@ -1146,7 +1146,8 @@ if(path.basename(FILE)==='yemakil.html'){
   const a=await E(()=>{
    var B=(window.BILGI&&window.BILGI.yem)||{};var adlar=Object.keys(B);
    var YEMROL=['enerji','protein','kaba','silaj'];
-   var o={say:adlar.length,yemSay:0,besinTam:0,besinKart:0,vmkSay:0,gorevTam:0,kaynakTam:0,rasyon:0,hastalik:0,fiyat:0,roller:{}};
+   var o={say:adlar.length,yemSay:0,besinTam:0,besinKart:0,vmkSay:0,gorevTam:0,kaynakTam:0,rasyon:0,hastalik:0,fiyat:0,roller:{},
+     oranN:0,aeN:0,nzN:0,klN:0,ekBesinN:0};
    adlar.forEach(function(ad){
     var e=B[ad];o.roller[e.rol]=(o.roller[e.rol]||0)+1;
     var yemRol=YEMROL.indexOf(e.rol)>=0;
@@ -1154,6 +1155,12 @@ if(path.basename(FILE)==='yemakil.html'){
     if(yemRol){o.yemSay++;if(e.besin&&e.besin.dm!=null&&e.besin.me!=null&&e.besin.cp!=null)o.besinTam++;}
     else{o.vmkSay++;if(e.gorev)o.gorevTam++;}
     if(e.kaynaklar&&e.kaynaklar.length)o.kaynakTam++;
+    // V297 zenginleştirme kapsaması
+    if(e.oran&&Object.keys(e.oran).length)o.oranN++;
+    if(e.artilar&&e.artilar.length&&e.eksiler&&e.eksiler.length)o.aeN++;
+    if(e.neZaman)o.nzN++;
+    if(e.kalite&&Object.keys(e.kalite).length)o.klN++;
+    if(e.besin&&(e.besin.nisasta!=null||e.besin.bypass!=null||e.besin.lizin!=null))o.ekBesinN++;
     var html=window.bilgiKart(ad);
     if(/index\.html#ara=yem:/.test(html))o.rasyon++;
     if(/saglik\.html#ara=h:/.test(html))o.hastalik++;
@@ -1167,6 +1174,9 @@ if(path.basename(FILE)==='yemakil.html'){
    var v=bul(function(e){return YEMROL.indexOf(e.rol)<0&&!e.besin;});
    if(v){var hv=window.bilgiKart(v);
     o.ornekVmk={ad:v,gorev:/Görevi/.test(hv),rasyonYok:!/index\.html#ara=yem:/.test(hv)};}
+   // V297: gold Mısır kartında yeni bölümler + genişletilmiş besin render
+   if(B['Mısır']){var hm=window.bilgiKart('Mısır');
+    o.misir={ozk:/güçlü\/zayıf/.test(hm),oran:/Rasyona ne kadar katılır/.test(hm),kalite:/Kalite ve çeşit/.test(hm),nisasta:/Nişasta/.test(hm),bypass:/Bypass protein/.test(hm)};}
    window.bilgiAra('');o.listeDolu=document.querySelectorAll('#liste .it').length;
    return o;});
   ok('Bilgi Bankası (V296): çevrimdışı bilgi bankası (window.BILGI.yem) ≥60 kart; yem + vitamin/mineral/katkı birlikte; her kartta kaynak var',a.say>=60&&a.vmkSay>0&&a.kaynakTam===a.say,JSON.stringify({say:a.say,yemSay:a.yemSay,vmkSay:a.vmkSay,kaynakTam:a.kaynakTam,roller:a.roller}));
@@ -1175,6 +1185,10 @@ if(path.basename(FILE)==='yemakil.html'){
   ok('Bilgi Bankası: besin değeri olan her kart Rasyon’a (index.html#ara=yem:…) bağlanır; bazı kartlarda ilgili hastalık (saglik.html#ara=h:…) ve fiyatı izlenen yemlerde Fiyatlar (fiyat.html) bağlantısı var',a.rasyon===a.besinKart&&a.rasyon>0&&a.hastalik>0&&a.fiyat>0,JSON.stringify({rasyon:a.rasyon,besinKart:a.besinKart,besinTam:a.besinTam,hastalik:a.hastalik,fiyat:a.fiyat}));
   ok('Bilgi Bankası çevrimdışı: bilgi.html ve veri/simge dosyaları sw önbelleğinde',['./bilgi.html','./bilgi.js','./bilgi-veri.js','./manifest-bilgi.json','./icon-bilgi-192.png','./apple-touch-icon-bilgi.png'].every(function(u){return swt.indexOf('"'+u+'"')>0}));
   ok('Bilgi Bankası: giriş sayfasında Bilgi Bankası kartı var; arama listesi dolu',/href="bilgi\.html"/.test(fs.readFileSync(path.join(dir,'yemakil.html'),'utf8'))&&a.listeDolu>0,JSON.stringify({listeDolu:a.listeDolu}));
+  // V297: zenginleştirme
+  ok('Bilgi Bankası (V297): besin tablosunda genişletilmiş değerler (nişasta/bypass protein/lizin) yem kartlarından çekiliyor',a.ekBesinN>=40,JSON.stringify({ekBesinN:a.ekBesinN,yemSay:a.yemSay}));
+  ok('Bilgi Bankası (V297): kartların büyük çoğunluğunda katılım oranı, güçlü/zayıf özeti, "ne zaman tercih edilir" ve kalite-çeşit rehberi var',a.oranN>=95&&a.aeN>=100&&a.nzN>=100&&a.klN>=100,JSON.stringify({say:a.say,oranN:a.oranN,aeN:a.aeN,nzN:a.nzN,klN:a.klN}));
+  ok('Bilgi Bankası (V297): örnek kart (Mısır) güçlü/zayıf özeti + katılım oranı + kalite-çeşit + genişletilmiş besin (nişasta/bypass) gösteriyor',a.misir&&a.misir.ozk&&a.misir.oran&&a.misir.kalite&&a.misir.nisasta&&a.misir.bypass,JSON.stringify(a.misir));
  }
  ok('390 px taşma yok',await E(()=>document.documentElement.scrollWidth)<=390);
  ok('Tarayıcı JS hatası yok',!errs.length,errs.slice(0,3).join(' | '));
