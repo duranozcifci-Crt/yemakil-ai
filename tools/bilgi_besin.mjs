@@ -69,13 +69,14 @@ const EK_ALAN = ['nisasta', 'seker', 'yag', 'bypass', 'lizin', 'metiyonin'];
       birlikte: e.birlikte || [], isleme: e.isleme || '',
       artilar: e.artilar || [], eksiler: e.eksiler || [], neZaman: e.neZaman || '',
       kalite: e.kalite || null,
+      sindirim: e.sindirim || '', zarar: e.zarar || [], saha: e.saha || null, ekonomi: e.ekonomi || '',
       dikkat: e.dikkat || [], saklama: e.saklama || '', turkiye: e.turkiye || '',
       fiyat: !!e.fiyat, besin: L ? besin : null, kaynaklar: e.kaynaklar || []
     };
   }
 
   const bugun = new Date().toISOString().slice(0, 10);
-  const out = 'window.BILGI=' + JSON.stringify({ v: 297, uretim: bugun, say: Object.keys(yem).length, yem }) + ';\n';
+  const out = 'window.BILGI=' + JSON.stringify({ v: 299, uretim: bugun, say: Object.keys(yem).length, yem }) + ';\n';
   fs.writeFileSync(path.join(ROOT, 'bilgi-veri.js'), out);
   console.log('bilgi-veri.js yazıldı:', Object.keys(yem).length, 'hammadde');
   if (eksik.length) { console.log('UYARI — kütüphanede ref bulunamadı (besin boş):'); eksik.forEach(x => console.log('  -', x)); }

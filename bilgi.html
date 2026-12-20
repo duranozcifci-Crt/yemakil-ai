@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-bilgi-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-bilgi.png">
 <link rel="manifest" href="manifest-bilgi.json"><title>YemAkıl Bilgi Bankası</title>
-<script src="yedek.js?v=298"></script>
+<script src="yedek.js?v=299"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#e9edf4;--card:#fbfcfe;--tx:#141b28;--mu:#5c6679;--ac:#c41e1e;--on:#fff;--bd:#ccd4e0;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -70,15 +70,35 @@ mark{background:#ffe08a;color:#111;border-radius:3px;padding:0 1px}
 .aeB{font-weight:700;font-size:13px;margin:0 0 5px}
 .aeK.arti .aeB{color:var(--ok)}.aeK.eksi .aeB{color:var(--wa)}
 .aeK ul{margin:0;padding-left:16px;font-size:13px}.aeK li{margin:0 0 3px}
-.nz{font-size:13px;margin:10px 0 0;padding:8px 10px;background:rgba(111,166,224,.1);border-radius:8px}
+.nz{font-size:13px;margin:10px 0 0;padding:8px 10px;background:rgba(128,128,128,.12);border-radius:8px}
 .kl{margin:0 0 10px;padding:0 0 10px;border-bottom:1px dashed var(--bd)}.kl:last-child{margin:0;padding:0;border-bottom:none}
 .kl .b{font-weight:600;color:var(--ac)}
 .kl .m{font-size:14px;margin:2px 0 0}
+/* V299: üst bar (geri + paylaş) */
+.kbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.kbar .kbak{margin:0}
+.ksh{display:inline-flex;align-items:center;gap:6px;background:var(--ac);border:1px solid var(--ac);color:var(--on);border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-left:auto}
+.ksh:active{opacity:.85}
+/* V299: zarar/zehir/anti-besin (dikkat benzeri, faktör faktör) */
+.zr{margin:0 0 11px;padding:0 0 11px;border-bottom:1px dashed var(--bd)}.zr:last-child{margin:0;padding:0;border-bottom:none}
+.zr .b{font-weight:700;color:var(--bad)}
+.zr .m{font-size:14px;margin:2px 0 0}
+.zr .k{font-size:11px;color:var(--mu);margin:3px 0 0}
+/* V299: saha bilgisi (ipucu/hata kutuları) */
+.shK{border-radius:10px;padding:9px 11px;margin:0 0 9px}
+.shK.ipucu{background:rgba(29,107,58,.09);border:1px solid rgba(29,107,58,.32)}
+.shK.hata{background:rgba(168,40,31,.09);border:1px solid rgba(168,40,31,.32)}
+.shB{font-weight:700;font-size:13px;margin:0 0 5px}
+.shK.ipucu .shB{color:var(--ok)}.shK.hata .shB{color:var(--bad)}
+.shK ul{margin:0;padding-left:16px;font-size:14px}.shK li{margin:0 0 4px}
+/* V299: paylaş bildirimi */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);background:#222;color:#fff;padding:11px 16px;border-radius:10px;font-size:14px;max-width:88vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.3);opacity:0;transition:opacity .25s,transform .25s;z-index:50;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .note{font-size:11px;color:var(--mu);margin:6px 0 0}
 footer{color:var(--mu);font-size:12px;text-align:center;margin-top:20px}
 </style></head><body>
 <main>
-<h1 aria-label="YemAkıl Bilgi Bankası" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><img src="icon-bilgi-192.png" width="64" height="64" alt="yemakıl Bilgi Bankası" style="border-radius:14px"><span>Bilgi Bankası</span><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;text-decoration:none;color:inherit">▲ YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v298</span></h1>
+<h1 aria-label="YemAkıl Bilgi Bankası" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><img src="icon-bilgi-192.png" width="64" height="64" alt="yemakıl Bilgi Bankası" style="border-radius:14px"><span>Bilgi Bankası</span><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;text-decoration:none;color:inherit">▲ YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v299</span></h1>
 <div id="liste-view">
 <p class="s">Yem hammaddeleri rehberi: her hammaddenin ne olduğu, hangi hayvana ne kadar verileceği, nelere dikkat edileceği ve besin değeri — kaynaklı ve Türkçe. İnternetsiz çalışır. Bir hammaddeye dokunun.</p>
 <div class="srb">
@@ -92,7 +112,7 @@ footer{color:var(--mu);font-size:12px;text-align:center;margin-top:20px}
 <div id="kart" hidden></div>
 <footer>YemAkıl — Bilgi Bankası. Besin değerleri YemAkıl yem kütüphanesinden gelir; her değer tipik ortalamadır, ürüne göre değişir. Karar desteğidir, uzmanla doğrulayın.</footer>
 </main>
-<script src="bilgi-veri.js?v=298"></script>
-<script src="bilgi.js?v=298"></script>
+<script src="bilgi-veri.js?v=299"></script>
+<script src="bilgi.js?v=299"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body></html>

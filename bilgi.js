@@ -24,11 +24,13 @@ var BESROWS=[["dm","Kuru madde","%"],["me","Enerji (ME)","Mcal/kg KM"],["cp","Ha
 
 /* her yem için aranabilir metin */
 var ADLAR=Object.keys(B);
-ADLAR.forEach(function(ad){var o=B[ad];var parts=[ad,o.ozet,o.gorev,o.eksiklik,o.isleme,o.saklama,o.turkiye,o.neZaman,ROLAD[o.rol]||o.rol];
+ADLAR.forEach(function(ad){var o=B[ad];var parts=[ad,o.ozet,o.gorev,o.eksiklik,o.isleme,o.saklama,o.turkiye,o.neZaman,o.sindirim,o.ekonomi,ROLAD[o.rol]||o.rol];
   if(o.kullan)["sut","besi","buzagi","koyun"].forEach(function(k){parts.push(o.kullan[k])});
   if(o.oran)["sut","besi","buzagi","koyun","genel"].forEach(function(k){parts.push(o.oran[k])});
   (o.artilar||[]).forEach(function(x){parts.push(x)});(o.eksiler||[]).forEach(function(x){parts.push(x)});
   if(o.kalite)["cesit","derece","ayirt","tagsis"].forEach(function(k){parts.push(o.kalite[k])});
+  if(o.saha){(o.saha.ipucu||[]).forEach(function(x){parts.push(x)});(o.saha.hata||[]).forEach(function(x){parts.push(x)});parts.push(o.saha.gecis);}
+  (o.zarar||[]).forEach(function(z){parts.push(z.b,z.m)});
   (o.birlikte||[]).forEach(function(bl){parts.push(bl.yem,bl.neden)});
   (o.dikkat||[]).forEach(function(d){parts.push(d.b,d.m)});
   (o.kaynaklar||[]).forEach(function(k){parts.push(k)});
@@ -142,9 +144,39 @@ function kaliteBlok(o){
   if(!h)return "";
   return '<div class="sec"><h2>🔎 Kalite ve çeşit</h2>'+h+'</div>';
 }
+/* V299: sindirim & işkembe mekanizması */
+function sindirimBlok(o){
+  if(!o.sindirim)return "";
+  return '<div class="sec"><h2>🔬 Sindirim ve işkembede ne olur</h2><div>'+esc(o.sindirim)+'</div></div>';
+}
+/* V299: zarar, zehir ve anti-besin faktörleri (derin; dikkat'ten ayrı, faktör faktör) */
+function zararBlok(o){
+  if(!o.zarar||!o.zarar.length)return "";
+  var h="";o.zarar.forEach(function(z){
+    var dl="";if(z.h&&HMAP[z.h])dl='<a class="dlnk" href="saglik.html#ara=h:'+esc(HMAP[z.h])+'">→ Sağlık: ilgili hastalık</a>';
+    h+='<div class="zr"><span class="b">'+esc(z.b)+'</span><div class="m">'+esc(z.m)+'</div>'+(z.k?'<div class="k">Kaynak: '+esc(z.k)+'</div>':'')+dl+'</div>';
+  });
+  return '<div class="sec"><h2>☠ Zarar, zehir ve anti-besin faktörleri</h2>'+h+'</div>';
+}
+/* V299: saha bilgisi — ipuçları, sık hatalar, geçiş/alıştırma */
+function sahaBlok(o){
+  var s=o.saha;if(!s)return "";
+  var ip=(s.ipucu||[]),ht=(s.hata||[]);
+  if(!ip.length&&!ht.length&&!s.gecis)return "";
+  var h="";
+  if(ip.length)h+='<div class="shK ipucu"><div class="shB">💡 Pratik ipuçları</div><ul>'+ip.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+  if(ht.length)h+='<div class="shK hata"><div class="shB">⛔ Sık yapılan hatalar</div><ul>'+ht.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+  if(s.gecis)h+='<div class="nz"><b>Alıştırma / geçiş süresi:</b> '+esc(s.gecis)+'</div>';
+  return '<div class="sec"><h2>🧑‍🌾 Saha bilgisi — ipuçları ve sık hatalar</h2>'+h+'</div>';
+}
+/* V299: ekonomi ve alternatifler */
+function ekonomiBlok(o){
+  if(!o.ekonomi)return "";
+  return '<div class="sec"><h2>💰 Ekonomi ve alternatifler</h2><div>'+esc(o.ekonomi)+'</div></div>';
+}
 function renderKart(ad){
   var o=B[ad];if(!o){location.hash="";return;}
-  var h='<button class="kbak" id="kbak">← Listeye dön</button>';
+  var h='<div class="kbar"><button class="kbak" id="kbak">← Listeye dön</button><button class="ksh" id="ksh" type="button">📤 Paylaş</button></div>';
   h+='<div class="kh">'+esc(ad)+' <span class="bd '+(ROLCLS[o.rol]||"")+'">'+esc(rolKisa(o.rol))+'</span></div>';
   if(o.ozet)h+='<p class="kozet">'+esc(o.ozet)+'</p>';
   h+=ozetKartBlok(o);
@@ -153,10 +185,14 @@ function renderKart(ad){
   if(o.eksiklik)h+='<div class="sec"><h2>Eksikliğinde ne olur</h2><div>'+esc(o.eksiklik)+'</div></div>';
   h+=kullanBlok(o);
   h+=oranBlok(o);
+  h+=sindirimBlok(o);
   h+=birlikteBlok(o);
   h+=islemeBlok(o);
+  h+=sahaBlok(o);
   h+=kaliteBlok(o);
+  h+=zararBlok(o);
   h+=dikkatBlok(o);
+  h+=ekonomiBlok(o);
   if(o.saklama)h+='<div class="sec"><h2>Saklama ve kalite</h2><div>'+esc(o.saklama)+'</div></div>';
   if(o.turkiye){var fl=o.fiyat?'<a class="lnk" href="fiyat.html" style="margin-top:9px">Fiyatlar\'da gör →</a>':'';
     h+='<div class="sec"><h2>Türkiye\'de</h2><div>'+esc(o.turkiye)+'</div>'+fl+'</div>';}
@@ -170,7 +206,30 @@ function renderKart(ad){
   }
   var k=$("kart");k.innerHTML=h;
   $("kbak").onclick=function(){location.hash="";};
+  var sb=$("ksh");if(sb)sb.onclick=function(){sharePane(ad,o);};
   try{window.scrollTo(0,0);}catch(e){}
+}
+/* V299: Paylaş — önce telefonun kendi paylaş menüsü (WhatsApp/mesaj), yoksa panoya kopyala */
+function sharePane(ad,o){
+  var url=location.origin+location.pathname+"#yem="+encodeURIComponent(ad);
+  var oz=(o.ozet||"").split(". ")[0];
+  var txt=ad+" — "+oz+"\n\nYemAkıl Bilgi Bankası";
+  try{
+    if(navigator.share){navigator.share({title:"YemAkıl · "+ad,text:txt,url:url}).catch(function(){});return;}
+  }catch(e){}
+  var full=txt+"\n"+url;
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(full).then(function(){toast("Panoya kopyalandı — yapıştırıp paylaşın");},function(){window.prompt("Kopyalayıp paylaşın:",full);});
+      return;
+    }
+  }catch(e){}
+  window.prompt("Kopyalayıp paylaşın:",full);
+}
+function toast(msg){
+  var t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);
+  setTimeout(function(){t.classList.add("show");},10);
+  setTimeout(function(){t.classList.remove("show");setTimeout(function(){try{t.remove();}catch(e){}},300);},2300);
 }
 
 /* ---- Yönlendirme ---- */
