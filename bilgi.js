@@ -139,6 +139,13 @@ function oranBlok(o){
   if(!h)return "";
   return '<div class="sec"><h2>📊 Rasyona ne kadar katılır</h2><div class="kuse">'+h+'</div></div>';
 }
+function gunlukBlok(o){
+  if(!o.gunluk)return "";
+  var ks=[["sut","Süt"],["besi","Besi"],["buzagi","Buzağı"],["koyun","Koyun"]];
+  var h="";ks.forEach(function(k){var v=o.gunluk[k[0]];if(!v)return;h+='<div><b>'+k[1]+':</b> '+esc(v)+'</div>';});
+  if(!h)return "";
+  return '<div class="sec" id="gunlukSec"><h2>⚖️ Günde ne kadar verilir</h2><div class="kuse">'+h+'</div><p class="gnot">Örnek hayvanlar için yaklaşık miktarlardır: günde 25–30 litre süt veren 600–650 kg inek, 350–450 kg besi danası, sütten kesilmiş 100–150 kg buzağı, 60–70 kg koyun. Hayvanınız daha büyük ya da daha verimliyse miktar artar, küçükse azalır; kesin miktarı Rasyon programında hesaplayın.</p></div>';
+}
 /* V297: kalite ve çeşit rehberi */
 function kaliteBlok(o){
   if(!o.kalite)return "";
@@ -188,6 +195,7 @@ function renderKart(ad){
   if(o.eksiklik)h+='<div class="sec"><h2>Eksikliğinde ne olur</h2><div>'+esc(o.eksiklik)+'</div></div>';
   h+=kullanBlok(o);
   h+=oranBlok(o);
+  h+=gunlukBlok(o);
   h+=sindirimBlok(o);
   h+=birlikteBlok(o);
   h+=islemeBlok(o);

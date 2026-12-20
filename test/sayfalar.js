@@ -1149,7 +1149,7 @@ if(path.basename(FILE)==='yemakil.html'){
    var o={say:adlar.length,yemSay:0,besinTam:0,besinKart:0,vmkSay:0,gorevTam:0,kaynakTam:0,rasyon:0,hastalik:0,fiyat:0,roller:{},
      oranN:0,aeN:0,nzN:0,klN:0,ekBesinN:0,
      sinN:0,zararN:0,sahaN:0,ekoN:0,zararHlink:0,
-     aralikN:0,aralikKapsar:0,aralikToplam:0,sinKayma:0};
+     aralikN:0,aralikKapsar:0,aralikToplam:0,sinKayma:0,gunN:0,gunEksik:0,gunIlac:0};
    adlar.forEach(function(ad){
     var e=B[ad];o.roller[e.rol]=(o.roller[e.rol]||0)+1;
     var yemRol=YEMROL.indexOf(e.rol)>=0;
@@ -1174,6 +1174,9 @@ if(path.basename(FILE)==='yemakil.html'){
      for(var ak in e.besin.aralik){var rg=e.besin.aralik[ak],mv=e.besin[ak];
       if(!Array.isArray(rg)||rg.length!==2)continue;o.aralikToplam++;
       if(mv!=null&&mv>=Math.min(rg[0],rg[1])-1e-6&&mv<=Math.max(rg[0],rg[1])+1e-6)o.aralikKapsar++;}}
+    // V302: hayvan başına günlük miktar — dört hayvan da dolu; iyonoforda sayı (ilaç dozu) yok
+    if(e.gunluk){o.gunN++;['sut','besi','buzagi','koyun'].forEach(function(gk){if(!e.gunluk[gk]||e.gunluk[gk].length<4)o.gunEksik++;});
+     if(/iyonofor|monensin/i.test(ad)&&/[0-9]/.test(JSON.stringify(e.gunluk)))o.gunIlac++;}
     // V300: sindirim mekanizmaya odaklı olmalı — besleme-stratejisi kayması olmamalı
     if(e.sindirim&&/rasyonun %|kesif yemin %|severek yer|iyi bir protein kayna/i.test(e.sindirim))o.sinKayma++;
     var html=window.bilgiKart(ad);
@@ -1193,7 +1196,7 @@ if(path.basename(FILE)==='yemakil.html'){
    if(B['Mısır']){var hm=window.bilgiKart('Mısır');
     o.misir={ozk:/güçlü\/zayıf/.test(hm),oran:/Rasyona ne kadar katılır/.test(hm),kalite:/Kalite ve çeşit/.test(hm),nisasta:/Nişasta/.test(hm),bypass:/Bypass protein/.test(hm),
      sindirim:/Sindirim ve işkembede/.test(hm),zarar:/Zarar, zehir/.test(hm),saha:/Saha bilgisi/.test(hm),ekonomi:/Ekonomi ve alternatif/.test(hm),paylas:/Paylaş/.test(hm),
-     aralik:/class="rng">\([0-9]/.test(hm)};}
+     aralik:/class="rng">\([0-9]/.test(hm),gunluk:/Günde ne kadar verilir/.test(hm)&&/id="gunlukSec"/.test(hm)};}
    window.bilgiAra('');o.listeDolu=document.querySelectorAll('#liste .it').length;
    return o;});
   ok('Bilgi Bankası (V296): çevrimdışı bilgi bankası (window.BILGI.yem) ≥60 kart; yem + vitamin/mineral/katkı birlikte; her kartta kaynak var',a.say>=60&&a.vmkSay>0&&a.kaynakTam===a.say,JSON.stringify({say:a.say,yemSay:a.yemSay,vmkSay:a.vmkSay,kaynakTam:a.kaynakTam,roller:a.roller}));
@@ -1213,6 +1216,8 @@ if(path.basename(FILE)==='yemakil.html'){
   // V300: besin değişim aralığı + sindirim mekanizma odağı
   ok('Bilgi Bankası (V300): besin değerleri değişim aralığıyla (tipik + min–max) gösteriliyor; her aralık tipik değeri içine alıyor',a.aralikN>=55&&a.aralikToplam>0&&a.aralikKapsar===a.aralikToplam,JSON.stringify({aralikN:a.aralikN,toplam:a.aralikToplam,kapsar:a.aralikKapsar}));
   ok('Bilgi Bankası (V300): örnek kart (Mısır) besin tablosunda "(min–max)" aralığı render ediliyor',a.misir&&a.misir.aralik,JSON.stringify({aralik:a.misir&&a.misir.aralik}));
+  ok('Bilgi Bankası (V302): her kartta hayvan başına günlük miktar (süt/besi/buzağı/koyun dolu); iyonofor kartında sayı (ilaç dozu) yok',a.gunN>=100&&a.gunEksik===0&&a.gunIlac===0,JSON.stringify({n:a.gunN,eksik:a.gunEksik,ilac:a.gunIlac}));
+  ok('Bilgi Bankası (V302): örnek kart (Mısır) "Günde ne kadar verilir" bölümünü gösteriyor',a.misir&&a.misir.gunluk,JSON.stringify({g:a.misir&&a.misir.gunluk}));
   ok('Bilgi Bankası (V300): "sindirim" bölümü sindirim mekanizmasına odaklı — besleme-stratejisi kayması (rasyon %, "severek yer" vb.) yok',a.sinKayma===0,JSON.stringify({kayma:a.sinKayma}));
  }
  ok('390 px taşma yok',await E(()=>document.documentElement.scrollWidth)<=390);
