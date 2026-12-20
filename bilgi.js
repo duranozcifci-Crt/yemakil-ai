@@ -20,12 +20,15 @@ function rolKisa(r){return {enerji:"Enerji",protein:"Protein",kaba:"Kaba yem",si
 var HMAP={asidoz:"22",sara:"23",aflatoksin:"68",mikotoksin:"68",kuf:"68",nitrat:"67",ure:"66",timpani:"25",sisme:"25",idraryolu:"27",idrartasi:"27",pem:"28",tetani:"44"};
 
 /* besin satır tanımları */
-var BESROWS=[["dm","Kuru madde","%"],["me","Enerji (ME)","Mcal/kg KM"],["cp","Ham protein","% KM"],["ndf","NDF (lif)","% KM"],["adf","ADF","% KM"],["ca","Kalsiyum","% KM"],["ph","Fosfor","% KM"]];
+var BESROWS=[["dm","Kuru madde","%"],["me","Enerji (ME)","Mcal/kg KM"],["cp","Ham protein","% KM"],["nisasta","Nişasta","% KM"],["seker","Şeker","% KM"],["yag","Ham yağ","% KM"],["bypass","Bypass protein (RUP)","% HP"],["lizin","Lizin","% HP"],["metiyonin","Metiyonin","% HP"],["ndf","NDF (lif)","% KM"],["adf","ADF","% KM"],["ca","Kalsiyum","% KM"],["ph","Fosfor","% KM"]];
 
 /* her yem için aranabilir metin */
 var ADLAR=Object.keys(B);
-ADLAR.forEach(function(ad){var o=B[ad];var parts=[ad,o.ozet,o.gorev,o.eksiklik,o.isleme,o.saklama,o.turkiye,ROLAD[o.rol]||o.rol];
+ADLAR.forEach(function(ad){var o=B[ad];var parts=[ad,o.ozet,o.gorev,o.eksiklik,o.isleme,o.saklama,o.turkiye,o.neZaman,ROLAD[o.rol]||o.rol];
   if(o.kullan)["sut","besi","buzagi","koyun"].forEach(function(k){parts.push(o.kullan[k])});
+  if(o.oran)["sut","besi","buzagi","koyun","genel"].forEach(function(k){parts.push(o.oran[k])});
+  (o.artilar||[]).forEach(function(x){parts.push(x)});(o.eksiler||[]).forEach(function(x){parts.push(x)});
+  if(o.kalite)["cesit","derece","ayirt","tagsis"].forEach(function(k){parts.push(o.kalite[k])});
   (o.birlikte||[]).forEach(function(bl){parts.push(bl.yem,bl.neden)});
   (o.dikkat||[]).forEach(function(d){parts.push(d.b,d.m)});
   (o.kaynaklar||[]).forEach(function(k){parts.push(k)});
@@ -81,7 +84,7 @@ function renderChips(){
 /* ---- Kart (detay) görünümü ---- */
 function besinTablo(o){
   if(!o.besin)return "";
-  var rows="";BESROWS.forEach(function(r){var v=o.besin[r[0]];if(v==null||v==="")return;
+  var rows="";BESROWS.forEach(function(r){var v=o.besin[r[0]];if(v==null||v===""||v===0)return;
     rows+='<tr><td>'+esc(r[1])+'</td><td>'+esc(v)+'<span class="u">'+esc(r[2])+'</span></td></tr>';});
   if(!rows)return "";
   return '<div class="sec"><h2>Besin değeri</h2><table class="bt"><tbody>'+rows+'</tbody></table><p class="note">Tipik ortalama değerlerdir; ürüne, hasada ve işleme göre değişir.</p></div>';
@@ -112,17 +115,47 @@ function dikkatBlok(o){
   });
   return '<div class="sec"><h2>⚠ Nelere dikkat</h2>'+h+'</div>';
 }
+/* V297: güçlü/zayıf/ne zaman tercih — hızlı karar özeti */
+function ozetKartBlok(o){
+  var ar=(o.artilar||[]),ek=(o.eksiler||[]);
+  if(!ar.length&&!ek.length&&!o.neZaman)return "";
+  var h='<div class="ae">';
+  if(ar.length)h+='<div class="aeK arti"><div class="aeB">👍 Güçlü yanları</div><ul>'+ar.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+  if(ek.length)h+='<div class="aeK eksi"><div class="aeB">👎 Zayıf yanları</div><ul>'+ek.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+  h+='</div>';
+  if(o.neZaman)h+='<div class="nz"><b>Ne zaman tercih edilir:</b> '+esc(o.neZaman)+'</div>';
+  return '<div class="sec ozk"><h2>Özet — güçlü/zayıf yanları</h2>'+h+'</div>';
+}
+/* V297: rasyona ne kadar katılır (tür bazlı; Feedipedia/NASEM kaynaklı metin) */
+function oranBlok(o){
+  if(!o.oran)return "";
+  var ks=[["sut","Süt"],["besi","Besi"],["buzagi","Buzağı"],["koyun","Koyun"],["genel","Genel"]];
+  var h="";ks.forEach(function(k){var v=o.oran[k[0]];if(!v)return;h+='<div><b>'+k[1]+':</b> '+esc(v)+'</div>';});
+  if(!h)return "";
+  return '<div class="sec"><h2>📊 Rasyona ne kadar katılır</h2><div class="kuse">'+h+'</div></div>';
+}
+/* V297: kalite ve çeşit rehberi */
+function kaliteBlok(o){
+  if(!o.kalite)return "";
+  var q=o.kalite,ks=[["cesit","Çeşitleri"],["derece","Kalite dereceleri"],["ayirt","İyi/kötü nasıl ayırt edilir"],["tagsis","Hile/tağşiş uyarısı"]];
+  var h="";ks.forEach(function(k){var v=q[k[0]];if(!v)return;h+='<div class="kl"><span class="b">'+esc(k[1])+'</span><div class="m">'+esc(v)+'</div></div>';});
+  if(!h)return "";
+  return '<div class="sec"><h2>🔎 Kalite ve çeşit</h2>'+h+'</div>';
+}
 function renderKart(ad){
   var o=B[ad];if(!o){location.hash="";return;}
   var h='<button class="kbak" id="kbak">← Listeye dön</button>';
   h+='<div class="kh">'+esc(ad)+' <span class="bd '+(ROLCLS[o.rol]||"")+'">'+esc(rolKisa(o.rol))+'</span></div>';
   if(o.ozet)h+='<p class="kozet">'+esc(o.ozet)+'</p>';
+  h+=ozetKartBlok(o);
   h+=besinTablo(o);
   if(o.gorev)h+='<div class="sec"><h2>Görevi — ne işe yarar</h2><div>'+esc(o.gorev)+'</div></div>';
   if(o.eksiklik)h+='<div class="sec"><h2>Eksikliğinde ne olur</h2><div>'+esc(o.eksiklik)+'</div></div>';
   h+=kullanBlok(o);
+  h+=oranBlok(o);
   h+=birlikteBlok(o);
   h+=islemeBlok(o);
+  h+=kaliteBlok(o);
   h+=dikkatBlok(o);
   if(o.saklama)h+='<div class="sec"><h2>Saklama ve kalite</h2><div>'+esc(o.saklama)+'</div></div>';
   if(o.turkiye){var fl=o.fiyat?'<a class="lnk" href="fiyat.html" style="margin-top:9px">Fiyatlar\'da gör →</a>':'';
