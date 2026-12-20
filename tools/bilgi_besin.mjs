@@ -94,7 +94,7 @@ const EK_ALAN = ['nisasta', 'seker', 'yag', 'bypass', 'lizin', 'metiyonin'];
     yem[e.ad] = {
       ref: ref, rol: e.rol, ozet: e.ozet,
       gorev: e.gorev || '', eksiklik: e.eksiklik || '',
-      kullan: e.kullan || null, oran: e.oran || null,
+      kullan: e.kullan || null, oran: e.oran || null, gunluk: e.gunluk || null,
       birlikte: e.birlikte || [], isleme: e.isleme || '',
       artilar: e.artilar || [], eksiler: e.eksiler || [], neZaman: e.neZaman || '',
       kalite: e.kalite || null,
@@ -105,7 +105,7 @@ const EK_ALAN = ['nisasta', 'seker', 'yag', 'bypass', 'lizin', 'metiyonin'];
   }
 
   const bugun = new Date().toISOString().slice(0, 10);
-  const out = 'window.BILGI=' + JSON.stringify({ v: 300, uretim: bugun, say: Object.keys(yem).length, yem }) + ';\n';
+  const out = 'window.BILGI=' + JSON.stringify({ v: 302, uretim: bugun, say: Object.keys(yem).length, yem }) + ';\n';
   fs.writeFileSync(path.join(ROOT, 'bilgi-veri.js'), out);
   console.log('bilgi-veri.js yazıldı:', Object.keys(yem).length, 'hammadde');
   if (eksik.length) { console.log('UYARI — kütüphanede ref bulunamadı (besin boş):'); eksik.forEach(x => console.log('  -', x)); }
