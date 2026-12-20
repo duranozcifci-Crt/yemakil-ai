@@ -1148,7 +1148,8 @@ if(path.basename(FILE)==='yemakil.html'){
    var YEMROL=['enerji','protein','kaba','silaj'];
    var o={say:adlar.length,yemSay:0,besinTam:0,besinKart:0,vmkSay:0,gorevTam:0,kaynakTam:0,rasyon:0,hastalik:0,fiyat:0,roller:{},
      oranN:0,aeN:0,nzN:0,klN:0,ekBesinN:0,
-     sinN:0,zararN:0,sahaN:0,ekoN:0,zararHlink:0};
+     sinN:0,zararN:0,sahaN:0,ekoN:0,zararHlink:0,
+     aralikN:0,aralikKapsar:0,aralikToplam:0,sinKayma:0};
    adlar.forEach(function(ad){
     var e=B[ad];o.roller[e.rol]=(o.roller[e.rol]||0)+1;
     var yemRol=YEMROL.indexOf(e.rol)>=0;
@@ -1168,6 +1169,13 @@ if(path.basename(FILE)==='yemakil.html'){
     if(e.saha&&((e.saha.ipucu&&e.saha.ipucu.length)||(e.saha.hata&&e.saha.hata.length)))o.sahaN++;
     if(e.ekonomi&&e.ekonomi.length>40)o.ekoN++;
     if(e.zarar&&e.zarar.some(function(z){return z.h;}))o.zararHlink++;
+    // V300: besin değişim aralığı — her aralık tipik (merkez) değeri içine almalı
+    if(e.besin&&e.besin.aralik&&Object.keys(e.besin.aralik).length){o.aralikN++;
+     for(var ak in e.besin.aralik){var rg=e.besin.aralik[ak],mv=e.besin[ak];
+      if(!Array.isArray(rg)||rg.length!==2)continue;o.aralikToplam++;
+      if(mv!=null&&mv>=Math.min(rg[0],rg[1])-1e-6&&mv<=Math.max(rg[0],rg[1])+1e-6)o.aralikKapsar++;}}
+    // V300: sindirim mekanizmaya odaklı olmalı — besleme-stratejisi kayması olmamalı
+    if(e.sindirim&&/rasyonun %|kesif yemin %|severek yer|iyi bir protein kayna/i.test(e.sindirim))o.sinKayma++;
     var html=window.bilgiKart(ad);
     if(/index\.html#ara=yem:/.test(html))o.rasyon++;
     if(/saglik\.html#ara=h:/.test(html))o.hastalik++;
@@ -1184,7 +1192,8 @@ if(path.basename(FILE)==='yemakil.html'){
    // V297: gold Mısır kartında yeni bölümler + genişletilmiş besin render
    if(B['Mısır']){var hm=window.bilgiKart('Mısır');
     o.misir={ozk:/güçlü\/zayıf/.test(hm),oran:/Rasyona ne kadar katılır/.test(hm),kalite:/Kalite ve çeşit/.test(hm),nisasta:/Nişasta/.test(hm),bypass:/Bypass protein/.test(hm),
-     sindirim:/Sindirim ve işkembede/.test(hm),zarar:/Zarar, zehir/.test(hm),saha:/Saha bilgisi/.test(hm),ekonomi:/Ekonomi ve alternatif/.test(hm),paylas:/Paylaş/.test(hm)};}
+     sindirim:/Sindirim ve işkembede/.test(hm),zarar:/Zarar, zehir/.test(hm),saha:/Saha bilgisi/.test(hm),ekonomi:/Ekonomi ve alternatif/.test(hm),paylas:/Paylaş/.test(hm),
+     aralik:/class="rng">\([0-9]/.test(hm)};}
    window.bilgiAra('');o.listeDolu=document.querySelectorAll('#liste .it').length;
    return o;});
   ok('Bilgi Bankası (V296): çevrimdışı bilgi bankası (window.BILGI.yem) ≥60 kart; yem + vitamin/mineral/katkı birlikte; her kartta kaynak var',a.say>=60&&a.vmkSay>0&&a.kaynakTam===a.say,JSON.stringify({say:a.say,yemSay:a.yemSay,vmkSay:a.vmkSay,kaynakTam:a.kaynakTam,roller:a.roller}));
@@ -1201,6 +1210,10 @@ if(path.basename(FILE)==='yemakil.html'){
   ok('Bilgi Bankası (V299): her kartta dört derin bölüm — "Sindirim ve işkembede ne olur", "Zarar/zehir ve anti-besin", "Saha bilgisi" ve "Ekonomi ve alternatifler"',a.sinN>=100&&a.zararN>=100&&a.sahaN>=100&&a.ekoN>=100,JSON.stringify({say:a.say,sindirim:a.sinN,zarar:a.zararN,saha:a.sahaN,ekonomi:a.ekoN}));
   ok('Bilgi Bankası (V299): zarar/zehir maddelerinde ilgili hastalığa (saglik.html#ara=h:…) bağlantı veren kartlar var',a.zararHlink>=20,JSON.stringify({zararHlink:a.zararHlink}));
   ok('Bilgi Bankası (V299): örnek kart (Mısır) dört derin bölümü de gösteriyor ve "Paylaş" düğmesi var',a.misir&&a.misir.sindirim&&a.misir.zarar&&a.misir.saha&&a.misir.ekonomi&&a.misir.paylas,JSON.stringify(a.misir));
+  // V300: besin değişim aralığı + sindirim mekanizma odağı
+  ok('Bilgi Bankası (V300): besin değerleri değişim aralığıyla (tipik + min–max) gösteriliyor; her aralık tipik değeri içine alıyor',a.aralikN>=55&&a.aralikToplam>0&&a.aralikKapsar===a.aralikToplam,JSON.stringify({aralikN:a.aralikN,toplam:a.aralikToplam,kapsar:a.aralikKapsar}));
+  ok('Bilgi Bankası (V300): örnek kart (Mısır) besin tablosunda "(min–max)" aralığı render ediliyor',a.misir&&a.misir.aralik,JSON.stringify({aralik:a.misir&&a.misir.aralik}));
+  ok('Bilgi Bankası (V300): "sindirim" bölümü sindirim mekanizmasına odaklı — besleme-stratejisi kayması (rasyon %, "severek yer" vb.) yok',a.sinKayma===0,JSON.stringify({kayma:a.sinKayma}));
  }
  ok('390 px taşma yok',await E(()=>document.documentElement.scrollWidth)<=390);
  ok('Tarayıcı JS hatası yok',!errs.length,errs.slice(0,3).join(' | '));

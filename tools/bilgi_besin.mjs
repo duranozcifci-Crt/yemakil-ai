@@ -21,6 +21,17 @@ const EK_ALAN = ['nisasta', 'seker', 'yag', 'bypass', 'lizin', 'metiyonin'];
   const icerik = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'bilgi_icerik.json'), 'utf8'));
   const list = Array.isArray(icerik) ? icerik : (icerik.feeds || []);
 
+  // V300: besin değişim aralıkları (kaynaklı, workflow'la üretildi) — varsa yüklenir.
+  // Biçim: [{ad, aralik:{<alan>:[min,max], ...}}, ...] ; ada göre eşleşir.
+  const aralikMap = {};
+  try {
+    const af = path.join(ROOT, 'tools', 'bilgi_aralik.json');
+    if (fs.existsSync(af)) {
+      const arr = JSON.parse(fs.readFileSync(af, 'utf8'));
+      (Array.isArray(arr) ? arr : (arr.kartlar || [])).forEach(x => { if (x && x.ad && x.aralik) aralikMap[x.ad] = x.aralik; });
+    }
+  } catch (e) { console.log('UYARI — bilgi_aralik.json okunamadı:', e.message); }
+
   // 1) Kütüphaneden besin değerleri
   const b = await chromium.launch();
   const p = await b.newPage();
@@ -61,6 +72,24 @@ const EK_ALAN = ['nisasta', 'seker', 'yag', 'bypass', 'lizin', 'metiyonin'];
       // Genişletilmiş besin yalnız YEM rollerinde anlamlıdır (mineral/vitamin/katkıda gösterilmez);
       // yalnız >0 olanları yaz.
       if (yemRol) EK_ALAN.forEach(k => { if (L[k] != null && L[k] > 0) besin[k] = Math.round(L[k] * 10) / 10; });
+      // V300: değişim aralığı — yalnız besinde dolu olan alanlar için; tipik (merkez) değeri
+      // mutlaka içine alacak biçimde kırpılır (güvenlik), min<max olmalı.
+      const ar = aralikMap[e.ad];
+      if (ar) {
+        const aralik = {};
+        Object.keys(besin).forEach(k => {
+          const v = besin[k];
+          const rg = ar[k];
+          if (v == null || v === 0) return;
+          if (!Array.isArray(rg) || rg.length !== 2 || rg[0] == null || rg[1] == null) return;
+          let lo = Math.min(rg[0], rg[1]), hi = Math.max(rg[0], rg[1]);
+          lo = Math.min(lo, v); hi = Math.max(hi, v); // merkez değeri daima içine al
+          if (lo === hi) return; // tek nokta → aralık gösterme
+          const dec = (k === 'ca' || k === 'ph') ? 100 : (k === 'me') ? 100 : 10;
+          aralik[k] = [Math.round(lo * dec) / dec, Math.round(hi * dec) / dec];
+        });
+        if (Object.keys(aralik).length) besin.aralik = aralik;
+      }
     }
     yem[e.ad] = {
       ref: ref, rol: e.rol, ozet: e.ozet,
@@ -76,7 +105,7 @@ const EK_ALAN = ['nisasta', 'seker', 'yag', 'bypass', 'lizin', 'metiyonin'];
   }
 
   const bugun = new Date().toISOString().slice(0, 10);
-  const out = 'window.BILGI=' + JSON.stringify({ v: 299, uretim: bugun, say: Object.keys(yem).length, yem }) + ';\n';
+  const out = 'window.BILGI=' + JSON.stringify({ v: 300, uretim: bugun, say: Object.keys(yem).length, yem }) + ';\n';
   fs.writeFileSync(path.join(ROOT, 'bilgi-veri.js'), out);
   console.log('bilgi-veri.js yazıldı:', Object.keys(yem).length, 'hammadde');
   if (eksik.length) { console.log('UYARI — kütüphanede ref bulunamadı (besin boş):'); eksik.forEach(x => console.log('  -', x)); }

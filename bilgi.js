@@ -86,10 +86,13 @@ function renderChips(){
 /* ---- Kart (detay) görünümü ---- */
 function besinTablo(o){
   if(!o.besin)return "";
+  var ar=o.besin.aralik||{};
   var rows="";BESROWS.forEach(function(r){var v=o.besin[r[0]];if(v==null||v===""||v===0)return;
-    rows+='<tr><td>'+esc(r[1])+'</td><td>'+esc(v)+'<span class="u">'+esc(r[2])+'</span></td></tr>';});
+    var rg=ar[r[0]],rgh="";
+    if(rg&&rg.length===2&&rg[0]!=null&&rg[1]!=null&&rg[0]!==rg[1])rgh=' <span class="rng">('+esc(rg[0])+'–'+esc(rg[1])+')</span>';
+    rows+='<tr><td>'+esc(r[1])+'</td><td>'+esc(v)+rgh+'<span class="u">'+esc(r[2])+'</span></td></tr>';});
   if(!rows)return "";
-  return '<div class="sec"><h2>Besin değeri</h2><table class="bt"><tbody>'+rows+'</tbody></table><p class="note">Tipik ortalama değerlerdir; ürüne, hasada ve işleme göre değişir.</p></div>';
+  return '<div class="sec"><h2>Besin değeri</h2><table class="bt"><tbody>'+rows+'</tbody></table><p class="note">Ortadaki koyu değer tipik ortalamadır (Rasyon hesabında bu kullanılır); parantezdeki aralık ürüne, çeşide, hasada ve işlemeye göre tipik değişim aralığıdır.</p></div>';
 }
 function kullanBlok(o){
   if(!o.kullan)return "";
