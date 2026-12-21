@@ -770,6 +770,13 @@ if(path.basename(FILE)==='yemakil.html'){
     /* 4) çok borsa: Mısır'da 14 borsa → 6 + "8 borsa daha"; 8 ve altı satırda düğme yok; düğmeye basınca tümü */
     var tb=Q('[data-tum]');o.tum=[tb.map(x=>x.dataset.tum+':'+x.textContent.trim()).join('|'),Q('table.oz')[0].rows[1].querySelectorAll('b.nw').length];tb[0].click();o.tum.push(Q('table.oz')[0].rows[1].querySelectorAll('b.nw').length,Q('[data-tum]')[0].textContent.trim());
     Q('[data-tum]').forEach(x=>{window._fpTum[x.dataset.tum]=1});fpRender();o.hamOz=oz();window._fpTum={};
+    /* V303: özet tablo satırını sağa-sola kaydırınca Özet · Tablo ve geçmiş · Grafik (kullanıcı isteği 21.12.2026) */
+    fpRender();var swT=Q('table.oz')[0],swS=[].slice.call(swT.rows,1),sw0=Q('.sw[data-sw]');o.swN=[swS.length,swS.every(function(r){return !!r.querySelector('.sw')}),sw0.length,Q('svg[role=img]').length];
+    var swE=document.querySelector('.sw[data-sw="yi0"]'),sww=swE.clientWidth;o.swBos=[swE.querySelector('[data-p="1"]').innerHTML==='',swE.querySelector('[data-p="2"]').innerHTML==='',swE.offsetHeight];
+    swE.scrollLeft=sww;swE.dispatchEvent(new Event('scroll'));await W(350);o.swP1=[window._fpSw.yi0,!!swE.querySelector('[data-p="1"] table.c td.pc'),[].map.call(document.querySelectorAll('.swb[data-swb="yi0"]'),function(bb){return bb.getAttribute('aria-pressed')}).join(),/Mısır/.test(swE.querySelector('[data-p="1"] .swh').textContent)];
+    fpSwGit('yi0',2);await W(700);o.swP2=[window._fpSw.yi0,!!swE.querySelector('[data-p="2"] svg[role=img]')];
+    fpGun(30);await W(300);swE=document.querySelector('.sw[data-sw="yi0"]');o.swGun=[window._fpSw.yi0,Math.round(swE.scrollLeft/swE.clientWidth),!!swE.querySelector('[data-p="2"] svg[role=img]')];
+    swE.scrollLeft=0;swE.dispatchEvent(new Event('scroll'));await W(400);o.swBoy=[swE.offsetHeight,swE.children[0].offsetHeight];o.swW=document.documentElement.scrollWidth;window._fpSw={};fpGun(91);fpRender();
     /* grafik: 14 borsa + 12 FOB → yalnız 12 çizgi, 12 ayrı renk; çizilmeyenler adıyla yazılır */
     window._fpAc={0:true};fpRender();var sv=Q('svg[role=img]')[0],cz=[].map.call(sv.querySelectorAll('polyline'),x=>x.getAttribute('stroke'));o.graf=[cz.length,new Set(cz).size,/çizilmeyen \d+ merkez/.test(B.innerText),fpRenkler(fpDikkat(V,[]).M[0]).filter(Boolean).length,document.documentElement.scrollWidth];window._fpAc={};
     /* 2) bölge görünümü */
@@ -809,6 +816,8 @@ if(path.basename(FILE)==='yemakil.html'){
     bg.git[0]===1&&bg.git[1]&&bg.git[2]===1&&bg.git[3]==='bolge'&&bg.git[4]>=0&&bg.git[4]<700&&bg.pay[0]==='Ege · yurt içi borsalar · TL/ton'&&bg.pay[1]>=4&&bg.pay[2]==='image/png'&&bg.pay[3]&&bg.pay[4]==='Avrupa · dünya fiyatları · USD/ton'&&bg.pay[5]===6&&bg.pay[6]&&bg.pay[7]===508&&bg.pay[8]===508&&bg.pay[9]&&bg.pay[10]===0&&bg.pay[11]==='hata',JSON.stringify({git:bg.git,pay:bg.pay}));
    ok('Çok borsa/ülke (02.12.2026): hammadde görünümünde 8\'den çok satırlı hammaddede önce 6 satır + "▼ 8 borsa daha" (basınca tümü, "▲ daha az göster"); 8 ve altında düğme yok; grafikte 12\'den çok seri olunca yalnız en güncel 12\'si 12 ayrı renkle çiziliyor, kalanı adıyla yazılıyor; bölge görünümü 390 ve 360 px\'te yana taşmıyor; JS hatası yok',
     /^yi0:▼ 8 borsa daha/.test(bg.tum[0])&&/yd0:▼ \d+ merkez daha/.test(bg.tum[0])&&bg.tum[1]===6&&bg.tum[2]===14&&bg.tum[3]==='▲ daha az göster'&&bg.sade[3]===0&&bg.graf[0]===12&&bg.graf[1]===12&&bg.graf[2]&&bg.graf[3]===12&&bg.graf[4]<=390&&bg.w390<=390&&bg.tasan===0&&b360[0]<=360&&b360[1]===0&&!e.length,JSON.stringify({tum:bg.tum,graf:bg.graf,w:[bg.w390,bg.tasan,b360],e:e.slice(0,2)}));
+   ok('V303 kaydırılan hammadde satırı (21.12.2026): yurt içi özet tablonun her satırı Özet · Tablo ve geçmiş · Grafik sayfalı; tablo ve grafik ilk kaydırmada dolar; kaydırınca sayfa damgası ve düğme güncellenir; grafik dönemi değişince grafik sayfası korunur; Özet\'e dönünce kutu kendi boyuna iner; 390 px taşma yok',
+    bg.swN[0]>=3&&bg.swN[1]&&bg.swN[2]>=bg.swN[0]&&bg.swBos[0]&&bg.swBos[1]&&bg.swP1[0]===1&&bg.swP1[1]&&bg.swP1[2]==='false,true,false'&&bg.swP1[3]&&bg.swP2[0]===2&&bg.swP2[1]&&bg.swGun[0]===2&&bg.swGun[1]===2&&bg.swGun[2]&&Math.abs(bg.swBoy[0]-bg.swBoy[1])<=2&&bg.swW<=390,JSON.stringify({swN:bg.swN,swBos:bg.swBos,swP1:bg.swP1,swP2:bg.swP2,swGun:bg.swGun,swBoy:bg.swBoy,swW:bg.swW}));
    await q.close()}
  /* ===== Sağlık programı (V238): aşı programları ve kişisel takvim, hastalık kartları, doz kayıtları ve hesaplayıcı, belirtiden bul, acil, sağlık defteri, yedek ===== */
  if(path.basename(FILE)==='saglik.html'){

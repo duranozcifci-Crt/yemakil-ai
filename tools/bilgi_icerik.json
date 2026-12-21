@@ -160,7 +160,7 @@
    "MSD Veterinary Manual (selenyum eksikliği/zehirlenmesi için)"
   ],
   "oran": {
-   "genel": "Bir ilaç dozu değil, iz mineral ihtiyacıdır; rasyona tek başına ölçülerek değil, premiks (vitamin-mineral karışımı) yoluyla ve etiket/veteriner önerisine göre katılır. Güvenli aralığı çok dardır (ihtiyaç ile zehirli miktar birbirine yakındır), bu yüzden sayısal miktar burada verilmez, fazlası asla verilmez."
+   "genel": "İlaç dozu değil, iz mineral ihtiyacıdır: rasyon kuru maddesinde yaklaşık 0,1–0,3 mg/kg. Tek başına tartılmaz, premiks (vitamin-mineral karışımı) yoluyla katılır. Yasal üst sınır AB'de tam yemde 0,5 mg/kg; ihtiyaçla zehirli miktar birbirine çok yakın, fazlası asla verilmez."
   },
   "artilar": [
    "Bağışıklık ve kas sağlığı için hayati bir iz mineraldir.",
@@ -3860,11 +3860,11 @@
   ],
   "tip": "yem",
   "oran": {
-   "sut": "Rasyonun kaba yem kısmının önemli bir bölümü olabilir; iyi protein ve lezzet sağlar.",
+   "sut": "Kaba yemin bir bölümü olabilir; iyi protein ve lezzet sağlar, ama tek kaba yem yapılmamalı, silaj ve diğer otlarla karıştırılmalı.",
    "besi": "Kaba yemin bir kısmı olarak protein katkısı için kullanılır.",
-   "buzagi": "Kaliteli, yapraklı fiğ otu büyüyen buzağılar için uygundur.",
-   "koyun": "Koyun ve kuzuların severek tükettiği değerli bir kaba yemdir.",
-   "genel": "Baklagil otu olduğundan taze/bol verildiğinde şişme (bloat) riskine dikkat edilmeli."
+   "buzagi": "Kaliteli, yapraklı fiğ otu büyüyen buzağılar için uygundur; ölçülü verilmeli.",
+   "koyun": "Koyun ve kuzuların severek tükettiği değerli bir kaba yemdir; diğer kaba yemlerle birlikte verilmeli.",
+   "genel": "Baklagil otu olduğundan taze/bol verildiğinde şişme (bloat) riskine dikkat edilmeli; tohum (bakla) bağlamış otta zehirli maddeler artar."
   },
   "artilar": [
    "Baklagil olduğundan proteini iyidir",
@@ -3927,10 +3927,10 @@
   },
   "ekonomi": "Fiğ otu proteini yüksek olduğu için pahalı soya/küspe ihtiyacını kısmen karşılar; 'kendi protein kaba yemini üret' mantığıyla değerlidir. Yoncaya iyi bir alternatiftir, ancak yonca gibi yılda çok biçim vermez (çoğunlukla tek biçim), buna karşılık kuru madde başına proteini yoncaya yakındır. Soya küspesi pahalıyken çiftlikte yetiştirilen fiğ otu rasyon maliyetini belirgin biçimde düşürür. Türkiye'de kışlık ara ürün ve nadas yerine yaygın ekilir; İç Anadolu, Doğu Anadolu ve geçit bölgelerinde boldur. Yulafla karışık ekim hem dönüm verimini hem de güvenliği (siyanürü seyreltme) artırdığından pratikte en çok tercih edilen yoldur.",
   "gunluk": {
-   "sut": "Günde yaklaşık 3–6 kg kuru ot; silaj ve diğer kaba yemlerle birlikte.",
+   "sut": "Günde yaklaşık 2–4 kg kuru ot; silaj ve diğer kaba yemlerle birlikte, tek kaba yem yapmayın; tohum bağlamış ottan kaçının.",
    "besi": "Günde yaklaşık 1–2 kg kuru ot; kaba yemin bir kısmı olarak.",
-   "buzagi": "Günde yaklaşık 0,5–1,5 kg yapraklı, küfsüz kuru ot; süt emen küçük buzağıya yalnız bir tutam.",
-   "koyun": "Günde yaklaşık 0,5–1,2 kg kuru ot; besi kuzusunda 0,3–0,6 kg."
+   "buzagi": "Günde yaklaşık 0,5–1 kg yapraklı, küfsüz kuru ot; süt emen küçük buzağıya yalnız bir tutam.",
+   "koyun": "Günde yaklaşık 0,5–1 kg kuru ot; besi kuzusunda 0,3–0,5 kg; tohum bağlamış ottan kaçının."
   }
  },
  {
@@ -5017,7 +5017,7 @@
    "MSD Veterinary Manual"
   ],
   "oran": {
-   "genel": "Sodyum ve klor veren temel bir mineraldir. Genelde rasyon kuru maddesinin kabaca %0,5'i kadar katılır; ayrıca serbest yalama taşı/tuz da bırakılabilir. Fazla tuz verilmez (Na yaklaşık %0,15 hedefiyle uyumlu)."
+   "genel": "Sodyum ve klor veren temel bir mineraldir. Genelde rasyon kuru maddesinin kabaca %0,3–0,5'i kadar katılır; ayrıca serbest yalama taşı/tuz da bırakılabilir. Sağmal inekte toplam Na yaklaşık %0,2–0,25 hedeflenir; doğuma yakın kuru inekte Na %0,1–0,15'i aşmayacak kadar azaltılır. Fazla tuz verilmez."
   },
   "artilar": [
    "Sodyum ve klor sağlar; sinir, sindirim ve su dengesi için gereklidir.",
@@ -5532,7 +5532,7 @@
    "sut": "Genellikle premiks içinde verilir; sağmalda günde yaklaşık 500 IU, kuru dönemde ~1 000 IU, doğuma son 3 haftada ~2 000 IU.",
    "besi": "Genellikle premiks içinde verilir; günlük ihtiyaç yaklaşık 150–500 IU.",
    "buzagi": "Genellikle premiks ya da buzağı yemi içinde verilir; günlük ihtiyaç yaklaşık 80–150 IU.",
-   "koyun": "Genellikle premiks içinde verilir; günlük ihtiyaç yaklaşık 50–350 IU (kaynağa göre çok değişir; gebelik sonu ve emzirmede üst uç)."
+   "koyun": "Genellikle premiks içinde verilir; günlük yaklaşık 20–350 IU (en düşük taban ~20–30 IU; kuru ot/silaj, gebelik sonu ve emzirmede üst uç)."
   }
  },
  {
@@ -10223,7 +10223,7 @@
    "sut": "Kesif yemin yaklaşık %10–20'si kadar.",
    "besi": "Kesif yemin yaklaşık %10–20'si kadar; lifi yüksek olduğundan enerjisi sınırlıdır.",
    "buzagi": "Sınırlı ve ölçülü verin.",
-   "koyun": "Kesif yemin yaklaşık %10–20'si kadar.",
+   "koyun": "Kesif yemin yaklaşık %10–20'si kadar; besi kuzusunda %10 civarında tutun, Ca:P ≥2:1.",
    "genel": "Lifli bir yan üründür; kaba yem dengesini bozmadan ölçülü verin."
   },
   "artilar": [
@@ -10286,7 +10286,7 @@
    "sut": "Günde yaklaşık 0,8–2 kg.",
    "besi": "Günde yaklaşık 0,6–1,5 kg; kalsiyum (kireç taşı) dengesiyle birlikte.",
    "buzagi": "Sütten kesilmiş buzağıda günde yaklaşık 0,1–0,3 kg; süt emen küçük buzağıya önerilmez.",
-   "koyun": "Günde yaklaşık 50–150 g; besi kuzusunda 100–200 g. Koç ve erkek kuzuda idrar taşına karşı kalsiyum dengesine dikkat."
+   "koyun": "Günde yaklaşık 50–150 g; besi kuzusunda 50–120 g. Fosforu yüksek: koç ve erkek kuzuda idrar taşına karşı kireç taşıyla Ca:P ≥2:1 tutun."
   }
  },
  {
