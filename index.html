@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json"><title>YemAkıl Rasyon</title>
-<script src="yedek.js?v=302"></script>
+<script src="yedek.js?v=303"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3efeb;--card:#fdfcfb;--tx:#1f1a17;--mu:#6b625b;--ac:#d9580a;--on:#fff;--bd:#dcd3cb;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -110,7 +110,7 @@ details.ogrB{border-left:3px solid var(--ac);padding:0 0 2px 10px;margin:8px 0}d
 body:not(.ogr-on) .ogrB,body:not(.ogr-on) .ogrL{display:none!important}
 table.ogrT{width:100%;table-layout:fixed;font-size:12px;margin:4px 0 6px;border-collapse:collapse}table.ogrT th,table.ogrT td{text-align:left;white-space:normal;overflow-wrap:anywhere;padding:4px 3px;vertical-align:top}table.ogrT th:nth-child(1),table.ogrT td:nth-child(1){width:34%}table.ogrT th:nth-child(3),table.ogrT td:nth-child(3){width:25%}table.ogrT tr.ogrG td{font-weight:600;color:var(--ac);padding-top:8px}details.ogrP{border-bottom:1px dashed var(--bd);padding:1px 0}details.ogrP summary{font-size:13px;padding:6px 0;cursor:pointer}details.ogrP p.s{margin:3px 0 3px 8px}.ogrB p.ogrKy{font-size:12px;color:var(--mu)}
 </style></head><body><main>
-<h1 aria-label="YemAkıl Rasyon" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;color:#111;border-bottom:1px solid #e3e3e3;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px"><img src="logo-rasyon-yuvarlak.png" width="64" height="64" alt="yemakıl Rasyon" style="border-radius:14px"><button type="button" id="ogrTgl" aria-pressed="false" title="Öğretici mod: her bölümde ne işe yaradığını ve sonuçların nasıl okunduğunu anlatır">🎓 Öğretici</button><a href="ara.html" aria-label="Ara: YemAkıl'da her şeyi ara" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;text-decoration:none;color:inherit">🔍 Ara</a><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="color:#555;font-size:11px;font-weight:400;opacity:.75">v302</span></h1>
+<h1 aria-label="YemAkıl Rasyon" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;color:#111;border-bottom:1px solid #e3e3e3;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px"><img src="logo-rasyon-yuvarlak.png" width="64" height="64" alt="yemakıl Rasyon" style="border-radius:14px"><button type="button" id="ogrTgl" aria-pressed="false" title="Öğretici mod: her bölümde ne işe yaradığını ve sonuçların nasıl okunduğunu anlatır">🎓 Öğretici</button><a href="ara.html" aria-label="Ara: YemAkıl'da her şeyi ara" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;text-decoration:none;color:inherit">🔍 Ara</a><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#000">YemAkıl</a><span style="color:#555;font-size:11px;font-weight:400;opacity:.75">v303</span></h1>
 
 <div class="seg" id="seg"></div>
 <div id="sutPanel" style="scroll-margin-top:8px"><h2 id="sutH">Irk ve verim</h2>
@@ -216,7 +216,7 @@ var REF4={
   na:{n:"Sodyum",birim:"% KM",d:2,ak:0.22,as:0.30,us:0.50,uk:0.60,kaynak:KT},
   k:{n:"Potasyum",birim:"% KM",d:2,ak:1.05,as:1.15,us:1.50,uk:1.75,kaynak:KT},
   cu:{n:"Bakır (toplam)",birim:"mg/kg KM",d:1,ak:11,as:12,us:16,uk:25,kaynak:KT},
-  se:{n:"Selenyum (toplam)",birim:"mg/kg KM",d:2,ak:0.15,as:0.30,us:0.33,uk:0.40,kaynak:KT},
+  se:{n:"Selenyum (toplam)",birim:"mg/kg KM",d:2,ak:0.15,as:0.30,us:0.45,uk:0.5,kaynak:KT+"; V303 kaynak denetimiyle düzeltildi: alt sınır: NASEM 2021 / MSD 0,3 mg/kg KM; üst kritik: AB/Türkiye tam yemde toplam selenyum yasal tavanı 0,5 mg/kg (EFSA); V303 kaynak denetimi"},
   rufG:{n:"RUFAL (rumende doymamış yağ yükü)",birim:"g/gün",d:0,ak:null,as:null,us:600,uk:750,kaynak:KT},
   ruf:{n:"RUFAL (rumende doymamış yağ yükü)",birim:"% KM",d:1,ak:null,as:null,us:3.0,uk:3.5,kaynak:KT},
   o63:{n:"Omega-6 : Omega-3",birim:"oran",d:1,ak:null,as:null,us:5.0,uk:5.5,kaynak:KT,olc:1},
@@ -226,8 +226,8 @@ var REF4={
   dinlenme:{n:"Dinlenme zamanı dengesi",birim:"dk/gün",d:0,ak:null,as:null,us:null,uk:null,kaynak:KT,olc:1,not:"Tabloda sınır verilmemiş."},
   krom:{n:"Krom (toplam)",birim:"ppb",d:0,ak:null,as:null,us:null,uk:null,kaynak:KT,olc:1,not:"Tabloda sınır verilmemiş."},
   monensin:{n:"Monensin",birim:"g/ton KM",d:2,ak:null,as:null,us:null,uk:null,kaynak:KT,olc:1,not:"Doz verilmez (kullanıcı kararı 08.12.2026): Türkiye’de sığır yeminde kullanım izni resmî kaynaktan doğrulanamadı; kullanımı mevzuata ve veteriner reçetesine tabidir, veteriner hekiminize danışın."},
-  nefa:{n:"Kan NEFA",birim:"mmol/L",d:2,ak:null,as:null,us:0.27,uk:0.42,kaynak:KT,olc:1},
-  bhba:{n:"Kan BHBA",birim:"mg/dL",d:1,ak:null,as:null,us:5,uk:7,kaynak:KT,olc:1},
+  nefa:{n:"Kan NEFA",birim:"mmol/L",d:2,ak:null,as:null,us:0.6,uk:0.7,kaynak:KT+"; V303 kaynak denetimiyle düzeltildi: doğum sonrası (3–14. gün, yemden önce): hastalık riski ≈0,57–0,60, süt kaybı ≥0,72 mmol/L (Ospina ve ark. 2010, J Dairy Sci 93); 0,27–0,30 doğum öncesi eşiğidir; V303 kaynak denetimi",olc:1},
+  bhba:{n:"Kan BHBA",birim:"mg/dL",d:1,ak:null,as:null,us:12.5,uk:31,kaynak:KT+"; V303 kaynak denetimiyle düzeltildi: subklinik ketozis ≥1,2 mmol/L = 12,5 mg/dL, klinik ≥3,0 mmol/L ≈ 31 mg/dL (1 mmol/L = 10,4 mg/dL; MSD Veterinary Manual, Hyperketonemia in Cattle); V303 kaynak denetimi",olc:1},
   /* --- tabloda olmayanlar (araştırma: esikler.json; orta/yüksek güven uygulandı, düşük güvende eski sınır çifti korunup yalnız kritikler alındı = türetilmiş) --- */
   mg:{n:"Magnezyum",birim:"% KM",d:2,ak:0.17,as:0.2,us:0.4,uk:0.6,kaynak:"NASEM 2021; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   s:{n:"Kükürt",birim:"% KM",d:2,ak:0.18,as:0.2,us:0.35,uk:0.4,kaynak:"alt sınır: Anas ve ark. 2023, Tablo 1 (PMC10223334; NASEM 2021/2016 ve NRC 2005 değerlerini aktarır) (NASEM…",tur:1},
@@ -275,7 +275,7 @@ var REF4={
   na:{n:"Sodyum",birim:"% KM",d:2,ak:0.08,as:0.1,us:0.3,uk:0.3,kaynak:"NASEM 2021; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   cu:{n:"Bakır",birim:"mg/kg KM",d:1,ak:12,as:18,us:25,uk:34,kaynak:"alt sınır: NASEM 2021 kuru inek 18,5 (Anas ve ark. 2023, Tablo 1 (PMC10223334; NASEM 2021/2016 ve NRC 2005 …",tur:1},
   zn:{n:"Çinko",birim:"mg/kg KM",d:0,ak:25,as:30,us:80,uk:136,kaynak:"alt sınır: NASEM 2021 kuru inek 31 (Anas ve ark. 2023, Tablo 1 (PMC10223334; NASEM 2021/2016 ve NRC 2005 de…",tur:1},
-  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.2,as:0.3,us:0.5,uk:0.57,kaynak:"alt sınır: NASEM 2021 0,3 (Anas ve ark. 2023, Tablo 1 (PMC10223334; NASEM 2021/2016 ve NRC 2005 değerlerini…",tur:1},
+  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.2,as:0.3,us:0.45,uk:0.5,kaynak:"alt sınır: NASEM 2021 0,3 (Anas ve ark. 2023, Tablo 1 (PMC10223334; NASEM 2021/2016 ve NRC 2005 değerlerini…",tur:1},
   dcad:{n:"DCAD (Na+K)−(Cl+S)",birim:"mEq/kg KM",d:0,ak:-180,as:-150,us:100,uk:200,kaynak:"üst kritik +200 (02.12.2026; eski +100 = üst sınırla aynıydı, dikkat bandı yoktu): Santos ve ark. 2019 meta-analizinde +200 anyonik tuzsuz olağan rasyon düzeyidir (−100'e inince doğum sonrası tüketim ve süt artar); +100…+200 arası dikkat. Santos ve ark. 2019 (−150'nin altı gerekmez); Lean ve ark. 2019; Lopera 2018 (−180'de tüketim düşer); Marti…",tur:1},
   pendf:{n:"peNDF",birim:"% KM",d:1,ak:22,as:25,us:50,uk:null,kaynak:"NASEM 2021; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   ee:{n:"Ham yağ",birim:"% KM",d:1,ak:null,as:2,us:5,uk:6,kaynak:"NASEM 2021; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
@@ -301,7 +301,7 @@ var REF4={
   na:{n:"Sodyum",birim:"% KM",d:2,ak:0.08,as:0.1,us:0.3,uk:0.3,kaynak:"NASEM 2021; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   cu:{n:"Bakır",birim:"mg/kg KM",d:1,ak:10,as:12,us:25,uk:34,kaynak:"alt sınır: Ontario OMAFRA uzak dönem 12 / Uygulamadaki mevcut eşik; üst kritik: AB 2018/1039 (bakır: geviş …",tur:1},
   zn:{n:"Çinko",birim:"mg/kg KM",d:0,ak:25,as:30,us:80,uk:136,kaynak:"alt sınır: NASEM 2021 kuru inek 31 (Anas ve ark. 2023, Tablo 1 (PMC10223334; NASEM 2021/2016 ve NRC 2005 de…",tur:1},
-  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.2,as:0.3,us:0.5,uk:0.57,kaynak:"alt sınır: NASEM 2021 0,3 (Anas ve ark. 2023, Tablo 1 (PMC10223334; NASEM 2021/2016 ve NRC 2005 değerlerini…",tur:1},
+  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.2,as:0.3,us:0.45,uk:0.5,kaynak:"alt sınır: NASEM 2021 0,3 (Anas ve ark. 2023, Tablo 1 (PMC10223334; NASEM 2021/2016 ve NRC 2005 değerlerini…",tur:1},
   dcad:{n:"DCAD (Na+K)−(Cl+S)",birim:"mEq/kg KM",d:0,ak:null,as:0,us:300,uk:null,kaynak:"NASEM 2021; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   pendf:{n:"peNDF",birim:"% KM",d:1,ak:22,as:25,us:55,uk:null,kaynak:"NASEM 2021; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   ee:{n:"Ham yağ",birim:"% KM",d:1,ak:null,as:2,us:5,uk:6,kaynak:"NASEM 2021; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
@@ -327,7 +327,7 @@ var REF4={
   na:{n:"Sodyum",birim:"% KM",d:2,ak:null,as:0.06,us:0.3,uk:null,kaynak:"NRC 2001; NASEM 2016; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   cu:{n:"Bakır",birim:"mg/kg KM",d:1,ak:10,as:16,us:20,uk:34,kaynak:"alt sınır: NASEM 2021 düve 15,75 (Anas ve ark. 2023, Tablo 1 (PMC10223334; NASEM 2021/2016 ve NRC 2005 değe…"},
   zn:{n:"Çinko",birim:"mg/kg KM",d:0,ak:30,as:37,us:100,uk:136,kaynak:"alt sınır: NASEM 2021 düve 36,5 (Anas ve ark. 2023, Tablo 1 (PMC10223334; NASEM 2021/2016 ve NRC 2005 değer…"},
-  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.1,as:0.3,us:0.4,uk:0.57,kaynak:"alt sınır: NASEM 2021 0,3; alt kritik: NASEM 2016 0,1; üst kritik: AB 1831/2003 selenyum izinleri (toplam 0…",tur:1},
+  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.1,as:0.3,us:0.4,uk:0.5,kaynak:"alt sınır: NASEM 2021 0,3; alt kritik: NASEM 2016 0,1; üst kritik: AB 1831/2003 selenyum izinleri (toplam 0…",tur:1},
   pendf:{n:"peNDF",birim:"% KM",d:1,ak:16,as:18,us:40,uk:null,kaynak:"NRC 2001; NASEM 2016; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   ee:{n:"Ham yağ",birim:"% KM",d:1,ak:null,as:2,us:5,uk:6,kaynak:"NRC 2001; NASEM 2016; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   dmi:{n:"KM alımı",birim:"kg/gün",d:1,ak:85,as:90,us:110,uk:120,altBaz:"oran",ustBaz:"oran",goreli:1,kaynak:"Uygulamadaki mevcut eşik (%90–110; DMICAP 1,10); kritikler türetilmiş",tur:1},
@@ -367,13 +367,13 @@ var REF4={
   na:{n:"Sodyum",birim:"% KM",d:2,ak:0.06,as:0.08,us:0.3,uk:null,kaynak:"NASEM 2016 0,06–0,08 (Anas ve ark. 2023, Tablo 1 (PMC10223334; NASEM 2021/2016 ve NRC 2005 değerlerini akta…",tur:1},
   cu:{n:"Bakır",birim:"mg/kg KM",d:1,ak:8,as:10,us:20,uk:34,kaynak:"alt sınır: NASEM 2016 10 (Arthington ve Ranches 2021, Animals 11:2767, Tablo 1 (PMC8532955; NASEM 2016)); ü…"},
   zn:{n:"Çinko",birim:"mg/kg KM",d:0,ak:25,as:30,us:100,uk:136,kaynak:"alt sınır: NASEM 2016 30 (Arthington ve Ranches 2021, Animals 11:2767, Tablo 1 (PMC8532955; NASEM 2016)); ü…",tur:1},
-  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.05,as:0.1,us:0.4,uk:0.57,kaynak:"alt sınır: NASEM 2016 0,10 (Arthington ve Ranches 2021, Animals 11:2767, Tablo 1 (PMC8532955; NASEM 2016));…",tur:1},
+  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.05,as:0.1,us:0.4,uk:0.5,kaynak:"alt sınır: NASEM 2016 0,10 (Arthington ve Ranches 2021, Animals 11:2767, Tablo 1 (PMC8532955; NASEM 2016));…",tur:1},
   pendf:{n:"peNDF",birim:"% KM",d:1,ak:null,as:8,us:30,uk:null,kaynak:"NASEM 2016"},
   ee:{n:"Ham yağ",birim:"% KM",d:1,ak:null,as:2.5,us:6,uk:7,kaynak:"Uygulamadaki mevcut eşik: NASEM 2016 (%6–7 üstü lif sindirimini düşürür)"},
   dmi:{n:"KM alımı",birim:"kg/gün",d:1,ak:85,as:90,us:110,uk:120,altBaz:"oran",ustBaz:"oran",goreli:1,kaynak:"Uygulamadaki mevcut eşik (%90–110; DMICAP 1,10); kritikler türetilmiş",tur:1},
   cp:{n:"Ham protein",birim:"% KM",d:1,ak:-2,as:-1,us:2.5,uk:4.5,altBaz:"fark",ustBaz:"fark",goreli:1,kaynak:"kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   ca:{n:"Kalsiyum",birim:"% KM",d:2,ak:0.85,as:1,us:1,uk:1.5,altBaz:"oran",goreli:1,kaynak:"NASEM 2016 (Nutrient Requirements of Beef Cattle, 8. baskı) denklemi (Uygulamadaki mevcut eşik); üst kritik…; kritikler türetilmiş",tur:1},
-  ph:{n:"Fosfor",birim:"% KM",d:2,ak:0.85,as:1,us:0.35,uk:0.5,altBaz:"oran",goreli:1,kaynak:"NASEM 2016 (Nutrient Requirements of Beef Cattle, 8. baskı); OSU Beef 2017 (Uygulamadaki mevcut eşik: REF.b…; kritikler türetilmiş",tur:1},
+  ph:{n:"Fosfor",birim:"% KM",d:2,ak:0.85,as:1,us:0.5,uk:0.7,altBaz:"oran",goreli:1,kaynak:"NASEM 2016 (Nutrient Requirements of Beef Cattle, 8. baskı): ihtiyaç ≈%0,12–0,40 KM, fosfor için ayrı zehirlilik sınırı yok; idrar taşı riskini Ca:P oranı belirler (≥1,5–2:1; MSD, Oklahoma State). Üst sınır düveyle aynı %0,50/0,70; V303 kaynak denetimi (eski %0,35/0,50 tahıl ağırlıklı besi rasyonunda gereksiz uyarı veriyordu)",tur:1},
   cpr:{n:"Ca:P oranı",birim:"oran",d:1,ak:1.5,as:2,us:4,uk:7,kaynak:"Uygulamadaki mevcut eşik: OSU Beef 2017; NASEM 2016 (idrar taşı: <1,5 yüksek risk, en az 2:1); kritikler türetilmiş",tur:1},
   /* risk kartı satırları (kart:1): besi risk kartları ve öğretici buradan okur; "Hedefleri düzenle → İleri"de düzenlenir */
   rfs:{n:"Rumende yıkılan nişasta",birim:"% KM",d:0,ak:null,as:null,us:25,uk:30,kart:1,kaynak:"Uygulamadaki mevcut eşik: Owens 1998; Firkins 2001"},
@@ -418,7 +418,7 @@ var REF4={
   na:{n:"Sodyum",birim:"% KM",d:2,ak:0.07,as:0.09,us:0.4,uk:null,kaynak:"alt sınır: Oregon State Univ. Extension 'Mineral Requirements of Sheep' (NRC 1985 tablosu) 0,09–0,18; üst: …",tur:1},
   cu:{n:"Bakır",birim:"mg/kg KM",d:1,ak:null,as:null,us:10,uk:15,ustYon:1,kaynak:"koyunda bakır yalnız üst sınırla izlenir (V224: alt sınır 7 ve alt kritik 5 kaldırıldı; olağan yemlerle 4–6 mg/kg normaldir ve bakır eklenmez); eski alt sınır: NRC 1985/2007 7–11 (Oregon State Univ. Extension 'Mineral Requirements of Sheep' (NRC 1985 tablo…",tur:1},
   zn:{n:"Çinko",birim:"mg/kg KM",d:0,ak:17,as:20,us:80,uk:136,kaynak:"alt sınır: NRC 1985 20–33 (Oregon State Univ. Extension 'Mineral Requirements of Sheep' (NRC 1985 tablosu))…",tur:1},
-  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.05,as:0.1,us:0.5,uk:0.57,kaynak:"alt sınır: NRC 1985 0,1–0,2 (Oregon State Univ. Extension 'Mineral Requirements of Sheep' (NRC 1985 tablosu…",tur:1},
+  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.05,as:0.1,us:0.45,uk:0.5,kaynak:"alt sınır: NRC 1985 0,1–0,2 (Oregon State Univ. Extension 'Mineral Requirements of Sheep' (NRC 1985 tablosu…",tur:1},
   pendf:{n:"peNDF",birim:"% KM",d:1,ak:null,as:6,us:35,uk:null,kaynak:"NRC 2007; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   ee:{n:"Ham yağ",birim:"% KM",d:1,ak:null,as:2,us:5,uk:7,kaynak:"NRC 2007; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   dmi:{n:"KM alımı",birim:"kg/gün",d:1,ak:85,as:90,us:110,uk:120,altBaz:"oran",ustBaz:"oran",goreli:1,kaynak:"Uygulamadaki mevcut eşik (%90–110; DMICAP 1,10); kritikler türetilmiş",tur:1},
@@ -459,7 +459,7 @@ var REF4={
   na:{n:"Sodyum",birim:"% KM",d:2,ak:0.07,as:0.09,us:0.4,uk:null,kaynak:"alt sınır: Oregon State Univ. Extension 'Mineral Requirements of Sheep' (NRC 1985 tablosu) 0,09–0,18; üst: …",tur:1},
   cu:{n:"Bakır",birim:"mg/kg KM",d:1,ak:null,as:null,us:10,uk:15,ustYon:1,kaynak:"koyunda bakır yalnız üst sınırla izlenir (V224: alt sınır 7 ve alt kritik 5 kaldırıldı; olağan yemlerle 4–6 mg/kg normaldir ve bakır eklenmez); eski alt sınır: NRC 1985/2007 7–11 (Oregon State Univ. Extension 'Mineral Requirements of Sheep' (NRC 1985 tablo…",tur:1},
   zn:{n:"Çinko",birim:"mg/kg KM",d:0,ak:17,as:20,us:80,uk:136,kaynak:"alt sınır: NRC 1985 20–33 (Oregon State Univ. Extension 'Mineral Requirements of Sheep' (NRC 1985 tablosu))…",tur:1},
-  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.05,as:0.1,us:0.5,uk:0.57,kaynak:"alt sınır: NRC 1985 0,1–0,2 (Oregon State Univ. Extension 'Mineral Requirements of Sheep' (NRC 1985 tablosu…",tur:1},
+  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.05,as:0.1,us:0.45,uk:0.5,kaynak:"alt sınır: NRC 1985 0,1–0,2 (Oregon State Univ. Extension 'Mineral Requirements of Sheep' (NRC 1985 tablosu…",tur:1},
   pendf:{n:"peNDF",birim:"% KM",d:1,ak:null,as:18,us:50,uk:null,kaynak:"NRC 2007; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   ee:{n:"Ham yağ",birim:"% KM",d:1,ak:null,as:2,us:5,uk:7,kaynak:"NRC 2007; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   dmi:{n:"KM alımı",birim:"kg/gün",d:1,ak:85,as:90,us:110,uk:120,altBaz:"oran",ustBaz:"oran",goreli:1,kaynak:"Uygulamadaki mevcut eşik (%90–110; DMICAP 1,10); kritikler türetilmiş",tur:1},
@@ -504,7 +504,7 @@ var REF4={
   na:{n:"Sodyum",birim:"% KM",d:2,ak:0.1,as:0.1,us:0.4,uk:null,kaynak:"NASEM 2021; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   cu:{n:"Bakır",birim:"mg/kg KM",d:1,ak:null,as:10,us:25,uk:null,kaynak:"NASEM 2021"},
   zn:{n:"Çinko",birim:"mg/kg KM",d:0,ak:34,as:40,us:100,uk:136,kaynak:"alt sınır: NRC 2001 Tablo 10-6 40 (Uygulamadaki mevcut eşik); üst kritik: AB 2016/1095 (çinko: 120 mg/kg ta…",tur:1},
-  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.2,as:0.3,us:0.5,uk:0.57,kaynak:"alt sınır: NRC 2001 / NASEM 2021 0,3; üst kritik: AB 1831/2003 selenyum izinleri (toplam 0,5 mg/kg tam yem,…",tur:1},
+  se:{n:"Selenyum",birim:"mg/kg KM",d:2,ak:0.2,as:0.3,us:0.45,uk:0.5,kaynak:"alt sınır: NRC 2001 / NASEM 2021 0,3; üst kritik: AB 1831/2003 selenyum izinleri (toplam 0,5 mg/kg tam yem,…",tur:1},
   ee:{n:"Ham yağ",birim:"% KM",d:1,ak:null,as:2.5,us:6,uk:7,kaynak:"NASEM 2021; kritikler türetilmiş (düşük güven)",tur:1,guven:"d"},
   meOran:{n:"Toplam ME",birim:"Mcal/gün",d:2,ak:85,as:95,us:115,uk:125,altBaz:"oran",ustBaz:"oran",goreli:1,kaynak:"NASEM 2021 (Nutrient Requirements of Dairy Cattle, 8. baskı) buzağı modeli; Uygulamadaki mevcut eşik (%95–115); kritikler türetilmiş",tur:1},
   adgOran:{n:"Artış / hedef artış",birim:"%",d:0,ak:70,as:90,us:null,uk:null,kart:1,kaynak:"Uygulamadaki mevcut eşik (hedefin %70 altı yetersiz büyüme: risk kartı); alt sınır %90 (araştırma, orta güven; kart puanı alt kritikte)"}},
@@ -2054,7 +2054,7 @@ window.parkSol=parkSol;var _rc=window.renderCmp;if(_rc)/* B5 + şüphe 2–3 (de
 function tgtSync(){try{var ty=S.type,t=S.t&&S.t[ty];if(!t)return;var o=JSON.stringify(t);if(ty==="besi"||(ty==="sut"&&isHf())){if(!window.applyRefB)return;applyRefB(t)}else if(ty==="koyun"){if(!window.applyRefK)return;applyRefK(t)}else if(ty==="buzagi"){if(!window.applyRefC)return;applyRefC(t)}else return;
  if(JSON.stringify(t)!==o){var ae=document.activeElement,tg=document.getElementById("targets");if(!(tg&&ae&&tg.contains(ae)))renderTargets()}}catch(e){}}
 window.tgtSync=tgtSync;
-function cmpSira(){try{var c=document.getElementById("cmp"),z=0;if(!c)return;[].forEach.call(c.children,function(e){var id=e.id||"",t=e.tagName==="H2"?e.textContent:"";if(/^Sağlık/.test(t)||id==="hzBox"||id==="vxBox")z=8;else if(/^Maliyet/.test(t))z=2;else if(id==="fdBox"||id==="xdet"||id==="ntg")z=3;e.style.order=z})}catch(e){}}
+function cmpSira(){try{var c=document.getElementById("cmp"),z=0;if(!c)return;[].forEach.call(c.children,function(e){var id=e.id||"",t=e.tagName==="H2"?e.textContent:"";if(/^Sağlık/.test(t))z=0;/* V303: sağlık ve döl riskleri Durum bloğunun hemen altında (kullanıcı isteği 21.12.2026) */else if(id==="hzBox"||id==="vxBox")z=8;else if(/^Maliyet/.test(t))z=2;else if(id==="fdBox"||id==="xdet"||id==="ntg")z=3;e.style.order=z})}catch(e){}}
 window.cmpSira=cmpSira;
 window.renderCmp=function(){parkSol();var r=_rc.apply(this,arguments);placeSol();tgtSync();if(window.hedefSync)hedefSync();cmpSira();return r};
 window.solveFocus=function(fk,btn){window.HEDEFPOS=0;RFOCUS=fk;FORCE=null;RHOLD=fk;var o=$s("solOut");if(o&&btn&&btn.isConnected)btn.insertAdjacentElement("afterend",o);else placeSol();if(o)o.innerHTML=BUSYH;var go=function(){try{run()}catch(e){o.innerHTML='<div class="err">Hesaplama sırasında hata oluştu.</div>'}if(o&&o.scrollIntoView)o.scrollIntoView({behavior:"smooth",block:"start"})};ADAY=null;ADAYAUTO=false;ADAYCTX=go;afterPaint(go)}; /* B11: risk kartı düğmesinde de önce "Hesaplanıyor…" görünür */
@@ -2528,7 +2528,7 @@ $("cin").oninput=function(e){var q=e.target.dataset.cc;if(q){var v=e.target.valu
 if(S.type==="koyun"){renderKIn();applyRefK(S.t.koyun);renderTargets()}
 if(S.type==="buzagi"){renderCIn();applyRefC(S.t.buzagi);renderTargets()}
 </script>
-<script src="veri.js?v=302"></script><script>
+<script src="veri.js?v=303"></script><script>
 /* ===== ÖĞRETİCİ MOD (V206): tek anahtar "yemakil-ogretici" ("1"/"0") — ortak arayüz tercihi (Fiyatlar ve Sipariş de okur), uygulama verisi değildir.
    Açıkken her bölüme "Öğretici · …" kutusu (ne işe yarar / nasıl kullanılır / sonuçlar nasıl okunur) ve riskli kartlara tek satır "neden → sonuç → ne yapmalı" eklenir.
    Hesaplamalara dokunmaz: kutular yalnız görünüme eklenir, raporda yer almaz. Eski Çiftlik yemi "Öğretici mod" kutucuğu (S.ym.teach) bu anahtara taşınır. ===== */
@@ -2963,7 +2963,7 @@ function shareReport(){shareTxt("YemAkıl Rasyon raporu",reportText())}
  renderSaved();
 })();
 renderCmp();
-</script><script src="saglik.js?v=302"></script>
+</script><script src="saglik.js?v=303"></script>
 <script>
 /* ===== YEM YAP: çiftlikte karma yem formülasyonu (en düşük maliyet, hedef analiz) ===== */
 var YPRE={"Süt 19":{cp:19,sta:27,me:2725,ndf:24,ca:[0.8,1.2],p:[0.45,0.7]},"Süt 21":{cp:21,sta:27,me:2875,ndf:22,ca:[0.8,1.2],p:[0.45,0.7]},"Süt 23 (pik)":{cp:23,sta:27,me:2975,ndf:22,ca:[0.8,1.2],p:[0.45,0.7]},"Kuru dönem 16":{cp:16,sta:26,me:2625,ndf:28,ca:[0.3,0.6],p:[0.3,0.5]},"Düve 16":{cp:16,sta:26,me:2625,ndf:28,ca:[0.6,1.0],p:[0.4,0.6]},"Besi başlangıç 16":{cp:16,sta:28,me:2725,ndf:24,ca:[0.6,1.0],p:[0.35,0.55]},"Besi geliştirme 15":{cp:15,sta:30,me:2675,ndf:24,ca:[0.6,1.0],p:[0.35,0.55]},"Besi bitiş 14":{cp:14,sta:39,me:2775,ndf:20,ca:[0.6,1.0],p:[0.3,0.5]},"Toklu besi 13":{cp:13,sta:40,me:2800,ndf:20,ca:[0.9,1.3],p:[0.3,0.42]},"Kuzu büyütme 17":{cp:17,sta:30,me:2800,ndf:20,ca:[0.9,1.3],p:[0.3,0.42]},"Koyun süt 16":{cp:16,sta:25,me:2650,ndf:26,ca:[0.7,1.1],p:[0.4,0.6]},"Buzağı başlangıç 18":{cp:18,sta:27,me:2812,ndf:20,ca:[0.7,1.0],p:[0.45,0.65]},"Buzağı büyütme 17":{cp:17,sta:27,me:2762,ndf:22,ca:[0.7,1.0],p:[0.4,0.6]}};

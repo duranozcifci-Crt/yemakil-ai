@@ -105,7 +105,7 @@ const EK_ALAN = ['nisasta', 'seker', 'yag', 'bypass', 'lizin', 'metiyonin'];
   }
 
   const bugun = new Date().toISOString().slice(0, 10);
-  const out = 'window.BILGI=' + JSON.stringify({ v: 302, uretim: bugun, say: Object.keys(yem).length, yem }) + ';\n';
+  const out = 'window.BILGI=' + JSON.stringify({ v: 303, uretim: bugun, say: Object.keys(yem).length, yem }) + ';\n';
   fs.writeFileSync(path.join(ROOT, 'bilgi-veri.js'), out);
   console.log('bilgi-veri.js yazıldı:', Object.keys(yem).length, 'hammadde');
   if (eksik.length) { console.log('UYARI — kütüphanede ref bulunamadı (besin boş):'); eksik.forEach(x => console.log('  -', x)); }
