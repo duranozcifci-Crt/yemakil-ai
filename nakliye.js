@@ -96,15 +96,15 @@ function birimMot(m){var d=S.d;return d.cap>0?((m*d.cons)+d.oth)*d.mar/d.cap:0}
 function trh(t){return String(t||"").split("-").reverse().join(".")}
 function motCiz(){ /* üstteki değişim bandı + Hesap değerleri altındaki motorin geçmişi */
  var u=$("nkUyari"),g=$("nkMotGecmis"),x=son,h="";
- if(degisim&&!S.d.motElle){var fk=degisim.yeni-degisim.eski;u.hidden=false;u.innerHTML='<b>Motorin '+(fk>0?'arttı':'düştü')+':</b> '+f(degisim.eski,2)+' → '+f(degisim.yeni,2)+' TL/L ('+(fk>0?'+':'−')+f(Math.abs(fk),2)+'). Birim fiyat '+f(birimMot(degisim.eski),4)+' → '+f(birimMot(degisim.yeni),4)+' TL/ton/km. Bütün fiyatlar yeni motorine göre hesaplandı.'}
+ if(degisim&&!S.d.motElle){var fk=degisim.yeni-degisim.eski;u.hidden=false;u.innerHTML='<b class="'+(fk>0?'art':'dus')+'">Motorin '+(fk>0?'arttı':'düştü')+':</b> '+f(degisim.eski,2)+' → <b class="'+(fk>0?'art':'dus')+'">'+f(degisim.yeni,2)+' TL/L ('+(fk>0?'+':'−')+f(Math.abs(fk),2)+')</b>. Birim fiyat '+f(birimMot(degisim.eski),4)+' → '+f(birimMot(degisim.yeni),4)+' TL/ton/km. Bütün fiyatlar yeni motorine göre hesaplandı.'}
  else if(S.d.motElle&&MOT&&Math.abs(MOT.tl-S.d.mot)>=0.005){u.hidden=false;u.innerHTML='<b>Otomatik motorin takibi kapalı:</b> motorini elle '+f(S.d.mot,2)+' TL/L girdiniz; güncel fiyat '+f(MOT.tl,2)+' TL/L. <button type="button" class="lk" id="nkMotDon2">Güncel fiyata dön</button>';$("nkMotDon2").onclick=function(){S.d.motElle=false;S.d.mot=MOT.tl;save();ciz()}}
  else u.hidden=true;
  if(!MOT||!MOT.seri.length){g.innerHTML="";return}
  var D=[],sr=MOT.seri,i;for(i=1;i<sr.length;i++)if(Math.abs(sr[i][1]-sr[i-1][1])>=0.005)D.push([sr[i][0],sr[i-1][1],sr[i][1]]);
- h='<h3>Motorin takibi</h3><p class="mu sm">Motorin fiyatı her gün kendiliğinden alınır ('+esc(MOT.kaynak||"")+', Mersin). Değişince birim fiyat, liste ve tablolar kendiliğinden yeniden hesaplanır.</p>';
+ h='<h3>Motorin takibi</h3><p class="mu sm">Motorin fiyatı her gün kendiliğinden alınır ('+esc(MOT.kaynak||"")+', Mersin). Değişince birim fiyat, liste ve tablolar kendiliğinden yeniden hesaplanır. <span class="art">Kırmızı: zam</span>, <span class="dus">yeşil: indirim</span>.</p>';
  if(!D.length)h+='<p class="mu sm">Son '+sr.length+' günde motorin değişmedi ('+f(MOT.tl,2)+' TL/L).</p>';
  else{h+='<table class="c"><tr><th>Tarih</th><th class="r">TL/L</th><th class="r">Fark</th><th class="r">Birim fiyat</th></tr>';
-  D.slice(-6).reverse().forEach(function(q){var fk=q[2]-q[1];h+='<tr><td>'+esc(trh(q[0]).slice(0,5))+'</td><td class="pc">'+f(q[1],2)+' → <b>'+f(q[2],2)+'</b></td><td class="pc '+(fk>0?'art':'dus')+'">'+(fk>0?'+':'−')+f(Math.abs(fk),2)+'</td><td class="pc">'+f(birimMot(q[2]),4)+'</td></tr>'});
+  D.slice(-6).reverse().forEach(function(q){var fk=q[2]-q[1];h+='<tr><td>'+esc(trh(q[0]).slice(0,5))+'</td><td class="pc">'+f(q[1],2)+' → <b class="'+(fk>0?'art':'dus')+'">'+f(q[2],2)+'</b></td><td class="pc '+(fk>0?'art':'dus')+'">'+(fk>0?'+':'−')+f(Math.abs(fk),2)+'</td><td class="pc">'+f(birimMot(q[2]),4)+'</td></tr>'});
   h+='</table><p class="mu sm">Birim fiyat, şu anki tüketim, gider, kâr ve kapasite değerlerinizle hesaplanmıştır.</p>'}
  g.innerHTML=h}
 function evCiz(){var e=S.ev,a=S.nereden,q=$("nkEvHizli");
