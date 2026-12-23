@@ -7,7 +7,7 @@
   "kullan": {
    "sut": "Sağmal inekte başlıca protein kaynaklarından biridir; yavaş parçalanan (bypass) proteini sayesinde yüksek sütçü ineğe iyi gelir. Kesif yemde soya veya ayçiçeğiyle birlikte, tek protein kaynağı olmayacak biçimde verin. Feedipedia, serbest gossipolü düşük üründe toplam rasyonun en çok %15'ini güvenli bulur; fazlası süt yağını ve döl verimini etkileyebilir.",
    "besi": "Besi sığırında ucuz ve etkili bir protein kaynağıdır; işkembe geliştikten sonra hayvan gossipole dayanıklı olur. Enerji veren tahılla (mısır/arpa) birlikte kullanın, rasyonun tek proteinini buna bağlamayın.",
-   "buzagi": "Ön mideleri gelişmemiş genç buzağı gossipole duyarlıdır: başlangıç/büyütme yeminde en çok %10–15, çok küçük buzağıda hiç vermeyip soya küspesini tercih etmek en güvenlisidir (Feedipedia, Göhl 1982).",
+   "buzagi": "Ön mideleri gelişmemiş genç buzağı gossipole duyarlıdır: buzağı yemine koymayın, soya küspesi kullanın. Yalnız sütten kesilmiş, işkembesi gelişmiş buzağıda verilecekse günde 0,1–0,2 kg'ı geçmeyin.",
    "koyun": "Koyun-kuzuda protein kaynağı olarak ölçülü kullanılır. Damızlık koçta aşırı gossipol döl verimini düşürebilir; kuzuda buzağıdaki gibi düşük tutun."
   },
   "birlikte": [
@@ -54,7 +54,7 @@
   "oran": {
    "sut": "Kesif yemin yaklaşık %10–20'si.",
    "besi": "Kesif yemin yaklaşık %10–25'i (büyükbaş işkembesi gossipole daha dayanıklıdır).",
-   "buzagi": "Çok sınırlı ya da verilmez; işkembesi gelişmemiş genç buzağı gossipole duyarlıdır.",
+   "buzagi": "Önerilmez; işkembesi gelişmemiş genç buzağı gossipole duyarlıdır. Sütten kesilmiş buzağıda verilecekse günde 0,1–0,2 kg'ı geçmeyin.",
    "koyun": "Kesif yemin yaklaşık %10–15'i; küçükbaş gossipole büyükbaştan daha hassastır, ölçülü verin.",
    "genel": "Protein kaynağı olarak kesif yemin (kaba yem dışındaki tane/küspe karışımı) bir bölümünde kullanılır; gossipol (pamukta doğal bulunan ve fazlası zararlı olan madde) nedeniyle sınırlı tutulur."
   },
@@ -1853,7 +1853,7 @@
   "kullan": {
    "sut": "Sağmal inekte hem protein hem nişasta verdiği için soya ve tahılın bir bölümünün yerini tutabilir; çok lezzetlidir, iştahı artırır. Proteini hızlı parçalanır (bypass'ı düşüktür), bu yüzden yüksek verimli inekte bypass protein kaynağıyla (işlenmiş soya, çiğit, ayçiçeği küspesi) birlikte kullanın.",
    "besi": "Besi sığırında nişasta+protein kaynağı olarak iyidir ve lezzetlidir. Aşırı protein olmaması için büyüyen besi hayvanında rasyonun dörtte birini (yaklaşık %25) aşmaması önerilir.",
-   "buzagi": "Buzağı başlangıç/büyütme yemlerinde iyi bir bileşendir; Feedipedia, sütten kesim öncesi ve sonrası buzağı kesif yeminde bezelyenin kuru maddede %40–50'ye kadar katılabildiğini bildirir. Lezzetli olması buzağının yeme alışmasını kolaylaştırır.",
+   "buzagi": "Buzağı başlangıç/büyütme yemlerinde iyi bir bileşendir; kesif yemin %5–15'i önerilir. Feedipedia'nın bildirdiği %40–50, denemelerde çıkılan üst sınırdır; hedef olarak almayın. Lezzetli olması buzağının yeme alışmasını kolaylaştırır.",
    "koyun": "Koyun-kuzuda protein+enerji kaynağı olarak güvenle kullanılır, çok lezzetlidir; besi kuzusunda tahılın bir kısmının yerini tutabilir."
   },
   "birlikte": [
@@ -2470,7 +2470,8 @@
   "fiyat": false,
   "gorev": "",
   "eksiklik": "",
-  "ozet": "Mısır kepeği, mısırın işlenmesi (un/nişasta ya da etanol üretimi) sırasında ayrılan dış kabuk kısmıdır. Lifli ama büyük ölçüde sindirilebilir bir enerji kaynağıdır; bileşimi üretim yöntemine göre çok değişkendir. Proteini düşük, enerjisi mısır tanesinden bir miktar azdır.",
+  "ozet": "Mısır kepeği, mısırın işlenmesi (un/nişasta ya da etanol üretimi) sırasında ayrılan dış kabuk kısmıdır. Lifli ama büyük ölçüde sindirilebilir bir enerji kaynağıdır; bileşimi üretim yöntemine göre çok değişkendir. Normal mısır kepeğinin proteini düşük, enerjisi mısır tanesinden bir miktar azdır. Aşağıdaki tablodaki değerler ise Yemci Bey'in kendi analizidir (ham protein yaklaşık %23, NDF yaklaşık %14); piyasadaki normal mısır kepeği daha düşük proteinli ve daha liflidir.",
+  "besinNot": "Bu değerler ve aralıklar Yemci Bey'in kendi analizine göredir (Rasyon hesabında bu analiz kullanılır). Piyasadaki normal mısır kepeği daha düşük proteinli ve daha liflidir; elinizdeki partiyi analiz ettirip Rasyon'a kendi değerinizi girin.",
   "kullan": {
    "sut": "Sağmal inekte lifli bir enerji kaynağı olarak tahılın (mısır/arpa) bir kısmının yerini tutar; sindirilebilir lifi işkembeyi tahıl kadar asit yapmadan beslediği için asidoz riskini yumuşatır. Feedipedia, orta verimli ineklerde kesif yemdeki mısırın tamamına kadarının mısır kepeğiyle değiştirilebildiğini ve süt kalitesini bozmadığını, ancak mutlaka bir protein kaynağıyla birlikte verilmesi gerektiğini bildirir. Enerjisi mısır tanesinden bir miktar düşüktür ve partiye göre değiştiğinden geldiği partiyi tanıyarak kullanın.",
    "besi": "Besi sığırında mısır tanesinin bir kısmının yerine konabilen enerji-lif kaynağıdır; sindirilebilir lifi saf tahıla göre işkembeyi daha az asitlendirdiğinden yoğun tahıllı besi rasyonunda asidoz riskini yumuşatır. Proteini düşük olduğundan bir protein kaynağıyla dengeleyin.",
@@ -2531,7 +2532,7 @@
    "Mısır esaslı olduğundan lezzetlidir"
   ],
   "eksiler": [
-   "Proteini çok düşüktür, tek başına yetmez",
+   "Normal mısır kepeğinin proteini düşüktür, tek başına yetmez",
    "Enerjisi mısır tanesine göre düşüktür",
    "Hacimli ve tozlu olabilir",
    "Islak/eski partiler küflenip aflatoksin taşıyabilir"
@@ -4524,7 +4525,7 @@
   "tip": "yem",
   "gorev": "Kalsiyum kaynağıdır (yaklaşık %38 kalsiyum). Rasyonun kalsiyum açığını ucuza kapatır; kemik ve diş yapımı, süt üretimi ve kas çalışması için gereken kalsiyumu sağlar.",
   "oran": {
-   "genel": "Bir ilaç değil, kalsiyum (Ca) kaynağıdır. Rasyondaki kalsiyum açığını kapatacak kadar katılır; süt yemlerinde çoğu zaman kesif yemin kabaca %0,5–1'i kadar olur. İhtiyaçtan fazlası verilmez."
+   "genel": "Bir ilaç değil, kalsiyum (Ca) kaynağıdır. Rasyondaki kalsiyum açığını kapatacak kadar katılır; süt yemlerinde çoğu zaman kesif yemin kabaca %1–2'si kadar olur. İhtiyaçtan fazlası verilmez."
   },
   "artilar": [
    "En ucuz ve en kolay bulunan kalsiyum kaynağıdır.",
@@ -4580,10 +4581,10 @@
   },
   "ekonomi": "Kireç taşı hayvan beslemedeki en ucuz mineraldir; kalsiyumun kilogram başına maliyeti neredeyse yok denecek kadar azdır, bu yüzden pahalı 'özel kalsiyum' ürünlerine para vermeye çoğu zaman gerek yoktur. Rasyon hem kalsiyum hem fosfor açığı veriyorsa dikalsiyum fosfat (DCP) tercih edilir çünkü ikisini birden verir; yalnız kalsiyum açığı varsa en ekonomik çözüm sade kireç taşıdır. Mermer tozu da aynı işi görür (yine kalsiyum karbonat). Türkiye'de yerel taş ocaklarından bol ve ucuz bulunur; asıl dikkat edilecek şey fiyat değil, yem sınıfı/analizli ürün almaktır.",
   "gunluk": {
-   "sut": "Günde yaklaşık 50–100 g (kesif yemin %0,5–1'i); doğuma son 3 haftada kalsiyum kısılır, ek kireç verilmez.",
-   "besi": "Günde yaklaşık 50–100 g; tahılı bol rasyonda kalsiyum:fosfor dengesini korumak için üst sınıra yakın verilir.",
-   "buzagi": "Günde yaklaşık 10–30 g; çoğu zaman buzağı yeminin içinde hazır gelir, ayrıca eklemeyin.",
-   "koyun": "Günde yaklaşık 3–10 g; besi kuzusunda 10–15 g (idrar taşına karşı kalsiyum fosforun en az 2 katı olmalı)."
+   "sut": "Günde yaklaşık 100–200 g (kesif yemin %1–2'si; 38–76 g kalsiyum verir), yalnız rasyonun kalsiyum açığı kadar; doğuma son 3 haftada kalsiyum kısılır, ek kireç verilmez.",
+   "besi": "Günde yaklaşık 60–120 g (kesif yemin %1–1,5'i); tahılı bol rasyonda kalsiyum:fosfor dengesini korumak için üst sınıra yakın verilir.",
+   "buzagi": "Günde yaklaşık 20–40 g, kesif yem içinde karışık; çoğu zaman buzağı yeminin içinde hazır gelir, ayrıca eklemeyin.",
+   "koyun": "Günde yaklaşık 5–15 g; besi kuzusunda 10–20 g (idrar taşına karşı kalsiyum fosforun en az 2 katı olmalı)."
   }
  },
  {
@@ -7188,7 +7189,7 @@
   "zarar": [
    {
     "b": "Aşırı kükürt — beyin hasarı (polioensefalomalasi, PEM)",
-    "m": "İşkembede kükürtten üreyen hidrojen sülfür gazı, geviş sırasında solunup emilince beynin enerji kaynağı olan tiamini (B1 vitamini) parçalar ve sinir dokusunu zehirler; sonuç körlük, başını bir yere dayama, amaçsız dolaşma, nöbet ve ölümdür (PEM). Risk; yüksek DDGS/mısır yan ürünleri, melas şilempesi, alçıtaşı (jips) ve özellikle sülfatça zengin içme suyu bir araya gelince artar. Toplam rasyon kükürdü, kesif/tahıl ağırlıklı rasyonda kuru maddenin yaklaşık %0,40'ını aştığında risk belirgin yükselir; kaba yem ağırlıklı rasyonlar biraz daha fazlasını (~%0,50) kaldırabilir — çünkü asıl tehlike, düşük lifli ve yüksek kesifli rasyonlarda işkembe pH'ı düşüp hidrojen sülfür üretimi arttığında doğar (NRC Mineral Tolerance; NASEM 2021). Korunmak için yem ve su kükürdünü birlikte hesaplayın ve suyu mutlaka sülfat yönünden test ettirin.",
+    "m": "İşkembede kükürtten üreyen hidrojen sülfür gazı, geviş sırasında solunup emilince beynin enerji kaynağı olan tiamini (B1 vitamini) parçalar ve sinir dokusunu zehirler; sonuç körlük, başını bir yere dayama, amaçsız dolaşma, nöbet ve ölümdür (PEM). Risk; yüksek DDGS/mısır yan ürünleri, melas şilempesi, alçıtaşı (jips) ve özellikle sülfatça zengin içme suyu bir araya gelince artar. Toplam rasyon kükürdü, kesif/tahıl ağırlıklı rasyonda kuru maddenin yaklaşık %0,30'unu aştığında risk belirgin yükselir; kaba yem ağırlıklı rasyonlar biraz daha fazlasını (~%0,50) kaldırabilir — çünkü asıl tehlike, düşük lifli ve yüksek kesifli rasyonlarda işkembe pH'ı düşüp hidrojen sülfür üretimi arttığında doğar (NRC Mineral Tolerance; NASEM 2021). Korunmak için yem ve su kükürdünü birlikte hesaplayın ve suyu mutlaka sülfat yönünden test ettirin.",
     "k": "MSD Veterinary Manual; NASEM 2021; NRC Mineral Tolerance",
     "h": "pem"
    },
@@ -7207,7 +7208,7 @@
    ],
    "hata": [
     "Yalnız yemin kükürdüne bakıp suyun sülfatını atlamak; çoğu PEM vakasının arkasında yem değil su vardır.",
-    "Yan ürünleri 'ucuz ve besleyici' diye sınırsız katmak; kükürt üst sınırını (kesif ağırlıklı rasyonda ~%0,40, kaba yem ağırlıklıda ~%0,50 kuru madde) sessizce aşmak.",
+    "Yan ürünleri 'ucuz ve besleyici' diye sınırsız katmak; kükürt üst sınırını (kesif ağırlıklı rasyonda ~%0,30, kaba yem ağırlıklıda ~%0,50 kuru madde) sessizce aşmak.",
     "Bakır eksikliği belirtilerini (soluk kıl, kansızlık) ayrı bir sorun sanıp fazla kükürt/molibdenle bağını kuramamak."
    ]
   },
@@ -8319,7 +8320,7 @@
   },
   "ekonomi": "Mermer tozu, kireç taşıyla aynı mineral (kalsiyum karbonat) olduğu için pratikte en ucuz kalsiyum kaynağıdır ve Türkiye mermer üretiminde zengin olduğundan birçok bölgede bol ve kolay bulunur. İkisi birbirinin yerine kullanılabilir; seçim fiyattan çok saflık ve güvenliğe göre yapılmalıdır, çünkü malzeme zaten ucuzdur ve asıl risk kalitesizlikten gelir. Kalsiyum açığını buradan, fosfor açığını ayrı bir fosfat kaynağından kapatmak en ekonomik kombinasyondur; pahalı fosfatı kalsiyum için kullanmak israftır. Alırken birkaç kuruş fark için belgesiz/sanayi tozuna yönelmek, ağır metal ve kalıntı riski nedeniyle uzun vadede çok daha pahalıya patlayabilir.",
   "gunluk": {
-   "sut": "Günde yaklaşık 100–200 g (kesif yemin %1–2'si). Doğuma yakın kuru dönemde kısılır.",
+   "sut": "Günde yaklaşık 100–200 g (kesif yemin %1–2'si), yalnız rasyonun kalsiyum açığı kadar. Doğuma yakın kuru dönemde kısılır.",
    "besi": "Günde yaklaşık 60–120 g (kesif yemin %1–1,5'i); tahıl ağırlıklı rasyonda kalsiyum:fosfor dengesini kurar.",
    "buzagi": "Günde yaklaşık 20–40 g, kesif yem içinde karışık. Süt emen buzağıya ayrıca verilmez.",
    "koyun": "Günde yaklaşık 5–15 g; besi kuzusunda 10–20 g (kesif yemin %1–1,5'i)."
@@ -8428,8 +8429,8 @@
   "ekonomi": "Kalsiyum, yem minerallerinin en ucuzlarındandır ve en ekonomik kaynak genellikle kireç taşıdır (kalsiyum karbonat). İstiridye/deniz kabuğu çoğunlukla kireç taşından pahalıdır; asıl üstünlüğü olan 'yavaş çözünüp gece kalsiyum salması' yumurta tavuğunda işe yarar, büyükbaş ve küçükbaşta bu üstünlük önemli olmadığından çoğu işletme kireç taşını tercih eder. Sadece kalsiyum için istiridye kabuğu almak çoğu zaman gereksiz masraftır; kireç taşı birebir ikame eder. Kıyı bölgelerinde deniz kabuğu ucuz ve bol bulunabilir, iç bölgelerde ise nakliye onu pahalılaştırır. Hem kalsiyum hem fosfor gerekiyorsa tek başına kalsiyum kaynağı yerine dikalsiyum fosfat gibi ikisini birden veren kaynağı değerlendirmek daha akıllıcadır.",
   "gunluk": {
    "sut": "Günde yaklaşık 100–200 g (kalsiyum açığına göre; çoğu zaman kesif yemin ya da mineral karışımının içinde gelir).",
-   "besi": "Günde yaklaşık 50–100 g; yoğun tahıllı besi rasyonunda kalsiyum:fosfor dengesini kurmak için.",
-   "buzagi": "Günde yaklaşık 15–30 g (sütten kesilmiş buzağı); süt emen küçük buzağıya ayrıca verilmez, başlangıç yeminde vardır.",
+   "besi": "Günde yaklaşık 60–120 g; yoğun tahıllı besi rasyonunda kalsiyum:fosfor dengesini kurmak için.",
+   "buzagi": "Günde yaklaşık 20–40 g (sütten kesilmiş buzağı); süt emen küçük buzağıya ayrıca verilmez, başlangıç yeminde vardır.",
    "koyun": "Günde yaklaşık 5–15 g; besi kuzusunda 10–20 g (kalsiyum:fosfor oranı 2:1 civarında kalsın)."
   }
  },
@@ -11669,6 +11670,7 @@
  {
   "ad": "Süt ikame yemi (buzağı maması)",
   "ref": "Süt ikame yemi, %24 HP / %20 yağ (toz)",
+  "besinNot": "Ortadaki koyu değer tipik ortalamadır; parantezdeki aralık üründen ürüne değişimi gösterir. Yağ, ürünün adındaki %20’nin kuru maddeye çevrilmiş halidir; Rasyon hesabı bütün mamalarda ortak bir yağ değeri kullanır. Elinizdeki mamanın değerlerini etiketinden okuyun.",
   "rol": "protein",
   "tip": "yem",
   "ozet": "Buzağıya anne sütü yerine içirilen toz karışımdır; su ile karıştırılıp süt kıvamında verilir. İyi bir ürün süt proteini (yağsız süt tozu / peynir altı suyu) temelli olup yeterli protein ve yağ içerir. Doğru sıcaklık, doğru oran ve temizlik şarttır; yanlış karıştırılan ya da bozuk mama buzağıda ishal yapar. Çok bitkisel (soya) proteinli ucuz mamalar genç buzağıyı zorlar.",

@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-yemakil-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-yemakil.png">
 <link rel="manifest" href="manifest-yemakil.json"><title>YemAkıl</title>
-<script src="yedek.js?v=308"></script>
+<script src="yedek.js?v=309"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f3f1;--card:#fff;--tx:#16251c;--mu:#5b6b60;--bd:#dedcd8;--ac:#1d5c4a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -50,7 +50,7 @@ p.s{color:var(--mu);margin:0;font-size:14px}
 footer{color:var(--mu);font-size:12px;text-align:center;margin-top:18px}
 </style></head><body>
 <main>
-<header><img src="icon-yemakil-192.png" srcset="icon-yemakil-192.png 1x, icon-yemakil-512.png 2x" width="132" height="132" alt="yemakıl"><h1>YemAkıl <span style="font-size:11px;font-weight:400;opacity:.75">v308</span></h1><p class="s">Beş program, tek yerde</p></header>
+<header><img src="icon-yemakil-192.png" srcset="icon-yemakil-192.png 1x, icon-yemakil-512.png 2x" width="132" height="132" alt="yemakıl"><h1>YemAkıl <span style="font-size:11px;font-weight:400;opacity:.75">v309</span></h1><p class="s">Beş program, tek yerde</p></header>
 <nav aria-label="Programlar">
 <a class="ap ra" href="index.html"><img src="icon-192.png" width="64" height="64" alt=""><div><b>Rasyon</b><span>Süt ve besi sığırı, koyun, buzağı rasyonu; sağlık ve aşı rehberi</span></div><i aria-hidden="true">›</i></a>
 <a class="ap fi" href="fiyat.html"><img src="icon-fiyat-192.png" width="64" height="64" alt=""><div><b>Fiyatlar</b><span>Yem hammaddesi fiyatları: yurt içi borsalar ve dünya</span></div><i aria-hidden="true">›</i></a>
@@ -84,8 +84,8 @@ function ciz(){YK.liste().then(function(L){liste=L;var d=YK.durum(),n=L.length;$
   return '<li><div><b>'+esc(YK.zaman(r.t))+'</b><small>'+esc(ad)+'</small></div>'+(simdi?'<small>şimdiki hâl</small>':'<button type="button" data-geri="'+r.id+'">Bu hâle geri dön</button>')+'</li>'}).join("");
  [].forEach.call(document.querySelectorAll("[data-geri]"),function(b){b.onclick=function(){geriDon(+b.getAttribute("data-geri"))}})})}
 function geriDon(id,geriAl){var r=liste.filter(function(x){return x.id===id})[0];
- if(!confirm(geriAl?"Geri dönüş geri alınsın mı? Kayıtlar geri dönmeden önceki hâline döner.":"Üç programın kayıtları "+(r?YK.zaman(r.t):"seçilen")+" hâline döndürülecek.\n\nŞimdiki hâl önce yedeklenir; isterseniz bu işlemi geri alabilirsiniz. Devam edilsin mi?"))return Promise.resolve(null);
- return YK.geriDon(id).then(function(s){if(!s||s.hata){msg((s&&s.hata)||"Geri dönülemedi.");return s}msg(geriAl?"Geri alındı: kayıtlar önceki hâline döndü.":"Kayıtlar "+YK.zaman(s.t)+" hâline döndü. Açık olan programlar kendiliğinden yenilenir.",geriAl?null:s.oncesi);ciz();return s})}
+ if(!confirm(geriAl?"Geri dönüş geri alınsın mı? Kayıtlar geri dönmeden önceki hâline döner.":"Rasyon, Fiyatlar, Sağlık ve Nakliye kayıtları "+(r?YK.zaman(r.t):"seçilen")+" hâline döndürülecek.\n\nŞimdiki hâl önce yedeklenir; isterseniz bu işlemi geri alabilirsiniz. Devam edilsin mi?"))return Promise.resolve(null);
+ return YK.geriDon(id).then(function(s){if(!s||s.hata){msg((s&&s.hata)||"Geri dönülemedi.");return s}var bos=(s.bosalan||[]).filter(Boolean);msg(geriAl?"Geri alındı: kayıtlar önceki hâline döndü.":"Kayıtlar "+YK.zaman(s.t)+" hâline döndü. Açık olan programlar kendiliğinden yenilenir."+(bos.length?" O yedekte kaydı olmadığı için boşalan: "+bos.join(", ")+".":""),geriAl?null:s.oncesi);ciz();return s})}
 window.ykGeriDon=geriDon;
 $("ykGonder").onclick=function(){YK.gonder(function(s,m){msg(m);ciz()})};
 $("ykYukleB").onclick=function(){var f=$("ykDosya");f.value="";f.click()};

@@ -7,7 +7,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var KAT = [
     ['yem', 'Yem / hammadde'], ['hastalik', 'Hastalık'], ['asi', 'Aşı'],
-    ['anatomi', 'Anatomi'], ['sozluk', 'Sözlük'], ['kavram', 'Rasyon ölçüsü']
+    ['anatomi', 'Anatomi'], ['sozluk', 'Sözlük'], ['kavram', 'Rasyon ölçüsü'],
+    ['bilgi', 'Bilgi Bankası'], ['program', 'Program']
   ];
   var KATAD = {}; KAT.forEach(function (x) { KATAD[x[0]] = x[1]; });
 
@@ -126,7 +127,7 @@
       h += '<div class="grp"><div class="grpH">' + x[1] + ' (' + g.length + ')</div>';
       gosterilen.forEach(function (e) {
         toplam++;
-        h += '<div class="it"><div class="t">' + vurgula(e.t, kelimeler) +
+        h += '<div class="it"><div class="t"><span>' + vurgula(e.t, kelimeler) + '</span>' +
           '<span class="bd ' + e.c + '">' + KATAD[e.c] + '</span>' +
           (e.s ? '<span class="sub">' + esc(e.s) + '</span>' : '') + '</div>' +
           (e.d ? '<div class="d">' + vurgula(e.d, kelimeler) + '</div>' : '') +

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* YemAkıl — Tek Arama dizini üreticisi (V295, Aşama 1)
    Kullanım: node tools/ara_index.mjs        → ara-index.json üretir
-   Gerçek çalışma verisinden (index.html + saglik.html) aranabilir kayıtları çıkarır.
+   Gerçek çalışma verisinden (index.html + saglik.html + bilgi-veri.js) aranabilir kayıtları çıkarır.
+   Bilgi Bankası kartları için önce tools/bilgi_besin.mjs çalışmış olmalı.
    YEM/HASTALIK/SÖZLÜK/ANATOMİ/AŞI/KAVRAM içerikleri değişince yeniden çalıştırın (YAYIN.md).
    Çevrimdışı: ara.html bu JSON'u yükler; başka veri kaynağına gerek yok. */
 import { fileURLToPath } from 'url';
@@ -43,7 +44,10 @@ const kisalt = (s, n = 170) => { s = String(s || '').replace(/\s+/g, ' ').trim()
     }
     if (typeof EXP !== 'undefined') {
       Object.keys(EXP).forEach(key => {
-        r.kavram.push({ t: key, c: 'kavram', s: '', d: 'Rasyon değerlendirmesinde kullanılan ölçü; düşük/yüksek olduğunda ne anlama geldiği ve ne yapılacağı Rasyon’da açıklanır.', u: 'index.html#ara=' + encodeURIComponent('kavram:' + key), k: '' });
+        // ölçünün kendi açıklaması (genel metin): düşükse / yüksekse ne olur
+        const kes = s => s.length > 130 ? s.slice(0, 129) + '…' : s;
+        const lo = EXPGET(key, 0, []) || EXPGET(key, 0), hi = EXPGET(key, 1, []) || EXPGET(key, 1);
+        r.kavram.push({ t: key, c: 'kavram', s: '', d: [lo && 'Düşükse: ' + kes(lo.t[0]), hi && 'Yüksekse: ' + kes(hi.t[0])].filter(Boolean).join(' '), u: 'index.html#ara=' + encodeURIComponent('kavram:' + key), k: '' });
       });
     }
     return r;
@@ -91,6 +95,21 @@ const kisalt = (s, n = 170) => { s = String(s || '').replace(/\s+/g, ' ').trim()
   out.push(...saglik.hastalik, ...saglik.sozluk, ...saglik.anatomi, ...saglik.asi);
 
   await b.close();
+
+  /* ---- 3) BİLGİ BANKASI (bilgi-veri.js) ve programların kendisi ---- */
+  const w = {};
+  new Function('window', fs.readFileSync(path.join(ROOT, 'bilgi-veri.js'), 'utf8'))(w);
+  const ROL = { enerji: 'Enerji yemi', protein: 'Protein yemi', kaba: 'Kaba yem', silaj: 'Silaj', vitamin: 'Vitamin', mineral: 'Mineral', 'katkı': 'Katkı' };
+  Object.keys(w.BILGI.yem).forEach(ad => {
+    const o = w.BILGI.yem[ad];
+    out.push({ t: ad, c: 'bilgi', s: ROL[o.rol] || o.rol, d: kisalt(o.ozet), u: 'bilgi.html#yem=' + encodeURIComponent(ad), k: [].concat(o.zarar, o.dikkat).map(z => z.b).join(' ') });
+  });
+  [['Rasyon', 'index.html', 'Süt, besi, düve, koyun ve buzağı için rasyon hesaplama ve değerlendirme.', 'yem karışımı premiks gebe kuru dönem'],
+   ['Fiyatlar', 'fiyat.html', 'Yem hammaddelerinin yurt içi borsa ve dünya fiyatları, geçmişi ve grafikleri; kur ve motorin.', 'fiyat borsa dolar piyasa'],
+   ['Sağlık', 'saglik.html', 'Hastalık rehberi, aşı programları, anatomi ve sözlük.', 'veteriner tedavi'],
+   ['Nakliye', 'nakliye.html', 'Yem nakliyesi: il, ilçe ve köye yol mesafesi, motorin fiyatına göre ton başına taşıma ücreti.', 'taşıma kamyon km mesafe navlun'],
+   ['Bilgi Bankası', 'bilgi.html', 'Hammadde, vitamin, mineral ve katkı kartları: ne işe yarar, ne kadar verilir, nelere dikkat edilir.', 'rehber ansiklopedi']
+  ].forEach(x => out.push({ t: x[0], c: 'program', s: '', d: x[2], u: x[1], k: x[3] }));
 
   // tekilleştir (t+c+u aynıysa bir kez)
   const gor = new Set(), tekil = [];

@@ -535,7 +535,7 @@ export const USDA = [
 export function usdaOku(txt) {
   const tm = txt.match(/Report for \d{1,2}\/\d{1,2}\/\d{4}\s*-\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   if (!tm) return null;
-  const tarih = `${tm[3]}-${tm[1].padStart(2, "0")}-${tm[2].padStart(2, "0")}`, sonuc = {};
+  const tarih = `${tm[3]}-${tm[1].padStart(2, "0")}-${tm[2].padStart(2, "0")}`, sonuc = {}, atlanan = [];
   let urun = null;
   for (const satir of txt.split(/\r?\n/)) {
     const t = satir.trim();
@@ -545,14 +545,14 @@ export function usdaOku(txt) {
     // Sütun yeri sayfadan sayfaya kaydığı için (V308) konuma değil sıraya bakılır: baz (…F) ve değişim (UP/DN …) çıkınca
     // satırda sırayla "en düşük–en yüksek" (ya da tek fiyat), Average ve varsa Year Ago kalır. Ortalama aralığın dışındaysa satır alınmaz.
     const S = t.replace(/-?[\d,]+\.\d+F\b/g, " ").replace(/\b(?:UP|DN)\s+[\d,]+\.\d+/g, " ").match(/[\d,]+\.\d{2}(?:-[\d,]+\.\d{2})?/g) || [];
-    if (S.length < 2) continue;
+    if (S.length < 2) { if (!/^FOB:/.test(t)) atlanan.push(t.replace(/\s+/g, " ")); continue; }
     const ar = S[0].split("-").map((x) => parseFloat(x.replace(/,/g, ""))), v = parseFloat(S[1].replace(/,/g, ""));
-    if (!(v > 0) || S[1].includes("-") || v < ar[0] - 0.01 || v > ar[ar.length - 1] + 0.01) continue;
+    if (!(v > 0) || S[1].includes("-") || v < ar[0] - 0.01 || v > ar[ar.length - 1] + 0.01) { atlanan.push(t.replace(/\s+/g, " ")); continue; }
     (sonuc[urun.ad] = sonuc[urun.ad] || []).push(v);
   }
   const out = {};
   for (const [ad, L] of Object.entries(sonuc)) out[ad] = Math.round((L.reduce((a, b) => a + b, 0) / L.length) * 1.10231131 * 100) / 100;
-  return { tarih, fiyat: out };
+  return { tarih, fiyat: out, ...(atlanan.length ? { atlanan } : {}) }; // atlanan: okunamayan FOB satırları (günlüğe yazılır, sessizce düşmez)
 }
 export function cepeaTablo(html) {
   const t = (html.match(/<table[\s\S]*?<\/table>/) || [""])[0], out = [];
@@ -913,6 +913,7 @@ else for (const rapor of ["3511", "3512"]) {
     for (const [ad, v] of Object.entries(o.fiyat)) usdaSon[ad] = [o.tarih, v];
     usdaTamam++;
     console.log("USDA", rapor, o.tarih, JSON.stringify(o.fiyat));
+    if (o.atlanan) console.error("USDA", rapor, "okunamayan FOB satırı (ortalamaya girmedi):", o.atlanan.join(" | "));
   } catch (e) { console.error("USDA", rapor, "çekilemedi:", e.message); }
 }
 for (const u of USDA) {
