@@ -5,8 +5,8 @@ var B=(window.BILGI&&window.BILGI.yem)||{};
 var $=function(id){return document.getElementById(id)};
 
 /* Türkçe harfe duyarsız arama anahtarı */
-function fold(s){return (s||"").toString().toLowerCase()
-  .replace(/ı/g,"i").replace(/İ/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g")
+function fold(s){return (s||"").toString().replace(/[İI]/g,"i").toLowerCase()
+  .replace(/ı/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g")
   .replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/â/g,"a").replace(/î/g,"i").replace(/û/g,"u");}
 function esc(s){return (s==null?"":String(s)).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});}
 
@@ -20,7 +20,7 @@ function rolKisa(r){return {enerji:"Enerji",protein:"Protein",kaba:"Kaba yem",si
 var HMAP={asidoz:"22",sara:"23",aflatoksin:"68",mikotoksin:"68",kuf:"68",nitrat:"67",ure:"66",timpani:"25",sisme:"25",idraryolu:"27",idrartasi:"27",pem:"28",tetani:"44"};
 
 /* besin satır tanımları */
-var BESROWS=[["dm","Kuru madde","%"],["me","Enerji (ME)","ME/kg KM"],["cp","Ham protein","% KM"],["nisasta","Nişasta","% KM"],["seker","Şeker","% KM"],["yag","Ham yağ","% KM"],["bypass","Bypass protein (RUP)","% HP"],["lizin","Lizin","% HP"],["metiyonin","Metiyonin","% HP"],["ndf","NDF (lif)","% KM"],["adf","ADF","% KM"],["ca","Kalsiyum","% KM"],["ph","Fosfor","% KM"]];
+var BESROWS=[["dm","Kuru madde","%"],["me","Enerji (ME)","ME/kg KM"],["cp","Ham protein","% KM"],["nisasta","Nişasta","% KM"],["seker","Şeker","% KM"],["yag","Ham yağ","% KM"],["bypass","Bypass protein (RUP)","% HP"],["lizin","Lizin","% HP"],["metiyonin","Metiyonin","% HP"],["ndf","NDF (lif)","% KM"],["adf","ADF","% KM"],["ca","Kalsiyum","% KM"],["ph","Fosfor","% KM"],["mg","Magnezyum","% KM"],["na","Sodyum","% KM"],["cl","Klor","% KM"]];
 
 /* her yem için aranabilir metin */
 var ADLAR=Object.keys(B);
@@ -39,32 +39,38 @@ ADLAR.forEach(function(ad){var o=B[ad];var parts=[ad,o.ozet,o.gorev,o.eksiklik,o
 var curRol="";
 
 /* ---- Liste görünümü ---- */
-function skor(ad,o,q){ // basit: ad başı > ad içi > metin
-  var fa=fold(ad);
+function kelimeler(q){return q.split(/\s+/).filter(Boolean);}
+/* adın tamamı > ad başı > kelimelerin hepsi adda (kelime başı > içi) > kartın metninde; kelime sırası önemsiz.
+   Üç harfe kadar kısa kelime metinde yalnız kelime başında aranır ("üre" yazınca "süre" çıkmasın). */
+function skor(ad,o,q){
   if(!q)return 1;
+  var fa=fold(ad),bas=" "+fa.replace(/[^a-z0-9]+/g," "),w=kelimeler(q);
+  if(fa===q)return 200;
   if(fa.indexOf(q)===0)return 100;
-  if(fa.indexOf(q)>=0)return 60;
-  if(o._f.indexOf(q)>=0)return 20;
-  return 0;
+  if(w.every(function(x){return bas.indexOf(" "+x)>=0;}))return 80;
+  if(w.every(function(x){return fa.indexOf(x)>=0;}))return 60;
+  return w.every(function(x){return x.length>3?o._f.indexOf(x)>=0:(" "+o._f).search(new RegExp("[^a-z0-9]"+x.replace(/[^a-z0-9]/g,"\\$&")))>=0;})?20:0;
 }
-function vurgula(t,q){if(!q)return esc(t);var ft=fold(t),i=ft.indexOf(q);if(i<0)return esc(t);
-  return esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length));}
+function vurgula(t,q){if(!q)return esc(t);var ft=fold(t),isr=[],h="",i;
+  kelimeler(q).forEach(function(x){for(i=ft.indexOf(x);i>=0;i=ft.indexOf(x,i+x.length))for(var j=0;j<x.length;j++)isr[i+j]=1;});
+  for(i=0;i<t.length;i++){if(isr[i]&&!isr[i-1])h+="<mark>";h+=esc(t[i]);if(isr[i]&&!isr[i+1])h+="</mark>";}
+  return h;}
 
 function renderListe(){
   var q=fold(($("q").value||"").trim());
   var box=$("liste");box.innerHTML="";
   var hit=ADLAR.map(function(ad){return {ad:ad,o:B[ad],s:skor(ad,B[ad],q)};})
     .filter(function(x){return x.s>0 && (!curRol||x.o.rol===curRol);});
-  // türe göre grupla
-  var grp={};hit.forEach(function(x){(grp[x.o.rol]=grp[x.o.rol]||[]).push(x);});
+  // arama varsa adı eşleşenler en üstte tek grup; kalanı türe göre
+  var grp={};hit.forEach(function(x){var g=q&&x.s>=60?"ad":x.o.rol;(grp[g]=grp[g]||[]).push(x);});
   var n=hit.length,html="";
-  ROLSIRA.forEach(function(rol){
-    var arr=grp[rol];if(!arr||!arr.length)return;
+  ["ad"].concat(ROLSIRA).forEach(function(g){
+    var arr=grp[g];if(!arr||!arr.length)return;
     arr.sort(function(a,b){return b.s-a.s||a.ad.localeCompare(b.ad,"tr");});
-    html+='<div class="grp"><div class="grpH">'+esc(ROLAD[rol]||rol)+' ('+arr.length+')</div>';
+    html+='<div class="grp"><div class="grpH">'+esc(g==="ad"?"Adında geçenler":ROLAD[g]||g)+' ('+arr.length+')</div>';
     arr.forEach(function(x){
-      var ozetK=(x.o.ozet||"").split(". ")[0];if(ozetK.length>90)ozetK=ozetK.slice(0,88)+"…";
-      html+='<button class="it" data-ad="'+esc(x.ad)+'"><span class="t">'+vurgula(x.ad,q)+' <span class="bd '+(ROLCLS[rol]||"")+'">'+esc(rolKisa(rol))+'</span></span><span class="d">'+esc(ozetK)+'</span></button>';
+      var rol=x.o.rol,ozetK=(x.o.ozet||"").split(". ")[0];if(ozetK.length>90)ozetK=ozetK.slice(0,88)+"…";
+      html+='<button class="it" data-ad="'+esc(x.ad)+'"><span class="t"><span>'+vurgula(x.ad,q)+'</span> <span class="bd '+(ROLCLS[rol]||"")+'">'+esc(rolKisa(rol))+'</span></span><span class="d">'+esc(ozetK)+'</span></button>';
     });
     html+='</div>';
   });
@@ -92,7 +98,7 @@ function besinTablo(o){
     if(rg&&rg.length===2&&rg[0]!=null&&rg[1]!=null&&rg[0]!==rg[1])rgh=' <span class="rng">('+esc(rg[0])+'–'+esc(rg[1])+')</span>';
     rows+='<tr><td>'+esc(r[1])+'</td><td>'+esc(v)+rgh+'<span class="u">'+esc(r[2])+'</span></td></tr>';});
   if(!rows)return "";
-  return '<div class="sec"><h2>Besin değeri</h2><table class="bt"><tbody>'+rows+'</tbody></table><p class="note">Ortadaki koyu değer tipik ortalamadır (Rasyon hesabında bu kullanılır); parantezdeki aralık ürüne, çeşide, hasada ve işlemeye göre tipik değişim aralığıdır.</p></div>';
+  return '<div class="sec"><h2>Besin değeri</h2><table class="bt"><tbody>'+rows+'</tbody></table><p class="note">'+esc(o.besinNot||"Ortadaki koyu değer tipik ortalamadır (Rasyon hesabında bu kullanılır); parantezdeki aralık ürüne, çeşide, hasada ve işlemeye göre tipik değişim aralığıdır.")+'</p></div>';
 }
 function kullanBlok(o){
   if(!o.kullan)return "";

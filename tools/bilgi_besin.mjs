@@ -16,6 +16,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BESIN_ALAN = ['dm', 'me', 'cp', 'ndf', 'adf', 'ca', 'ph'];
 // V297: genişletilmiş besin — motorun kendi hesabından (mx0/staOf/carbOf), yalnız >0 ise yazılır.
 const EK_ALAN = ['nisasta', 'seker', 'yag', 'bypass', 'lizin', 'metiyonin'];
+// Mineral/katkı kartlarında ürünün alınma nedeni olan değer (oksitte Mg, tuzda Na/Cl, melasta şeker, bypass yağda yağ): yalnız belirgin (≥%5) olan yazılır.
+const VMK_ALAN = ['mg', 'na', 'cl', 'seker', 'yag'];
 
 (async () => {
   const icerik = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'bilgi_icerik.json'), 'utf8'));
@@ -44,9 +46,11 @@ const EK_ALAN = ['nisasta', 'seker', 'yag', 'bypass', 'lizin', 'metiyonin'];
       const o = { dm: f.dm, me: f.me, cp: f.cp, ndf: f.ndf, adf: f.adf, ca: f.ca, ph: f.ph };
       // Genişletilmiş besin: motorun kendi yem-başına hesabından (kütüphaneyle birebir tutarlı).
       try { if (typeof staOf === 'function') o.nisasta = num(staOf(f)); } catch (e) {}
-      try { if (typeof carbOf === 'function') o.seker = num(carbOf(f).sug); } catch (e) {}
+      try { if (typeof carbOf === 'function') { const c = carbOf(f); o.seker = num(c.sug); o.sekerVar = !!c.known; } } catch (e) {}
       try {
-        if (typeof mx0 === 'function') { const x = mx0(f); o.yag = num(x.ee); o.bypass = num(x.rup); o.lizin = num(x.lys); o.metiyonin = num(x.met); }
+        if (typeof mx0 === 'function') { const x = mx0(f); o.yag = num(x.ee); o.bypass = num(x.rup); o.lizin = num(x.lys); o.metiyonin = num(x.met); o.mg = num(x.mg); o.na = num(x.na); o.cl = num(x.cl); }
+        // Süt ikame yeminde yağ, ürünün adındaki etiket değeridir (motorun aile değeri üç ürüne de aynı %18'i verir); kuru maddeye çevrilir.
+        const y = /^Süt ikame yemi.*%(\d+) yağ/.exec(f.n); if (y && f.dm) o.yag = +y[1] / f.dm * 100;
       } catch (e) {}
       m[f.n] = o;
     });
@@ -72,6 +76,7 @@ const EK_ALAN = ['nisasta', 'seker', 'yag', 'bypass', 'lizin', 'metiyonin'];
       // Genişletilmiş besin yalnız YEM rollerinde anlamlıdır (mineral/vitamin/katkıda gösterilmez);
       // yalnız >0 olanları yaz.
       if (yemRol) EK_ALAN.forEach(k => { if (L[k] != null && L[k] > 0) besin[k] = Math.round(L[k] * 10) / 10; });
+      else VMK_ALAN.forEach(k => { if (L[k] >= 5 && (k !== 'seker' || L.sekerVar)) besin[k] = Math.round(L[k] * 10) / 10; });
       // V300: değişim aralığı — yalnız besinde dolu olan alanlar için; tipik (merkez) değeri
       // mutlaka içine alacak biçimde kırpılır (güvenlik), min<max olmalı.
       const ar = aralikMap[e.ad];
@@ -100,7 +105,7 @@ const EK_ALAN = ['nisasta', 'seker', 'yag', 'bypass', 'lizin', 'metiyonin'];
       kalite: e.kalite || null,
       sindirim: e.sindirim || '', zarar: e.zarar || [], saha: e.saha || null, ekonomi: e.ekonomi || '',
       dikkat: e.dikkat || [], saklama: e.saklama || '', turkiye: e.turkiye || '',
-      fiyat: !!e.fiyat, besin: L ? besin : null, kaynaklar: e.kaynaklar || []
+      fiyat: !!e.fiyat, besin: L ? besin : null, besinNot: e.besinNot || undefined, kaynaklar: e.kaynaklar || []
     };
   }
 
