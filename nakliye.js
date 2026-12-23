@@ -75,6 +75,7 @@ function ciz(){
  $("nkBirim").textContent=gc?f(r,4)+" TL/ton/km":"—";
  $("nkFormul").textContent=gc?"(("+f(S.d.mot,2)+" × "+String(S.d.cons).replace(".",",")+") + "+String(S.d.oth).replace(".",",")+") × "+String(S.d.mar).replace(".",",")+" ÷ "+String(S.d.cap).replace(".",",")+" = "+f(r,4):"Önce şu değerleri girin: "+eksikAd()+".";
  motCiz();
+ if(gc&&$("nkMsg").textContent.indexOf("Paylaşılmadı")===0)$("nkMsg").textContent=""; /* eksik değer girildi; eski uyarı kalmasın */
  var h="";son=null;
  if(yolDurum==="yukleniyor")h='<p class="mu" id="nkBekle">Yol haritası yükleniyor… (ilk açılışta bir kez indirilir)</p>';
  else if(!b)h='<p class="mu">Gidilecek yeri seçin: il, ilçe ya da köy.</p>';
@@ -84,7 +85,7 @@ function ciz(){
   [[0],[1],[2],[3],[4,5]].forEach(function(g,i){var t=g.reduce(function(q,j){return q+sn[j]},0);if(t>=1)pr.push(ad[i]+" "+f(t)+" km")});
   h='<div class="sn"><div id="nkKmKart" class="snc" role="button" tabindex="0" aria-label="Mesafeyi elle düzelt"><small>Mesafe (tek yön)</small><b id="nkKm">'+f(x.km)+' km</b><span class="dz">✎ elle düzelt</span></div><div id="nkTlKart" class="snc" role="button" tabindex="0" aria-label="Nakliye ücretini elle düzelt"><small>Nakliye</small><b id="nkTl">'+(gc?f(tl)+' TL/ton':'—')+'</b><span class="dz">'+(gc?'✎ elle düzelt':'önce '+ek[0][1]+' girin')+'</span></div></div>'
    +(gc?'':'<p class="wa sm" id="nkEksik">Fiyat hesaplanamıyor. Aşağıdaki "Hesap değerleri"nden şunu girin: '+esc(eksikAd())+'.</p>')
-   +(x.elle?'<p class="wa sm">Km\'yi siz girdiniz ('+f(x.km)+' km). Programın hesabı: '+f(x.hesapKm)+' km. <button type="button" class="lk" id="nkKmSil">Hesaplanan km\'ye dön</button></p>':'')+(gec>0?'<p class="wa sm">Nakliye ücretini <b>şimdilik</b> '+f(gec)+' TL/ton yaptınız (kaydedilmedi). <button type="button" class="lk" id="nkGecSil">Geri al</button></p>':(T.elle?'<p class="wa sm">Nakliye ücretini siz girdiniz ('+f(T.tl)+' TL/ton). Programın hesabı: '+f(T.tl0)+' TL/ton. <button type="button" class="lk" id="nkTlSil">Hesaplanan ücrete dön</button></p>':''))
+   +(x.elle?'<p class="wa sm">Km\'yi siz girdiniz ('+f(x.km)+' km). Programın hesabı: '+f(x.hesapKm)+' km. <button type="button" class="lk" id="nkKmSil">Hesaplanan km\'ye dön</button></p>':'')+(gec>0?'<p class="wa sm">Nakliye ücretini <b>şimdilik</b> '+f(gec)+' TL/ton yaptınız (kaydedilmedi). <button type="button" class="lk" id="nkGecSil">Geri al</button></p>':(T.elle?'<p class="wa sm">Nakliye ücretini siz girdiniz ('+f(T.tl)+' TL/ton).'+(gc?' Programın hesabı: '+f(T.tl0)+' TL/ton.':'')+' <button type="button" class="lk" id="nkTlSil">Hesaplanan ücrete dön</button></p>':''))
    +(x.kaynak==="kus"?'<p class="wa sm">Yol haritası kullanılamadı; mesafe kuş uçuşu × 1,3 ile tahmin edildi. Km\'yi kendiniz girmeniz daha doğru olur.</p>':'')
    +'<div class="tn"><label for="nkTon">Yük (ton)</label><input id="nkTon" inputmode="decimal" value="'+String(ton).replace(".",",")+'"><span id="nkTop">'+(gc?'Toplam: <b>'+f(Math.round(tl*ton))+' TL</b>':'')+'</span></div>'
    +(feribot(a,b)?'<p class="wa sm" id="nkFeribot">Adaya feribotla geçilir; feribot ücreti dahil değil.</p>':'')
