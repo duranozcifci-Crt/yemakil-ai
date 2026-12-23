@@ -6,7 +6,9 @@
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
 function f(v,d){return Number(v).toLocaleString("tr-TR",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
-function num(v){var x=parseFloat(String(v).replace(/\s/g,"").replace(",","."));return isFinite(x)?x:0}
+function num(v){var s=String(v).replace(/\s/g,"");if(s.indexOf(",")>=0)s=s.replace(/\./g,"").replace(",",".");var x=parseFloat(s);return isFinite(x)?x:0}
+/* V308: km, TL/ton ve yükte ekrandaki gibi binlik noktalı yazım (3.250 → 3250); motorin/tüketimde 91.08 ondalık kalır (num) */
+function numB(v){var s=String(v).replace(/\s/g,"");return num(/^\d{1,3}(\.\d{3})+$/.test(s)?s.replace(/\./g,""):s)}
 function trKey(s){return String(s).replace(/[çÇ]/g,"c").replace(/[ğĞ]/g,"g").replace(/[ıİIî]/g,"i").replace(/[öÖ]/g,"o").replace(/[şŞ]/g,"s").replace(/[üÜû]/g,"u").replace(/[âÂ]/g,"a").toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
 var cmp=function(a,b){return a.localeCompare(b,"tr")};
 var VARS={cons:0.4,oth:20,mar:1.25,cap:27};
@@ -80,12 +82,12 @@ function ciz(){
    +(b.i?'<button type="button" class="btn l" id="nkIlT">'+esc(b.i)+' ilinin bütün ilçelerini göster</button>':'');}
  $("nkSonuc").innerHTML=h;
  var e;
- if((e=$("nkTon")))e.oninput=function(){S.ton=num(this.value);save();var x=son,t=S.ton>0?S.ton:S.d.cap,g=(nkGec&&nkGec.key===rotaKey(a,b)&&nkGec.tl>0)?nkGec.tl:0,tt=g>0?g:nakTl(a,b,x.km,birim()).tl;$("nkTop").innerHTML=S.d.mot>0?'Toplam: <b>'+f(Math.round(tt*t))+' TL</b>':''};
+ if((e=$("nkTon")))e.oninput=function(){S.ton=numB(this.value);save();var x=son,t=S.ton>0?S.ton:S.d.cap,g=(nkGec&&nkGec.key===rotaKey(a,b)&&nkGec.tl>0)?nkGec.tl:0,tt=g>0?g:nakTl(a,b,x.km,birim()).tl;$("nkTop").innerHTML=S.d.mot>0?'Toplam: <b>'+f(Math.round(tt*t))+' TL</b>':''};
  if((e=$("nkKmSil")))e.onclick=function(){delete S.kmElle[rotaKey(a,b)];save();ciz()};
- if((e=$("nkKmK")))e.onclick=function(){var v=Math.round(num($("nkKmE").value));if(v>0&&v<5000)S.kmElle[rotaKey(a,b)]=v;else delete S.kmElle[rotaKey(a,b)];save();ciz()};
+ if((e=$("nkKmK")))e.onclick=function(){var v=Math.round(numB($("nkKmE").value));if(v>0&&v<5000)S.kmElle[rotaKey(a,b)]=v;else delete S.kmElle[rotaKey(a,b)];save();ciz()};
  if((e=$("nkTlSil")))e.onclick=function(){delete S.tlElle[rotaKey(a,b)];save();ciz()};
- if((e=$("nkTlK")))e.onclick=function(){nkGec=null;var v=Math.round(num($("nkTlE").value));if(v>0&&v<100000)S.tlElle[rotaKey(a,b)]=v;else delete S.tlElle[rotaKey(a,b)];save();ciz()};
- if((e=$("nkTlG")))e.onclick=function(){var v=Math.round(num($("nkTlE").value));nkGec=(v>0&&v<100000)?{key:rotaKey(a,b),tl:v}:null;ciz()};
+ if((e=$("nkTlK")))e.onclick=function(){nkGec=null;var v=Math.round(numB($("nkTlE").value));if(v>0&&v<100000)S.tlElle[rotaKey(a,b)]=v;else delete S.tlElle[rotaKey(a,b)];save();ciz()};
+ if((e=$("nkTlG")))e.onclick=function(){var v=Math.round(numB($("nkTlE").value));nkGec=(v>0&&v<100000)?{key:rotaKey(a,b),tl:v}:null;ciz()};
  if((e=$("nkGecSil")))e.onclick=function(){nkGec=null;ciz()};
  /* V285: büyük Mesafe / Nakliye kartına dokununca ilgili elle düzeltme kutusu açılır ve imleç içine gelir */
  function nkDuzeltAc(detId,inpId){var d=$(detId);if(!d)return;d.open=true;try{d.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}var ip=$(inpId);if(ip)try{ip.focus();ip.select()}catch(x){}}

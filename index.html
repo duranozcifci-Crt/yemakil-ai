@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json"><title>YemAkıl Rasyon</title>
-<script src="yedek.js?v=307"></script>
+<script src="yedek.js?v=308"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3efeb;--card:#fdfcfb;--tx:#1f1a17;--mu:#6b625b;--ac:#d9580a;--on:#fff;--bd:#dcd3cb;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -110,7 +110,7 @@ details.ogrB{border-left:3px solid var(--ac);padding:0 0 2px 10px;margin:8px 0}d
 body:not(.ogr-on) .ogrB,body:not(.ogr-on) .ogrL{display:none!important}
 table.ogrT{width:100%;table-layout:fixed;font-size:12px;margin:4px 0 6px;border-collapse:collapse}table.ogrT th,table.ogrT td{text-align:left;white-space:normal;overflow-wrap:anywhere;padding:4px 3px;vertical-align:top}table.ogrT th:nth-child(1),table.ogrT td:nth-child(1){width:34%}table.ogrT th:nth-child(3),table.ogrT td:nth-child(3){width:25%}table.ogrT tr.ogrG td{font-weight:600;color:var(--ac);padding-top:8px}details.ogrP{border-bottom:1px dashed var(--bd);padding:1px 0}details.ogrP summary{font-size:13px;padding:6px 0;cursor:pointer}details.ogrP p.s{margin:3px 0 3px 8px}.ogrB p.ogrKy{font-size:12px;color:var(--mu)}
 </style></head><body><main>
-<h1 aria-label="YemAkıl Rasyon" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;color:#111;border-bottom:1px solid #e3e3e3;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px"><img src="logo-rasyon-yuvarlak.png" width="64" height="64" alt="yemakıl Rasyon" style="border-radius:14px"><button type="button" id="ogrTgl" aria-pressed="false" title="Öğretici mod: her bölümde ne işe yaradığını ve sonuçların nasıl okunduğunu anlatır">🎓 Öğretici</button><a href="ara.html" aria-label="Ara: YemAkıl'da her şeyi ara" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;text-decoration:none;color:inherit">🔍 Ara</a><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#fff">YemAkıl</a><span style="color:#555;font-size:11px;font-weight:400;opacity:.75">v307</span></h1>
+<h1 aria-label="YemAkıl Rasyon" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;color:#111;border-bottom:1px solid #e3e3e3;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px"><img src="logo-rasyon-yuvarlak.png" width="64" height="64" alt="yemakıl Rasyon" style="border-radius:14px"><button type="button" id="ogrTgl" aria-pressed="false" title="Öğretici mod: her bölümde ne işe yaradığını ve sonuçların nasıl okunduğunu anlatır">🎓 Öğretici</button><a href="ara.html" aria-label="Ara: YemAkıl'da her şeyi ara" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;text-decoration:none;color:inherit">🔍 Ara</a><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#fff">YemAkıl</a><span style="color:#555;font-size:11px;font-weight:400;opacity:.75">v308</span></h1>
 
 <div class="seg" id="seg"></div>
 <div id="sutPanel" style="scroll-margin-top:8px"><h2 id="sutH">Irk ve verim</h2>
@@ -2528,7 +2528,7 @@ $("cin").oninput=function(e){var q=e.target.dataset.cc;if(q){var v=e.target.valu
 if(S.type==="koyun"){renderKIn();applyRefK(S.t.koyun);renderTargets()}
 if(S.type==="buzagi"){renderCIn();applyRefC(S.t.buzagi);renderTargets()}
 </script>
-<script src="veri.js?v=307"></script><script>
+<script src="veri.js?v=308"></script><script>
 /* ===== ÖĞRETİCİ MOD (V206): tek anahtar "yemakil-ogretici" ("1"/"0") — ortak arayüz tercihi (Fiyatlar ve Sipariş de okur), uygulama verisi değildir.
    Açıkken her bölüme "Öğretici · …" kutusu (ne işe yarar / nasıl kullanılır / sonuçlar nasıl okunur) ve riskli kartlara tek satır "neden → sonuç → ne yapmalı" eklenir.
    Hesaplamalara dokunmaz: kutular yalnız görünüme eklenir, raporda yer almaz. Eski Çiftlik yemi "Öğretici mod" kutucuğu (S.ym.teach) bu anahtara taşınır. ===== */
@@ -2894,7 +2894,7 @@ function saveFarm(name){var it=curItems();if(!it.length){alert("Önce rasyona ha
  var rec={id:id,name:name||("Çiftlik "+(savedList().length+1)),date:d.toISOString().slice(0,10),type:S.type,anim:animSnap(),feeds:snapFeeds(),cost:Math.round(m.cost*100)/100,dm:Math.round(m.dm_*100)/100};
  var same=savedList().filter(function(r){return r.name===rec.name})[0];if(same&&confirm('"'+rec.name+'" kayıtlı. Üzerine yazılsın mı? (İptal: yeni kayıt olarak eklenir)')){rec.id=same.id;savedList()[savedList().indexOf(same)]=rec}else savedList().unshift(rec);
  S.farmName=rec.name;save();renderSaved();var sd=$("savedDet");if(sd)sd.open=true;return rec}
-function loadFarm(id){var r=savedList().filter(function(x){return x.id===id})[0];if(!r)return;snapRat();S.type=r.type;var a=r.anim||{};if(a.breed)S.breed=a.breed;if(a.b)S.b=JSON.parse(JSON.stringify(a.b));if(a.bb){S.bb=S.bb||{};Object.keys(a.bb).forEach(function(q){S.bb[q]=a.bb[q]})}if(a.k)S.k=a.k;if(a.c)S.c=a.c;if(a.t)S.t[S.type]=Object.assign({},a.t);S.man=a.man||{};
+function loadFarm(id){var r=savedList().filter(function(x){return x.id===id})[0];if(!r)return;snapRat();S.type=r.type;/* V308: yalnız kaydın kendi türünün hayvan bilgisi, kopyalanarak yüklenir (öteki türlerin girdileri ve kaydın kendisi değişmez) */var a=JSON.parse(JSON.stringify(r.anim||{})),ty=r.type;if(ty==="sut"){if(a.breed)S.breed=a.breed;if(a.b)S.b=a.b;S.man=a.man||{}}else if(ty==="besi"&&a.bb){S.bb=S.bb||{};Object.keys(a.bb).forEach(function(q){S.bb[q]=a.bb[q]})}else if(ty==="koyun"&&a.k)S.k=a.k;else if(ty==="buzagi"&&a.c)S.c=a.c;if(a.t)S.t[ty]=a.t;
  S.feeds.forEach(function(x){x.on=false;x.kg=0});
  r.feeds.forEach(function(q){var x=S.feeds.filter(function(y){return y.n===q.n})[0];if(!x){x={n:q.n,k:q.k||0,on:true,p:0,mn:0,mx:"",fam:q.fam||"",v:q.v||0,src:"analiz",adf:0};S.feeds.push(x)}Object.keys(q).forEach(function(z){x[z]=JSON.parse(JSON.stringify(q[z]))});x.on=true});
  S.farmName=r.name;renderSeg();showPanels();if(S.type==="sut"){renderBreed();renderBin()}if(S.type==="besi"&&window.renderBesiIn)renderBesiIn();if(S.type==="koyun")renderKIn();if(S.type==="buzagi")renderCIn();renderTargets();renderFarm();renderFeeds();renderCmp();var so=$("solOut");if(so)so.innerHTML="";$("out").innerHTML="";save();renderSaved();
@@ -2963,7 +2963,7 @@ function shareReport(){shareTxt("YemAkıl Rasyon raporu",reportText())}
  renderSaved();
 })();
 renderCmp();
-</script><script src="saglik.js?v=307"></script>
+</script><script src="saglik.js?v=308"></script>
 <script>
 /* ===== YEM YAP: çiftlikte karma yem formülasyonu (en düşük maliyet, hedef analiz) ===== */
 var YPRE={"Süt 19":{cp:19,sta:27,me:2725,ndf:24,ca:[0.8,1.2],p:[0.45,0.7]},"Süt 21":{cp:21,sta:27,me:2875,ndf:22,ca:[0.8,1.2],p:[0.45,0.7]},"Süt 23 (pik)":{cp:23,sta:27,me:2975,ndf:22,ca:[0.8,1.2],p:[0.45,0.7]},"Kuru dönem 16":{cp:16,sta:26,me:2625,ndf:28,ca:[0.3,0.6],p:[0.3,0.5]},"Düve 16":{cp:16,sta:26,me:2625,ndf:28,ca:[0.6,1.0],p:[0.4,0.6]},"Besi başlangıç 16":{cp:16,sta:28,me:2725,ndf:24,ca:[0.6,1.0],p:[0.35,0.55]},"Besi geliştirme 15":{cp:15,sta:30,me:2675,ndf:24,ca:[0.6,1.0],p:[0.35,0.55]},"Besi bitiş 14":{cp:14,sta:39,me:2775,ndf:20,ca:[0.6,1.0],p:[0.3,0.5]},"Toklu besi 13":{cp:13,sta:40,me:2800,ndf:20,ca:[0.9,1.3],p:[0.3,0.42]},"Kuzu büyütme 17":{cp:17,sta:30,me:2800,ndf:20,ca:[0.9,1.3],p:[0.3,0.42]},"Koyun süt 16":{cp:16,sta:25,me:2650,ndf:26,ca:[0.7,1.1],p:[0.4,0.6]},"Buzağı başlangıç 18":{cp:18,sta:27,me:2812,ndf:20,ca:[0.7,1.0],p:[0.45,0.65]},"Buzağı büyütme 17":{cp:17,sta:27,me:2762,ndf:22,ca:[0.7,1.0],p:[0.4,0.6]}};
@@ -4049,8 +4049,9 @@ if(typeof save==="function"&&!window._phW){var sv0=save;save=function(){try{phSn
 (function(){
 function ver(){var e=document.querySelector("h1 span");return e?e.textContent.trim():""}
 /* V140: Sipariş ve Fiyatlar ayrı sayfalarda; kayıtları (siparis-v1, fiyat-v1) yedeğe birlikte girer */
-var EKK=["siparis-v1","fiyat-v1","saglik-v1"];
+var EKK=["siparis-v1","fiyat-v1","saglik-v1","nakliye-v1"];
 function bkData(){var o=JSON.parse(JSON.stringify(S));if(o.ai){delete o.ai.key}var ek={};EKK.forEach(function(k){try{var v=localStorage.getItem(k);if(v)ek[k]=JSON.parse(v)}catch(e){}});return {app:"YemAkil",ver:ver(),date:new Date().toISOString(),S:o,ek:ek}}
+window.bkExportVeri=bkData;
 function bkName(){return "yemakil-yedek-"+new Date().toISOString().slice(0,10)+".json"}
 function hasData(){var mk=S.mk||{}; /* kayıtlı katkı reçetesi, premiks/yem etiketi, besi tartımı ve saha kaydı da "yedeklenecek veri"dir */return (S.saved&&S.saved.length)||(S.vx&&S.vx.length)||(S.ym&&S.ym.saved&&S.ym.saved.length)||(mk.saved&&mk.saved.length)||(mk.lblSaved&&mk.lblSaved.length)||(mk.fl&&mk.fl.saved&&mk.fl.saved.length)||(S.bb&&S.bb.wts&&S.bb.wts.length)||(S.fd&&S.fd.length)||(S.feeds||[]).some(function(x){return x.src==="analiz"||x.ext&&Object.keys(x.ext).length})}
 /* otomatik yedek (yedek.js): son dışarı gönderim tarihi ortak; giriş sayfasından gönderilen yedek de sayılır */
@@ -4087,7 +4088,7 @@ try{(function(){var sg=document.getElementById("seg");if(sg&&sg.parentNode)new M
 function wire(){var b=document.getElementById("bkSave");if(!b)return;b.onclick=bkExport;
  document.getElementById("bkLoad").onclick=function(){document.getElementById("bkFile").click()};document.getElementById("bugBtn").onclick=function(){bugReport()};
  document.getElementById("bkFile").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var m=bkImportText(String(r.result));if(m!=="ok"){var x=document.getElementById("bkMsg");if(x)x.textContent=m}};r.readAsText(f);this.value=""};
- document.getElementById("bkUndo").onclick=function(){var p=null;try{p=localStorage.getItem(KEY+"-onceki")}catch(e){}if(!p||!confirm("Geri yüklemeden önceki verilere dönülsün mü?\n\nRasyon ile birlikte Fiyat ve Sağlık kayıtları da geri yüklemeden önceki hâline döner."))return;try{localStorage.setItem(KEY,p);localStorage.removeItem(KEY+"-onceki");
+ document.getElementById("bkUndo").onclick=function(){var p=null;try{p=localStorage.getItem(KEY+"-onceki")}catch(e){}if(!p||!confirm("Geri yüklemeden önceki verilere dönülsün mü?\n\nRasyon ile birlikte Fiyat, Sağlık ve Nakliye kayıtları da geri yüklemeden önceki hâline döner."))return;try{localStorage.setItem(KEY,p);localStorage.removeItem(KEY+"-onceki");
   /* kontrol 18.11.2026: geri alma üç programı birlikte geri alır (geri yükleme üçünü birlikte değiştirmişti) */
   EKK.forEach(function(k){var q=localStorage.getItem(k+"-onceki");if(q===null)return;if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q);localStorage.removeItem(k+"-onceki")})}catch(e){}location.reload()};
  bkStatus()}
