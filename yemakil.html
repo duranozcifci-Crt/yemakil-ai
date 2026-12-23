@@ -84,8 +84,8 @@ function ciz(){YK.liste().then(function(L){liste=L;var d=YK.durum(),n=L.length;$
   return '<li><div><b>'+esc(YK.zaman(r.t))+'</b><small>'+esc(ad)+'</small></div>'+(simdi?'<small>şimdiki hâl</small>':'<button type="button" data-geri="'+r.id+'">Bu hâle geri dön</button>')+'</li>'}).join("");
  [].forEach.call(document.querySelectorAll("[data-geri]"),function(b){b.onclick=function(){geriDon(+b.getAttribute("data-geri"))}})})}
 function geriDon(id,geriAl){var r=liste.filter(function(x){return x.id===id})[0];
- if(!confirm(geriAl?"Geri dönüş geri alınsın mı? Kayıtlar geri dönmeden önceki hâline döner.":"Üç programın kayıtları "+(r?YK.zaman(r.t):"seçilen")+" hâline döndürülecek.\n\nŞimdiki hâl önce yedeklenir; isterseniz bu işlemi geri alabilirsiniz. Devam edilsin mi?"))return Promise.resolve(null);
- return YK.geriDon(id).then(function(s){if(!s||s.hata){msg((s&&s.hata)||"Geri dönülemedi.");return s}msg(geriAl?"Geri alındı: kayıtlar önceki hâline döndü.":"Kayıtlar "+YK.zaman(s.t)+" hâline döndü. Açık olan programlar kendiliğinden yenilenir.",geriAl?null:s.oncesi);ciz();return s})}
+ if(!confirm(geriAl?"Geri dönüş geri alınsın mı? Kayıtlar geri dönmeden önceki hâline döner.":"Rasyon, Fiyatlar, Sağlık ve Nakliye kayıtları "+(r?YK.zaman(r.t):"seçilen")+" hâline döndürülecek.\n\nŞimdiki hâl önce yedeklenir; isterseniz bu işlemi geri alabilirsiniz. Devam edilsin mi?"))return Promise.resolve(null);
+ return YK.geriDon(id).then(function(s){if(!s||s.hata){msg((s&&s.hata)||"Geri dönülemedi.");return s}var bos=(s.bosalan||[]).filter(Boolean);msg(geriAl?"Geri alındı: kayıtlar önceki hâline döndü.":"Kayıtlar "+YK.zaman(s.t)+" hâline döndü. Açık olan programlar kendiliğinden yenilenir."+(bos.length?" O yedekte kaydı olmadığı için boşalan: "+bos.join(", ")+".":""),geriAl?null:s.oncesi);ciz();return s})}
 window.ykGeriDon=geriDon;
 $("ykGonder").onclick=function(){YK.gonder(function(s,m){msg(m);ciz()})};
 $("ykYukleB").onclick=function(){var f=$("ykDosya");f.value="";f.click()};
