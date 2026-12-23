@@ -2081,6 +2081,35 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
   ok('V291 kod-şekil: anyonik/DCAD gate\'i dört panelde de var (değerlendirme tablosu AN, çözüm asistanı AN2, çözücü AN, süt humması kartı+simOku cl&&, katkı anion/anionPlan) ve V290 öncesi gate\'siz kalıplar kaynaktan kalkmış',
     v291yok.length===0&&v291kalan.length===0,JSON.stringify({eksik:v291yok,gate_siz_kalan:v291kalan}));
   await g.close();}
+ /* ---------- Rasyon denetimi (23.12.2026): geri alma, varsayılana dönüş, kayıtlı rasyon fiyatı, KM kritik sınırı, Gebe kartı, çiftlik yemi kartları ---------- */
+ {const g=await b.newPage({viewport:{width:390,height:844}});const ge=[];g.on('pageerror',e=>ge.push(e.message));await g.goto('file://'+path.resolve(FILE));await g.waitForTimeout(500);
+  await g.evaluate(()=>{window.confirm=t=>{window._cf=t;return true};window.setF=o=>{S.feeds.forEach(x=>{x.on=false;x.kg=0});Object.keys(o).forEach(n=>{var x=S.feeds.find(y=>y.n===n);x.on=true;x.kg=o[n]});renderFarm();renderCmp();save()};
+   window.ras=()=>curItems().map(i=>i.x.n+' '+i.x.kg).sort().join('; ');window.sek=t=>document.querySelector('#seg button[data-t="'+t+'"]').click()});
+  const SI='Mısır silajı, Feedipedia, KM %32',GR={[SI]:12,'Buğday samanı':5,'Soya küspesi, %44 HP, standart':1,'Tuz, Sofra tuzu':0.03};
+  const coz=async()=>{await g.click('#solBtn');await g.waitForFunction(()=>document.querySelector('#solApply,#solYok,#solOut .err'),null,{timeout:120000});return g.evaluate(()=>{var o={};['r4Ok','r4Dk','r4Kr','r4Gev'].forEach(k=>{var e=document.getElementById(k);o[k]=e?e.innerText:''});return o})};
+  const satir=re=>g.evaluate(re=>{var r=[...document.querySelectorAll('#cmp tr[data-r4s]')].find(t=>new RegExp(re).test(t.cells[0].innerText)&&!t.closest('#solOut'));return r?{st:r.getAttribute('data-r4s'),lim:r.getAttribute('data-r4').split('|').map(Number)}:null},re);
+  await g.evaluate(SI=>{setF({[SI]:25,'Mısır tane':5,'Soya küspesi, %44 HP, standart':3});sek('gebe')},SI);
+  const kart=()=>g.evaluate(()=>[+document.getElementById('gebeIht').innerText.match(/tüketimi\s+([\d,]+)/)[1].replace(',','.'),S.t.sut.dmi]);
+  await g.evaluate(o=>setF(o),GR);const k1=await kart(),d1=await satir('^KM alımı');await g.evaluate(SI=>setF({[SI]:2,'Buğday samanı':9}),SI);const k2=await kart(),d2=await satir('^KM alımı');
+  const kOk=(k,d)=>!!d&&Math.abs(k[0]-k[1])<0.051&&Math.abs(k[0]-(d.lim[1]+d.lim[2])/2)<0.11;
+  ok('Gebe: günlük ihtiyaç kartı, hedef kutusu ve tablo aynı tüketimi gösteriyor; yem değişince birlikte yenileniyor',kOk(k1,d1)&&kOk(k2,d2)&&k1[0]!==k2[0],JSON.stringify([k1,d1,k2,d2]));
+  await g.evaluate(o=>setF(o),GR);const r0=await g.evaluate(()=>ras()),c1=await coz();await g.click('#solApply');await g.waitForTimeout(200);const mp=await satir('^Metabolik protein'),rdp=await satir('^RDP');
+  ok('Gebe çözümü: uygulanınca MP ya da RDP sınır dışında kalıyorsa öneri bunu yazıyor ve "sınırların içinde" demiyor',!!mp&&!!rdp&&[[mp,/Metabolik protein/],[rdp,/RDP/]].every(q=>q[0].st==='normal'||(!c1.r4Ok&&q[1].test(c1.r4Dk+c1.r4Kr))),JSON.stringify([c1,mp,rdp]));
+  const u1=await g.evaluate(()=>{S.feeds.splice(S.feeds.findIndex(x=>!x.on&&/^Kuru yonca/.test(x.n)),1);document.getElementById('solUndo2').click();return ras()});
+  ok('Öneri uygulandıktan sonra listeden yem silinse de "Geri al" miktarları doğru yemlere döndürüyor',u1===r0,u1+' ≠ '+r0);
+  const rs=await g.evaluate(()=>{document.getElementById('reset').click();var o={cf:/\(Gebe\)/.test(window._cf),mod:S.b.mode,gebe:ras()};sek('sut');o.sut=ras();return o});
+  ok('Gebe\'de "Varsayılanlara dön" yalnız Gebe rasyonunu siliyor, Süt rasyonu duruyor',rs.cf&&rs.mod==='kuru'&&rs.gebe===''&&/Mısır silajı.* 25/.test(rs.sut),JSON.stringify(rs));
+  const lf=await g.evaluate(SI=>{var q=n=>S.feeds.find(x=>x.n===n),m=q('Mısır tane'),k=q('Buğday kepeği');setF({[SI]:20,'Mısır tane':4,'Buğday kepeği':1});m.p=13;m.cp=9;k.p=7;save();var r=saveFarm('fiyat denetimi');m.p=15;m.cp=8;save();S.feeds.splice(S.feeds.indexOf(k),1);setF({});loadFarm(r.id);var n=document.getElementById('ldNot'),L=S.ph['Mısır tane'],o={m:[m.kg,m.p,m.cp],k:[q('Buğday kepeği').kg,q('Buğday kepeği').p],ph:L[L.length-1][1],not:n?n.innerText:''};sek('besi');sek('sut');o.son=!!document.getElementById('ldNot');return o},SI);
+  ok('Kayıtlı rasyon yüklenince bugünkü fiyat ve analiz korunuyor, yalnız miktar geliyor; listeden silinmiş yem kayıttaki değerleriyle ekleniyor; kısa bilgi yazıyor',JSON.stringify([lf.m,lf.k,lf.ph,lf.son])==='[[4,15,8],[1,7],15,false]'&&/Mısır tane/.test(lf.not),JSON.stringify(lf));
+  await g.evaluate(SI=>{Object.assign(S.b,{mode:'lak',milk:20,bw:650,wk:20,bcs:3,dp:0});setF({[SI]:16.89,'Kuru yonca, Feedipedia, ortalama':4.45,'Buğday samanı':0.42,'Mısır tane':4.27,'Arpa, Feedipedia':2.71,'Soya küspesi, %44 HP, standart':1.46,'Buğday kepeği':2.14,'Kireç taşı':0.05,'Tuz, Sofra tuzu':0.03});applyRef()},SI);
+  const c2=await coz();const vr=await g.evaluate(()=>{var a=document.getElementById('solApply');if(a)a.click();return !!a});const km=await satir('^KM alımı');
+  ok('Süt çözümü: enerji fazlasında yem tüketimi kritik sınırın altına indirilmiyor (ya da "kritik düşük" diye yazılıyor)',vr&&!!km&&(!/kritik/.test(km.st)||(/KM alımı/.test(c2.r4Kr)&&!/ötesine geçilmedi/.test(c2.r4Gev))),JSON.stringify([c2,km]));
+  const ym=man=>g.evaluate(man=>{sek('yem');var P=document.getElementById('ymPre');P.value='Süt 19';P.onchange();var y=Y_def();y.ing=[['Arpa',200],['Buğday kepeği',150],['Soya küspesi, %44 HP, standart',130]].map(q=>{var x=yFeed(q[0]),l=yLimOf(x,yG2(y));return {n:x.n,mn:l.mn,mx:l.mx,why:l.why,kg:q[1]}});y.premKg=5;yemSolve(man);return document.getElementById('ymOut').innerText},man);
+  const y1=await ym(true),y2=await ym(false);
+  ok('Çiftlik yemi kartları: tabloda uygun olan nişastaya "yüksek" denmiyor, girilen karışımın değeri de yazılıyor',!/Nişasta yüksek/.test(y1)&&/Nişasta yükselir: %29,0[^\n]*girdiğiniz karışımda %28,2 \(uygun\)/.test(y1)&&/Ham protein yüksek: %21,2[^\n]*girdiğiniz karışımda %20,8/.test(y1),(y1.match(/(Ham protein|Nişasta) yü[^\n]*/g)||[]).join(' | '));
+  ok('Çiftlik yemi düzeltmesi: tutmayan satır varken "hedefleri sağlayan" demiyor; küçük partide fazla premiksi ve gereken kiloyu yazıyor',!/hedefleri sağlayan en ucuz/.test(y2)&&/hedeflere en çok yaklaşan/.test(y2)&&/Premiks bu parti için fazla: 5,0 kg.*yaklaşık 2,4 kg/.test(y2),y2.slice(0,900));
+  ok('Gebe metinlerinde yemlik alanı tek sayı (en az 61 cm)',!/en az 75 cm/.test(html));
+  ok('Rasyon denetimi kontrollerinde sayfa hatası yok',!ge.length,ge.join('|'));await g.close();}
  await b.close();done();
 })().catch(e=>{ok('Test koşucusu',false,e.message);done()});
 
