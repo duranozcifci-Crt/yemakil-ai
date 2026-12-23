@@ -9,9 +9,12 @@ function f(v,d){return Number(v).toLocaleString("tr-TR",{minimumFractionDigits:d
 function num(v){var x=parseFloat(String(v).replace(/\s/g,"").replace(",","."));return isFinite(x)?x:0}
 function trKey(s){return String(s).replace(/[çÇ]/g,"c").replace(/[ğĞ]/g,"g").replace(/[ıİIî]/g,"i").replace(/[öÖ]/g,"o").replace(/[şŞ]/g,"s").replace(/[üÜû]/g,"u").replace(/[âÂ]/g,"a").toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
 var cmp=function(a,b){return a.localeCompare(b,"tr")};
-var VARS={cons:0.375,oth:20,mar:1.25,cap:27};
+var VARS={cons:0.4,oth:20,mar:1.25,cap:27};
 var S=(function(){var o=null;try{o=JSON.parse(localStorage.getItem("nakliye-v1")||"null")}catch(e){}o=o&&typeof o==="object"?o:{};
- o.d=o.d&&typeof o.d==="object"?o.d:{};["cons","oth","mar","cap"].forEach(function(k){if(!(o.d[k]>0)&&!(k==="oth"&&o.d[k]===0))o.d[k]=VARS[k]});
+ o.d=o.d&&typeof o.d==="object"?o.d:{};
+ /* V306 (kullanıcı isteği 23.12.2026): tüketim 0,375 → 0,40; telefonda kayıtlı eski varsayılan bir kez yenilenir, elle girilmiş başka değere dokunulmaz */
+ if(!o.cons40){if(o.d.cons===0.375)o.d.cons=VARS.cons;o.cons40=1}
+ ["cons","oth","mar","cap"].forEach(function(k){if(!(o.d[k]>0)&&!(k==="oth"&&o.d[k]===0))o.d[k]=VARS[k]});
  if(!(o.d.mot>0))o.d.mot=0;o.d.motElle=!!o.d.motElle;o.kmElle=o.kmElle&&typeof o.kmElle==="object"?o.kmElle:{};o.tlElle=o.tlElle&&typeof o.tlElle==="object"?o.tlElle:{};o.liste=Array.isArray(o.liste)?o.liste:[];return o})();
 function save(){try{localStorage.setItem("nakliye-v1",JSON.stringify(S))}catch(e){}}
 var Y=window.NK_YER||[],MOT=null,yolDurum="bekliyor",son=null,degisim=null,nkGec=null;
@@ -96,15 +99,15 @@ function birimMot(m){var d=S.d;return d.cap>0?((m*d.cons)+d.oth)*d.mar/d.cap:0}
 function trh(t){return String(t||"").split("-").reverse().join(".")}
 function motCiz(){ /* üstteki değişim bandı + Hesap değerleri altındaki motorin geçmişi */
  var u=$("nkUyari"),g=$("nkMotGecmis"),x=son,h="";
- if(degisim&&!S.d.motElle){var fk=degisim.yeni-degisim.eski;u.hidden=false;u.innerHTML='<b>Motorin '+(fk>0?'arttı':'düştü')+':</b> '+f(degisim.eski,2)+' → '+f(degisim.yeni,2)+' TL/L ('+(fk>0?'+':'−')+f(Math.abs(fk),2)+'). Birim fiyat '+f(birimMot(degisim.eski),4)+' → '+f(birimMot(degisim.yeni),4)+' TL/ton/km. Bütün fiyatlar yeni motorine göre hesaplandı.'}
+ if(degisim&&!S.d.motElle){var fk=degisim.yeni-degisim.eski;u.hidden=false;u.innerHTML='<b class="'+(fk>0?'art':'dus')+'">Motorin '+(fk>0?'arttı':'düştü')+':</b> '+f(degisim.eski,2)+' → <b class="'+(fk>0?'art':'dus')+'">'+f(degisim.yeni,2)+' TL/L ('+(fk>0?'+':'−')+f(Math.abs(fk),2)+')</b>. Birim fiyat '+f(birimMot(degisim.eski),4)+' → '+f(birimMot(degisim.yeni),4)+' TL/ton/km. Bütün fiyatlar yeni motorine göre hesaplandı.'}
  else if(S.d.motElle&&MOT&&Math.abs(MOT.tl-S.d.mot)>=0.005){u.hidden=false;u.innerHTML='<b>Otomatik motorin takibi kapalı:</b> motorini elle '+f(S.d.mot,2)+' TL/L girdiniz; güncel fiyat '+f(MOT.tl,2)+' TL/L. <button type="button" class="lk" id="nkMotDon2">Güncel fiyata dön</button>';$("nkMotDon2").onclick=function(){S.d.motElle=false;S.d.mot=MOT.tl;save();ciz()}}
  else u.hidden=true;
  if(!MOT||!MOT.seri.length){g.innerHTML="";return}
  var D=[],sr=MOT.seri,i;for(i=1;i<sr.length;i++)if(Math.abs(sr[i][1]-sr[i-1][1])>=0.005)D.push([sr[i][0],sr[i-1][1],sr[i][1]]);
- h='<h3>Motorin takibi</h3><p class="mu sm">Motorin fiyatı her gün kendiliğinden alınır ('+esc(MOT.kaynak||"")+', Mersin). Değişince birim fiyat, liste ve tablolar kendiliğinden yeniden hesaplanır.</p>';
+ h='<h3>Motorin takibi</h3><p class="mu sm">Motorin fiyatı her gün kendiliğinden alınır ('+esc(MOT.kaynak||"")+', Mersin). Değişince birim fiyat, liste ve tablolar kendiliğinden yeniden hesaplanır. <span class="art">Kırmızı: zam</span>, <span class="dus">yeşil: indirim</span>.</p>';
  if(!D.length)h+='<p class="mu sm">Son '+sr.length+' günde motorin değişmedi ('+f(MOT.tl,2)+' TL/L).</p>';
  else{h+='<table class="c"><tr><th>Tarih</th><th class="r">TL/L</th><th class="r">Fark</th><th class="r">Birim fiyat</th></tr>';
-  D.slice(-6).reverse().forEach(function(q){var fk=q[2]-q[1];h+='<tr><td>'+esc(trh(q[0]).slice(0,5))+'</td><td class="pc">'+f(q[1],2)+' → <b>'+f(q[2],2)+'</b></td><td class="pc '+(fk>0?'art':'dus')+'">'+(fk>0?'+':'−')+f(Math.abs(fk),2)+'</td><td class="pc">'+f(birimMot(q[2]),4)+'</td></tr>'});
+  D.slice(-6).reverse().forEach(function(q){var fk=q[2]-q[1];h+='<tr><td>'+esc(trh(q[0]).slice(0,5))+'</td><td class="pc">'+f(q[1],2)+' → <b class="'+(fk>0?'art':'dus')+'">'+f(q[2],2)+'</b></td><td class="pc '+(fk>0?'art':'dus')+'">'+(fk>0?'+':'−')+f(Math.abs(fk),2)+'</td><td class="pc">'+f(birimMot(q[2]),4)+'</td></tr>'});
   h+='</table><p class="mu sm">Birim fiyat, şu anki tüketim, gider, kâr ve kapasite değerlerinizle hesaplanmıştır.</p>'}
  g.innerHTML=h}
 function evCiz(){var e=S.ev,a=S.nereden,q=$("nkEvHizli");

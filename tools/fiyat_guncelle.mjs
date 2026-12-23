@@ -746,6 +746,20 @@ export function motorinKarar(eM, okumalar, bugun) {
   if (gunler.length >= MOT_GUN) return { kabul: a, bekleyen: null, neden: MOT_GUN + " gün üst üste aynı rakam" };
   return { kabul: null, bekleyen: { tl: a.tl, kaynak: a.kaynak, gunler }, neden: "teyitsiz" };
 }
+// Motorin günü Türkiye saatine göredir (kullanıcı bildirimi 23.12.2026: 22 Aralık 00.01 zammı 00:50'de okundu ama dünya saatiyle 21 Aralık'a yazıldı).
+export const trGun = (ms) => new Date(ms + 3 * 36e5).toISOString().slice(0, 10);
+// Kabul edilen okumayı seriye işler. Opet ile Petrol Ofisi arasında birkaç kuruşluk sürekli fark vardır; kaynak değişince bu fark (≤ %0,5) zam/indirim sayılmaz:
+// Opet'ten sonra Petrol Ofisi yakın rakam verirse Opet'in rakamı korunur; Petrol Ofisi'nden sonra Opet yakın rakam verirse o rakamın başladığı günden beri Opet'inki yazılır.
+export const MOT_FIRMA = 0.005;
+export function motorinSeri(eM, kabul, gun) {
+  const yuv = (x) => Math.round(x * 100) / 100;
+  let tl = yuv(kabul.tl), kaynak = kabul.kaynak, seri = ((eM && eM.seri) || []).map((p) => [...p]);
+  const eskiK = String((eM && eM.kaynak) || ""), yakin = eM && eM.tl > 0 && Math.abs(tl / eM.tl - 1) <= MOT_FIRMA;
+  if (yakin && /^Opet/.test(eskiK) && kaynak !== "Opet") { tl = eM.tl; kaynak = "Opet"; }
+  else if (yakin && /^Petrol Ofisi/.test(eskiK) && kaynak === "Opet") for (let i = seri.length - 1; i >= 0 && seri[i][1] === eM.tl; i--) seri[i][1] = tl;
+  seri = seri.filter(([d]) => d !== gun); seri.push([gun, tl]); seri.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  return { tl, kaynak, seri };
+}
 // Eski kayıtların temizliği (bir kez; sonra "surum: 2"): önceki kabul edilmiş değerden %15'ten çok sapan ve 3 gün üst üste sürmeyen nokta
 // okuma hatasıdır. Aradaki nokta önceki değerle değiştirilir, sondaki (henüz teyit edilememiş) nokta atılır.
 export function motorinTemizle(seri) {
@@ -1293,12 +1307,12 @@ asama("motorin", 60);
   if (!oku.length || (eM && eM.tl > 0 && Math.abs(oku[0].tl / eM.tl - 1) > MOT_SAPMA)) {
     try { const o = motorinHtml(await getir("https://www.petrolofisi.com.tr/akaryakit-fiyatlari/mersin-akaryakit-fiyatlari", false)); if (o) oku.push({ ...o, kaynak: "Petrol Ofisi" }); else console.error("PO motorin: sayfada motorin sütunu ya da Mersin satırı açıkça bulunamadı (tahmin edilmedi)"); } catch (e) { console.error("PO motorin:", e.message); }
   }
-  const k = motorinKarar(eM, oku, bugun), ek = { surum: 2, ...(eM && eM.duzeltilen && eM.duzeltilen.length ? { duzeltilen: eM.duzeltilen } : {}), ...(eM && eM.not ? { not: eM.not } : {}) };
+  const gun = trGun(Date.now()), k = motorinKarar(eM, oku, gun), ek = { surum: 2, ...(eM && eM.duzeltilen && eM.duzeltilen.length ? { duzeltilen: eM.duzeltilen } : {}), ...(eM && eM.not ? { not: eM.not } : {}) };
   if (k.kabul) {
-    const s = ((eM && eM.seri) || []).filter(([d]) => d !== bugun); s.push([bugun, yuv(k.kabul.tl)]);
-    if (ek.duzeltilen) { ek.duzeltilen = ek.duzeltilen.filter((d) => d !== bugun); if (!ek.duzeltilen.length) delete ek.duzeltilen; }
-    sonuc.motorin = { tl: yuv(k.kabul.tl), tarih: bugun, yer: "Mersin " + k.kabul.ilce, kaynak: k.kabul.kaynak, seri: s.slice(-400), ...ek };
-    console.log(`Motorin: ${sonuc.motorin.tl} TL/L (${k.kabul.kaynak}, ${sonuc.motorin.yer}; ${k.neden})`);
+    const y = motorinSeri(eM, k.kabul, gun);
+    if (ek.duzeltilen) { ek.duzeltilen = ek.duzeltilen.filter((d) => d !== gun); if (!ek.duzeltilen.length) delete ek.duzeltilen; }
+    sonuc.motorin = { tl: y.tl, tarih: gun, yer: "Mersin " + k.kabul.ilce, kaynak: y.kaynak, seri: y.seri.slice(-400), ...ek };
+    console.log(`Motorin: ${sonuc.motorin.tl} TL/L (${y.kaynak}, ${sonuc.motorin.yer}; ${k.neden}${y.kaynak !== k.kabul.kaynak ? "; " + k.kabul.kaynak + " " + trS(k.kabul.tl) + " okundu, firma farkı sayıldı" : ""})`);
   } else if (eM) {
     const temel = String(eM.kaynak || "").replace(/ ?\((önceki değer|hatalı okuma)[^)]*\)$/, "") || "önceki değer";
     const not = k.bekleyen ? `${k.bekleyen.kaynak} ${trS(k.bekleyen.tl)} TL/L teyit edilmedi` : "kaynaklara ulaşılamadı";
