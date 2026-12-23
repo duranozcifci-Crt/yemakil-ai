@@ -51,6 +51,7 @@ const VMK_ALAN = ['mg', 'na', 'cl', 'seker', 'yag'];
         if (typeof mx0 === 'function') { const x = mx0(f); o.yag = num(x.ee); o.bypass = num(x.rup); o.lizin = num(x.lys); o.metiyonin = num(x.met); o.mg = num(x.mg); o.na = num(x.na); o.cl = num(x.cl); }
         // Süt ikame yeminde yağ, ürünün adındaki etiket değeridir (motorun aile değeri üç ürüne de aynı %18'i verir); kuru maddeye çevrilir.
         const y = /^Süt ikame yemi.*%(\d+) yağ/.exec(f.n); if (y && f.dm) o.yag = +y[1] / f.dm * 100;
+        if (y) o.seker = null; // motorun ölçümsüz yeme verdiği varsayılan şeker; mamada laktoz çok daha yüksek, yanlış sayı gösterme
       } catch (e) {}
       m[f.n] = o;
     });

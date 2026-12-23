@@ -4172,7 +4172,7 @@ sync();
 (function(){
 /* kavramAc: ölçünün anlamı ve düşük/yüksekse ne yapılacağı (veri.js EXP; Rasyon'da seçili hayvanın metni, yoksa genel) */
 function kavramAc(ad){if(typeof EXP==="undefined"||!EXP[ad])return;
- var b=function(dir,bas){var e=EXPGET(ad,dir);if(!e)return "";var m=function(t){return sinifDil(String(t).replace(/aşağıdaki katkı planında/g,"Rasyon’daki katkı planında"))};
+ var b=function(dir,bas){var e=EXPGET(ad,dir);if(!e)return "";var m=function(t){return sinifDil(String(t).replace(/aşağıdaki katkı/gi,"Rasyon’daki katkı").replace(/aşağıdadır/g,"Rasyon’daki katkı planındadır").replace(/aşağıda /g,"Rasyon’daki katkı planında "))};
   return '<h3 style="margin:12px 0 4px;font-size:15px">'+bas+'</h3><p style="margin:0 0 6px">'+m(e.t[0])+'</p>'+(e.t[1]?'<p style="margin:0 0 6px"><b>Ne yapmalı:</b> '+m(e.t[1])+'</p>':'')+(e.s?'<p style="margin:0"><b>Ahırda belirtisi:</b> '+m(e.s)+'</p>':'')};
  var d=document.getElementById("kavramD");if(d)d.remove();d=document.createElement("dialog");d.id="kavramD";d.setAttribute("aria-labelledby","kavramB");
  d.style.cssText="max-width:min(560px,calc(100vw - 28px));max-height:85vh;overflow:auto;box-sizing:border-box;padding:16px;border:1px solid var(--bd,#cbd5cd);border-radius:14px;background:var(--card,#fff);color:var(--tx,#16251c);font-size:15px;line-height:1.45";

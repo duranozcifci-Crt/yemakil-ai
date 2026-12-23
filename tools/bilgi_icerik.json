@@ -11670,6 +11670,7 @@
  {
   "ad": "Süt ikame yemi (buzağı maması)",
   "ref": "Süt ikame yemi, %24 HP / %20 yağ (toz)",
+  "besinNot": "Ortadaki koyu değer tipik ortalamadır; parantezdeki aralık üründen ürüne değişimi gösterir. Yağ, ürünün adındaki %20’nin kuru maddeye çevrilmiş halidir; Rasyon hesabı bütün mamalarda ortak bir yağ değeri kullanır. Elinizdeki mamanın değerlerini etiketinden okuyun.",
   "rol": "protein",
   "tip": "yem",
   "ozet": "Buzağıya anne sütü yerine içirilen toz karışımdır; su ile karıştırılıp süt kıvamında verilir. İyi bir ürün süt proteini (yağsız süt tozu / peynir altı suyu) temelli olup yeterli protein ve yağ içerir. Doğru sıcaklık, doğru oran ve temizlik şarttır; yanlış karıştırılan ya da bozuk mama buzağıda ishal yapar. Çok bitkisel (soya) proteinli ucuz mamalar genç buzağıyı zorlar.",
