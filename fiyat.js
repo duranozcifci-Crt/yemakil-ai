@@ -519,8 +519,11 @@ function fpUyBolum(A){var L=fpUy(),kur=A.kur,h='<details class="dt" id="fpUy" on
  return h}
 /* V271 (kullanıcı kararı 13.12.2026): sayfadaki Dikkat kutusu da sabah bildirimi gibi "en ucuz borsa"yı Mersin'e yakın bölgelerden seçer; tablolar bütün borsaları göstermeye devam eder. Liste tools/gunluk_ozet.mjs YAKIN_BOLGE ile aynı tutulur. */
 var FP_YAKIN=["Çukurova / Akdeniz","Güneydoğu","İç Anadolu"];window.FP_YAKIN=FP_YAKIN;
+/* V307 (kullanıcı isteği 23.12.2026): Dikkat kutusunda yüzde ve yanındaki yeni fiyat renkli — artış kırmızı, düşüş yeşil (tablolarla aynı). Metin değişmez; girdi esc() edilmiş metindir. */
+function fpRenkli(t){return t.replace(/(?:([+\u2212])\d[\d.,]*%(?: \([^)]*\))?(?:, 3 ayın en (?:yükseği|düşüğü))?|3 ayın en (yükseği|düşüğü))(?: → [\d.,]+ (?:TL|\$)\/t)?/g,function(m,i,u){return '<span class="'+(i==='+'||u==='yükseği'?'art':'dus')+'">'+m+'</span>'})}
+window.fpRenkli=fpRenkli;
 function fpDikkatSerit(A){var I=A.dikkat.filter(function(x){return x.alt!=='dosya'});/* dosya eskiliği zaten ayrı şeritte */
- if(!I.length)return '';return '<div class="uy" id="fpDikkat" role="status"><b>⚠ Dikkat</b>'+I.map(function(x){return '<div style="margin-top:3px">• '+esc(x.m)+(OGD[x.t]?ogN(OGD[x.t]):'')+'</div>'}).join('')+'</div>'}
+ if(!I.length)return '';return '<div class="uy" id="fpDikkat" role="status"><b>⚠ Dikkat</b>'+I.map(function(x){return '<div style="margin-top:3px">• '+fpRenkli(esc(x.m))+(OGD[x.t]?ogN(OGD[x.t]):'')+'</div>'}).join('')+'</div>'}
 /* ===== Öğretici mod (kullanıcı isteği 2026-11-15) =====
    Üç programda ortak görünüm tercihi: localStorage "yemakil-ogretici" = "1" açık / "0" kapalı (veri değil, yedeğe girmez).
    Anahtar yoksa: bu programın kendi kaydı (fiyat-v1) yoksa açık, varsa kapalı. Sayfa açılışında bir kez okunur.
