@@ -767,6 +767,45 @@ if(path.basename(FILE)==='yemakil.html'){
      var r=document.querySelector('#fpBody tr[data-motorin]');o.var=!!r;o.t=r?r.innerText.replace(/\s+/g,' '):'';o.w=document.documentElement.scrollWidth;D.motorin={seri:[]};window.FPDATA=D;fpRender();o.yok=!document.querySelector('#fpBody tr[data-motorin]');return o});
     ok('Motorin (V255, kullanıcı kararı 08.12.2026): her gün çekilen Mersin motorin fiyatı kur tablosunda "Motorin TL/L, Mersin (Opet)" satırı olarak görünüyor (87,74; 1 hafta önceye göre değişim); veri yoksa satır yok; 360 px taşma yok',mo.var&&/Motorin TL\/L, Mersin \(Opet\)/.test(mo.t)&&/87,74/.test(mo.t)&&/−6,1%|-6,1%/.test(mo.t)&&mo.yok&&mo.w<=390,JSON.stringify(mo));}
    await q.close()}
+  /* ===== Denetim düzeltmeleri (23.12.2026): kendi sayfası, 390 px mobil, tr-TR; örnek veri bugüne göreli ===== */
+  if(/window\.fpDikkat=/.test(html)){const c=await b.newContext({viewport:{width:390,height:844},locale:'tr-TR',isMobile:true,hasTouch:true}),q=await c.newPage(),e=[];q.on('pageerror',x=>e.push(x.message));await q.route(/raw\.githubusercontent|fonts\.g/,r=>r.abort());await q.goto('file://'+FILE);
+   const r=await q.evaluate(async()=>{const o={},G=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),mk=(n,ad,fn)=>{const a=[];for(let i=n;i>=1;i-=ad)a.push([G(i),fn(i)]);return a},$=i=>document.getElementById(i),set=(i,v)=>{$(i).value=v},B=$('fpBody');
+    const kos=mk(95,7,i=>10000+i);kos.push([G(5),10010]);const ayl=[[G(114),9000],[G(83),9100],[G(53),9200]];
+    /* Chicago: 8 gün önce vade geçişi, o gün %6 yapay sıçrama; gerçek hareket düşüş */
+    const chi=mk(100,1,i=>i>8?9000-(100-i)*2:Math.round((9000-(100-i)*2)*1.06));
+    const V=(eski)=>({guncel:new Date().toISOString(),kaynak:'t',not:'',usdtry:mk(100,1,()=>50),urunler:[{ad:'Mısır',sembol:'ZC=F',seri:chi,vadeDeg:[G(8)]},{ad:'Mısır',sembol:'AB',merkez:'Romanya Köstence FOB (AB Komisyonu)',seri:kos,...(eski?{eski:true}:{})},{ad:'Mısır',sembol:'FAO',merkez:'Brezilya Paranaguá FOB (FAO/IGC, aylık)',seri:ayl,...(eski?{eski:true}:{})}],
+     yurtici:{kaynak:'t',not:'',urunler:[['Mısır','Konya',15],['Arpa','Konya',15.5],['Arpa','Samsun',14.2],['Buğday kepeği','Gaziantep',12.77],['Buğday kepeği','Samsun',12.1]].map(x=>({ad:x[0],borsa:x[1],seri:mk(100,1,i=>+(x[2]+Math.sin(i)*0.05+(i===1?-Math.sin(1)*0.05:0)).toFixed(3))}))}});
+    /* 18: "çekilemedi" işareti gerçek dosya yapısından (fpMerkez) geçer */
+    const yol=E=>{const m=fpDikkat(V(E),[]).M[0],x=n=>m.L.filter(y=>y.etiket.indexOf(n)===0)[0].b;return [x('Romanya').gecersiz,x('Romanya').mersin!=null,x('Brezilya').gecersiz]};o.eski=[yol(false),yol(true)];
+    window.FPDATA=V(false);
+    /* 14: liste ile Dikkat kutusu aynı borsa ve fiyat */
+    S.uyari=[{id:'a',urun:'Arpa',borsa:'en ucuz',alt:15000,ust:null},{id:'k',urun:'Buğday kepeği',borsa:'en ucuz',alt:13000,ust:null}];window._fpUyAc=true;fpRender();
+    const li=()=>[...document.querySelectorAll('#fpUy .tf')].map(x=>x.innerText.replace(/\s+/g,' '));o.liste=li();o.dk=($('fpDikkat')||{}).innerText||'';S.uyari=[];
+    /* 15: ayrıntı tablosu = fpChange (paylaş resmi) ; satırda not */
+    window._fpAc={0:true};fpRender();const tr=[...document.querySelectorAll('tr.ns')].filter(x=>/Chicago/.test(x.innerText))[0],s=fpDikkat(window.FPDATA,[]).M[0].L.filter(x=>/Chicago/.test(x.etiket))[0].b.s;
+    const yz=v=>(v>=0.05?'+':v<=-0.05?'−':'')+f(Math.abs(v),1)+'%';o.vade=[tr.querySelectorAll('td[data-vade]').length,[...tr.querySelectorAll('td.pc small')].slice(1).map(x=>x.textContent).join(),[30,61,91].map(n=>yz(fpChange(s,n))).join(),/vade geçişi \(.*yüzdelerden düşüldü/.test(tr.nextElementSibling.innerText),fpChange(s,30)<0];window._fpAc={};
+    /* 16: boşluklu rakam doğru okunur, okunamayan kaydedilmez */
+    fpRender();const uy=(a,b)=>{set('fpUyU','Mısır');set('fpUyB','Konya');set('fpUyA',a);set('fpUyS',b||'');fpUyEkle();return [S.uyari.length,(S.uyari[S.uyari.length-1]||{}).alt,window._fpUyHata]};
+    o.uy=[uy('15 500'),uy('15.500'),uy('15,5'),uy('15bin')];
+    const tf=(s,p)=>{if(!$('fpTp'))fpTfAc(1);set('fpTk','Ukrayna');set('fpTs',s);set('fpTp',p);set('fpTn','X not');fpTfEkle('Arpa');const L=S.teklif||[];return [L.length,(L[L.length-1]||{}).p,window._fpTfHata]};S.teklif=[];
+    o.tf=[tf('FAB','12 500'),tf('FOB','245'),tf('FOB','260 euro')];
+    /* 17: hatada, yenilenmede yazılanlar kalır; kayıttan sonra uyarı formu boş; başka hammaddenin formuna taşınmaz */
+    const F=()=>['fpUyU','fpUyB','fpUyA','fpUyS','fpTk','fpTs','fpTp','fpTn'].map(k=>$(k)?$(k).value:null).join('|');tf('FOB','25');set('fpUyU','Arpa');set('fpUyB','Konya');set('fpUyA','20000');set('fpUyS','15000');fpUyEkle();o.f1=F();
+    $('fpUyA').focus();$('fpUyA').setSelectionRange(2,2);fpRender();o.f2=[F(),document.activeElement.id,$('fpUyA').selectionStart];set('fpUyS','25000');fpUyEkle();o.f3=F();fpTfAc(0);o.f4=F();fpTfAc(0);
+    o.w=document.documentElement.scrollWidth;
+    /* 19: GitHub yanıtsız kalırsa 8 sn sonra sitedeki kopya */
+    const F0=window.fetch,T0=window.setTimeout,sr=[];window.setTimeout=(fn,ms)=>{if(ms===8000){sr.push(ms);ms=30}return T0(fn,ms)};window.fetch=(u,op)=>/^http/.test(u)?new Promise((_,j)=>{op.signal&&op.signal.addEventListener('abort',()=>j(new DOMException('x','AbortError')))}):Promise.resolve(new Response(JSON.stringify(V(false)),{status:200}));
+    localStorage.removeItem('fiyat-veri');window.FPDATA=null;window._fpErr=null;fpRender();o.y0=/Yükleniyor/.test(B.innerText);fpLoad();await new Promise(z=>T0(z,300));o.y1=[sr.length,!!window.FPDATA,/Yükleniyor/.test(B.innerText)];window.fetch=F0;window.setTimeout=T0;
+    /* 20: bölge kartları açık */
+    S.gorunum='bolge';S.bolgeAc={};fpRender();[...document.querySelectorAll('.bk .hbb')].forEach(x=>{S.bolgeAc[x.dataset.b]=1});fpRender();return o});
+   await q.setViewportSize({width:320,height:700});await q.waitForTimeout(150);const d=await q.evaluate(()=>[document.documentElement.scrollWidth,[...document.querySelectorAll('.bk table.bt')].filter(t=>t.getBoundingClientRect().right>t.parentNode.getBoundingClientRect().right+0.5).length,document.querySelectorAll('table.bt').length]);
+   ok('Fiyat uyarılarım listesi ile Dikkat kutusu "en ucuz borsa"yı aynı yerden alır (Mersin\'e yakın bölgeler) ve borsanın adını yazar: Arpa Konya 15.500 (uzaktaki Samsun 14.200 değil), kepek Gaziantep 12.770 → ikisinde de sınır aşıldı',/şu an 15\.500 \(Konya\)/.test(r.liste[0])&&!/sınır aşıldı/.test(r.liste[0])&&/şu an 12\.770 \(Gaziantep\)/.test(r.liste[1])&&/sınır aşıldı/.test(r.liste[1])&&/Gaziantep\) 12\.770/.test(r.dk)&&!/Arpa .*sınırınızın/.test(r.dk),JSON.stringify([r.liste,r.dk]));
+   ok('Chicago vade geçişi: ayrıntı tablosundaki yüzdeler paylaşılan resimle aynı (geçiş farkı düşülmüş) ve satırda not yazar',r.vade[0]===3&&r.vade[1].split(',').length>=4&&r.vade[1].endsWith(r.vade[2])&&r.vade[3]&&r.vade[4],JSON.stringify(r.vade));
+   ok('Rakam girişi: "15 500" → 15.500, "12 500" → 12.500 TL/ton; "15bin" ve "260 euro" kaydedilmez, "okunamadı" yazar',JSON.stringify(r.uy.slice(0,3))==='[[1,15500,""],[2,15500,""],[3,15500,""]]'&&r.uy[3][0]===3&&/okunamadı/.test(r.uy[3][2])&&r.tf[0][0]===1&&r.tf[0][1]===12.5&&r.tf[1][1]===245&&r.tf[2][0]===2&&/okunamadı/.test(r.tf[2][2]),JSON.stringify([r.uy,r.tf]));
+   ok('Uyarı ve teklif formu: hatalı girişte ve fiyatlar yenilenince yazılanlar ve imleç yerinde kalır; kayıttan sonra uyarı formu boşalır; başka hammaddenin teklif formuna taşınmaz',r.f1==='Arpa|Konya|20000|15000|Ukrayna|FOB|25|X not'&&r.f2[0]===r.f1&&r.f2[1]==='fpUyA'&&r.f2[2]===2&&r.f3==='|en ucuz|||Ukrayna|FOB|25|X not'&&/\|\|$/.test(r.f4)&&r.w<=390,JSON.stringify([r.f1,r.f2,r.f3,r.f4,r.w]));
+   ok('"Bu kaynak çekilemedi" işareti sayfaya ulaşır: Köstence FOB (son fiyat 5 günlük) güncel değil sayılır, Mersin hesabından çıkar; aylık ortalama seri tek çekim hatasıyla eskimiş sayılmaz',JSON.stringify(r.eski)==='[[false,true,false],[true,false,false]]',JSON.stringify(r.eski));
+   ok('GitHub yanıt vermeden asılı kalırsa 8 saniye sonra sitedeki kopya açılır ("Yükleniyor…"da kalmaz)',r.y0&&r.y1[0]===1&&r.y1[1]&&!r.y1[2],JSON.stringify([r.y0,r.y1]));
+   ok('320 px: bölge kartları açıkken yana taşma yok; JS hatası yok',d[0]<=320&&d[1]===0&&d[2]>=4&&!e.length,JSON.stringify([d,e]));await c.close()}
   /* ===== Bölgeye göre görünüm (kullanıcı isteği 02.12.2026) — fiyat arayüzü. Örnek veri bugüne göreli tarihlerle (sabit tarih zamanla "eski" sayılırdı). ===== */
   if(/window\.fpBolgeler=/.test(html)){const q=await b.newPage({viewport:{width:390,height:844}});const e=[];q.on('pageerror',x=>e.push(x.message));await q.route(/raw\.githubusercontent|fonts\.g/,r=>r.abort());
    /* v236: temizlik başlangıç betiğiyle değil bir kez elle — file:// sayfada sessionStorage işareti yeniden açılışta ara sıra kayboluyor, kayıt siliniyordu */await q.goto('file://'+FILE);await q.evaluate(()=>{try{localStorage.clear()}catch(e){}});await q.goto('file://'+FILE);await q.waitForTimeout(500);
