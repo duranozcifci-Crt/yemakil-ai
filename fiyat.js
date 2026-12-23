@@ -481,16 +481,17 @@ window.fpDikkat=function(D,uy,opt){opt=opt||{};var esik=opt.esik!=null&&isFinite
     AB'nin haftalık verisi geldiği sabah bildirim başlığı ve Dikkat kutusu Macaristan/Polonya/Almanya çiftlik-depo fiyatlarıyla doluyordu. Köstence FOB (ithal hesabında) sayılır.
     Seriler ekranda, bölge görünümünde ve grafikte durur; kullanıcının kendi kurduğu fiyat sınırları etkilenmez. */
  var H=[],SP=[];P.forEach(function(p){var parca=[],sk=0,uc=0;p.L.forEach(function(x){var b=x.b,yd=x.yer==="yd";if(!b||b.gecersiz||x.icp||b.sup)return;
-   if(!yeniMi(x))return;var s=b.s,l=b.l,o=s.length>2?fpTekSapma(s,s.length-2):s[s.length-2],g=o?gunFark(l[0],o[0]):0,gd=o&&o[1]>0?(l[1]/(o[1]*fpVadeK(s,o[0]))-1)*100:null,h=fpChange(s,7),ps=[],gec=yd?gunFark(ref,l[0])>4:l[0]!==M.son,fy=(yd?f(l[1],0)+' $/t':T(l[1]*1000)+' TL/t')+(gec?' ('+fpGA(l[0])+' fiyatı'+(yd?'':', geç geldi')+')':'');
-   if(!fpDuzenli(x)){if(x.seyrek)return;/* seyrek işlem gören seri (notunda yazar): haftalar arayla gelen fiyat her seferinde "şüpheli hareket" diye uyarmaz */if(gd!==null&&Math.abs(gd)>esik)SP.push(p.kisa+' '+fpEt(x)+' '+fpYz(gd,fpSure(g))+' → '+fy+' ('+(b.oynak?'fiyat çok oynuyor':b.sicra?'tek işlemde sıçrama':'az işlem')+')');return}
+   if(!yeniMi(x))return;var s=b.s,l=b.l,o=s.length>2?fpTekSapma(s,s.length-2):s[s.length-2],g=o?gunFark(l[0],o[0]):0,gd=o&&o[1]>0?(l[1]/(o[1]*fpVadeK(s,o[0]))-1)*100:null,h=fpChange(s,7),ps=[],gec=yd?gunFark(ref,l[0])>4:l[0]!==M.son,yz=function(v){return yd?f(v,0):T(v*1000)},vk=o?fpVadeK(s,o[0]):1,/* V310 (kullanıcı isteği 23.12.2026): "nereden nereye" – değişimin hesaplandığı önceki fiyat da yazılır; arada vade geçişi varsa eski sözleşmenin fiyatı yüzdeyle tutmaz, yerine not */
+    fy=(gd!==null&&vk===1&&yz(o[1])!==yz(l[1])?': '+yz(o[1]):'')+' → '+yz(l[1])+(yd?' $/t':' TL/t')+(vk!==1?' (sözleşme ayı değişti)':'')+(gec?' ('+fpGA(l[0])+' fiyatı'+(yd?'':', geç geldi')+')':'');
+   if(!fpDuzenli(x)){if(x.seyrek)return;/* seyrek işlem gören seri (notunda yazar): haftalar arayla gelen fiyat her seferinde "şüpheli hareket" diye uyarmaz */if(gd!==null&&Math.abs(gd)>esik)SP.push(p.kisa+' '+fpEt(x)+' '+fpYz(gd,fpSure(g))+fy+' ('+(b.oynak?'fiyat çok oynuyor':b.sicra?'tek işlemde sıçrama':'az işlem')+')');return}
    if(!yd&&h!==null)hf.push({k:p.kisa+' '+fpEt(x),v:h});
    if(gd!==null&&Math.abs(gd)>esik){ps.push(fpYz(gd,fpSure(g)));sk=Math.max(sk,Math.abs(gd))}
    var lim=dAdd(l[0],-91),w=s.slice(0,-1).filter(function(q){return q[0]>=lim});
    if(w.length>=10&&w[0][0]<=dAdd(l[0],-60)){var wv=w.map(function(q){return q[1]*fpVadeK(s,q[0])}),mx=Math.max.apply(null,wv),mn=Math.min.apply(null,wv);
     if(l[1]>mx*(1+UYE.uc/100)){ps.push('3 ayın en yükseği');uc++}else if(l[1]<mn*(1-UYE.uc/100)){ps.push('3 ayın en düşüğü');uc++}}
-   if(ps.length)parca.push(fpEt(x)+' '+ps.join(', ')+' → '+fy)});
-  if(parca.length)H.push({t:sk?'hareket':'uc',ad:p.kisa,sk:sk+uc,k:p.kisa+' '+parca[0].replace(/ → .*$/,''),m:p.ad+': '+parca.join('; ')+'.'})});
- if(SP.length)H.push({t:'supheli',sk:-1,k:'Şüpheli: '+SP[0].replace(/ → .*$/,''),m:'Şüpheli (güvenilir değil, dikkatli okuyun): '+SP.join('; ')+'.'});
+   if(ps.length)parca.push(fpEt(x)+' '+ps.join(', ')+fy)});
+  if(parca.length)H.push({t:sk?'hareket':'uc',ad:p.kisa,sk:sk+uc,k:p.kisa+' '+parca[0].replace(/(?:: [\d.,]+)? → .*$/,''),m:p.ad+': '+parca.join('; ')+'.'})});
+ if(SP.length)H.push({t:'supheli',sk:-1,k:'Şüpheli: '+SP[0].replace(/(?:: [\d.,]+)? → .*$/,''),m:'Şüpheli (güvenilir değil, dikkatli okuyun): '+SP.join('; ')+'.'});
  H.sort(function(a,b){return b.sk-a.sk});I=I.concat(H);
  hf.sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)});
  /* ithal hesabına katılmayan kaynaklar: hangi hammaddenin hangi kaynağı ve neden (Ukrayna FOB hem mısırda hem buğdayda var) */
@@ -527,7 +528,7 @@ function fpUyBolum(A){var L=fpUy(),kur=A.kur,h='<details class="dt" id="fpUy" on
 /* V271 (kullanıcı kararı 13.12.2026): sayfadaki Dikkat kutusu da sabah bildirimi gibi "en ucuz borsa"yı Mersin'e yakın bölgelerden seçer; tablolar bütün borsaları göstermeye devam eder. Liste tools/gunluk_ozet.mjs YAKIN_BOLGE ile aynı tutulur. */
 var FP_YAKIN=["Çukurova / Akdeniz","Güneydoğu","İç Anadolu"];window.FP_YAKIN=FP_YAKIN;
 /* V307 (kullanıcı isteği 23.12.2026): Dikkat kutusunda yüzde ve yanındaki yeni fiyat renkli — artış kırmızı, düşüş yeşil (tablolarla aynı). Metin değişmez; girdi esc() edilmiş metindir. */
-function fpRenkli(t){return t.replace(/(?:([+\u2212])\d[\d.,]*%(?: \([^)]*\))?(?:, 3 ayın en (?:yükseği|düşüğü))?|3 ayın en (yükseği|düşüğü))(?: → [\d.,]+ (?:TL|\$)\/t)?/g,function(m,i,u){return '<span class="'+(i==='+'||u==='yükseği'?'art':'dus')+'">'+m+'</span>'})}
+function fpRenkli(t){return t.replace(/(?:([+\u2212])\d[\d.,]*%(?: \([^)]*\))?(?:, 3 ayın en (?:yükseği|düşüğü))?|3 ayın en (yükseği|düşüğü))(?:(?:: [\d.,]+)? → [\d.,]+ (?:TL|\$)\/t)?/g,function(m,i,u){return '<span class="'+(i==='+'||u==='yükseği'?'art':'dus')+'">'+m.replace(/[\d.,]+ → [\d.,]+ (?:TL|\$)\/t$/,'<i style="font-style:normal;white-space:nowrap">$&</i>')+'</span>'})}
 window.fpRenkli=fpRenkli;
 function fpDikkatSerit(A){var I=A.dikkat.filter(function(x){return x.alt!=='dosya'});/* dosya eskiliği zaten ayrı şeritte */
  if(!I.length)return '';return '<div class="uy" id="fpDikkat" role="status"><b>⚠ Dikkat</b>'+I.map(function(x){return '<div style="margin-top:3px">• '+fpRenkli(esc(x.m))+(OGD[x.t]?ogN(OGD[x.t]):'')+'</div>'}).join('')+'</div>'}
