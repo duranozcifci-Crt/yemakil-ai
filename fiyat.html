@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-fiyat-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-fiyat.png">
 <link rel="manifest" href="manifest-fiyat.json"><title>YemAkıl Fiyatlar</title>
-<script src="yedek.js?v=306"></script>
+<script src="yedek.js?v=307"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#e9eee9;--card:#fbfcfb;--tx:#16251c;--mu:#5b6b60;--ac:#1d5c4a;--on:#fff;--bd:#cbd5cd;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -28,7 +28,7 @@ button{min-height:44px;touch-action:manipulation}
 .btn.pb{margin:0 0 0 8px;min-height:30px;padding:0 10px;font-size:12px;vertical-align:middle}
 .uy{background:var(--card);border:1px solid var(--wa);color:var(--tx);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:13px}
 h3.oh{margin:12px 0 4px;font-size:15px}
-table{width:100%;border-collapse:collapse}
+.uy .art{color:var(--bad);font-weight:600}.uy .dus{color:var(--ok);font-weight:600}table{width:100%;border-collapse:collapse}
 table.oz{font-size:12px}.oth{text-align:left;font-size:11px;color:var(--mu);font-weight:600;padding:4px 2px}.otd{padding:6px 2px;vertical-align:top;text-align:left;border-top:1px solid var(--bd)}
 .oz{table-layout:fixed}.swc{padding:0;border-top:1px solid var(--bd)}.swc .otd{border-top:0}.sw{display:flex;align-items:flex-start;transition:height .2s;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.sw::-webkit-scrollbar{display:none}.swp{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}.swg{display:flex;align-items:flex-start}.swh{padding:6px 2px 4px;font-size:13px}.swp table.c{font-size:11px}.swp .c td{padding:6px 3px}.swn{display:flex;gap:6px;align-items:center;margin:0 0 8px;flex-wrap:wrap}.swb{min-height:30px;padding:2px 10px;border:1px solid var(--bd);border-radius:999px;background:none;color:var(--mu);font:500 12px inherit;font-family:inherit}.swb[aria-pressed=true]{border-color:var(--ac);color:var(--ac);font-weight:700}.swi{margin-left:auto;font-size:15px}
 .ox{overflow-x:auto}
@@ -53,7 +53,7 @@ details.og{margin:6px 0 8px;border:1px solid color-mix(in srgb,var(--ac) 45%,var
 </style>
 </head>
 <body><main>
-<h1 aria-label="YemAkıl Fiyatlar" style="display:flex;align-items:center;gap:10px"><img src="icon-fiyat-192.png" width="64" height="64" alt="yemakıl Fiyatlar" style="border-radius:14px"><a href="ara.html" aria-label="Ara: YemAkıl'da her şeyi ara" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;text-decoration:none;color:inherit">🔍 Ara</a><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#fff">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v306</span></h1>
+<h1 aria-label="YemAkıl Fiyatlar" style="display:flex;align-items:center;gap:10px"><img src="icon-fiyat-192.png" width="64" height="64" alt="yemakıl Fiyatlar" style="border-radius:14px"><a href="ara.html" aria-label="Ara: YemAkıl'da her şeyi ara" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;text-decoration:none;color:inherit">🔍 Ara</a><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#fff">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v307</span></h1>
 <div id="ogBar"></div>
 <div id="fpBody"></div>
 </main>
@@ -67,7 +67,7 @@ var RS=oku("rasyon-v1")||{},FS=oku("fiyat-v1")||{};
 var S={feeds:Array.isArray(RS.feeds)?RS.feeds:[],ph:(RS.ph&&typeof RS.ph==="object")?RS.ph:{},navlun:FS.navlun||RS.navlun,teklif:Array.isArray(FS.teklif)?FS.teklif:[]};
 function save(){try{localStorage.setItem("fiyat-v1",JSON.stringify({navlun:S.navlun,teklif:S.teklif}))}catch(e){}}
 </script>
-<script src="fiyat.js?v=306"></script>
+<script src="fiyat.js?v=307"></script>
 <script>
 fpRender();fpLoad();
 </script>
