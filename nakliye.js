@@ -9,9 +9,12 @@ function f(v,d){return Number(v).toLocaleString("tr-TR",{minimumFractionDigits:d
 function num(v){var x=parseFloat(String(v).replace(/\s/g,"").replace(",","."));return isFinite(x)?x:0}
 function trKey(s){return String(s).replace(/[çÇ]/g,"c").replace(/[ğĞ]/g,"g").replace(/[ıİIî]/g,"i").replace(/[öÖ]/g,"o").replace(/[şŞ]/g,"s").replace(/[üÜû]/g,"u").replace(/[âÂ]/g,"a").toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
 var cmp=function(a,b){return a.localeCompare(b,"tr")};
-var VARS={cons:0.375,oth:20,mar:1.25,cap:27};
+var VARS={cons:0.4,oth:20,mar:1.25,cap:27};
 var S=(function(){var o=null;try{o=JSON.parse(localStorage.getItem("nakliye-v1")||"null")}catch(e){}o=o&&typeof o==="object"?o:{};
- o.d=o.d&&typeof o.d==="object"?o.d:{};["cons","oth","mar","cap"].forEach(function(k){if(!(o.d[k]>0)&&!(k==="oth"&&o.d[k]===0))o.d[k]=VARS[k]});
+ o.d=o.d&&typeof o.d==="object"?o.d:{};
+ /* V306 (kullanıcı isteği 23.12.2026): tüketim 0,375 → 0,40; telefonda kayıtlı eski varsayılan bir kez yenilenir, elle girilmiş başka değere dokunulmaz */
+ if(!o.cons40){if(o.d.cons===0.375)o.d.cons=VARS.cons;o.cons40=1}
+ ["cons","oth","mar","cap"].forEach(function(k){if(!(o.d[k]>0)&&!(k==="oth"&&o.d[k]===0))o.d[k]=VARS[k]});
  if(!(o.d.mot>0))o.d.mot=0;o.d.motElle=!!o.d.motElle;o.kmElle=o.kmElle&&typeof o.kmElle==="object"?o.kmElle:{};o.tlElle=o.tlElle&&typeof o.tlElle==="object"?o.tlElle:{};o.liste=Array.isArray(o.liste)?o.liste:[];return o})();
 function save(){try{localStorage.setItem("nakliye-v1",JSON.stringify(S))}catch(e){}}
 var Y=window.NK_YER||[],MOT=null,yolDurum="bekliyor",son=null,degisim=null,nkGec=null;
