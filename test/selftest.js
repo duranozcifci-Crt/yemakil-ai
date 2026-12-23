@@ -1882,7 +1882,7 @@ ok('SW önbellek adı sürüm formatında',/yemakil-v\d+/.test(sw)||!sw);
   const v308=await z.evaluate(()=>{const eski=JSON.stringify(S),nk0=localStorage.getItem('nakliye-v1'),o={},c0=window.confirm;window.confirm=()=>false;
    const ye=()=>{S.feeds.forEach((x,i)=>{x.on=i<2;x.kg=i<2?1:0})};
    S.type='besi';S.bb=S.bb||{};S.bb.bw=350;S.b.milk=22;S.b.price=0;ye();const b=saveFarm('V308 besi');S.b.milk=41;S.b.price=22;S.man={CP:1};S.bb.bw=500;loadFarm(b.id);o.besi=[S.b.milk,S.b.price,S.bb.bw,S.man.CP];
-   [['koyun','k'],['buzagi','c']].forEach(q=>{S.type=q[0];S[q[1]].bw=35;ye();const r=saveFarm('V308 '+q[0]);loadFarm(r.id);S[q[1]].bw=60;save();const ic=savedList().filter(x=>x.id===r.id)[0].anim[q[1]].bw;loadFarm(r.id);o[q[0]]=[ic,S[q[1]].bw]});
+   [['koyun','k'],['buzagi','c']].forEach(q=>{document.querySelector('#seg button[data-t="'+q[0]+'"]').click();S[q[1]].bw=35;ye();const r=saveFarm('V308 '+q[0]);loadFarm(r.id);S[q[1]].bw=60;save();const ic=savedList().filter(x=>x.id===r.id)[0].anim[q[1]].bw;loadFarm(r.id);o[q[0]]=[ic,S[q[1]].bw]});
    localStorage.setItem('nakliye-v1',JSON.stringify({liste:[{x:1}]}));const d=bkExportVeri();o.yedek=!!(d.ek['nakliye-v1']&&d.ek['nakliye-v1'].liste.length===1);
    localStorage.removeItem('nakliye-v1');o.yukle=bkImportText(JSON.stringify(d),false);o.geri=localStorage.getItem('nakliye-v1');
    window.confirm=c0;if(nk0===null)localStorage.removeItem('nakliye-v1');else localStorage.setItem('nakliye-v1',nk0);['nakliye-v1-onceki',KEY+'-onceki'].forEach(k=>localStorage.removeItem(k));S=JSON.parse(eski);save();renderSeg();showPanels();return o});
