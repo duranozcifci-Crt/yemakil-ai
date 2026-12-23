@@ -5082,7 +5082,7 @@
   "fiyat": false,
   "ozet": "Üre, protein olmayan azot (NPN) kaynağıdır — gerçek protein değildir; içindeki azottan işkembe mikropları protein üretir. Doğru kullanılırsa pahalı protein yeminin (soya vb.) bir kısmının yerini ucuza tutar. Ama yalnız işkembesi gelişmiş geviş getirende işe yarar ve yanlış kullanılırsa amonyak zehirlenmesiyle hayvanı kısa sürede öldürebilir; bu yüzden en dikkatli verilen katkıların başında gelir.",
   "kullan": {
-   "sut": "İşkembesi gelişmiş sağmal inekte, kaliteli kaba yem ve enerji (nişasta) yeterliyse üre rasyon proteininin bir kısmını ucuza karşılayabilir. Sınırlar (FAO): üre rasyon kuru maddesinin en çok ~%1'ini, kesif yemin ~%3'ünü geçmesin. Ayrıca üreden gelen azot, toplam protein ihtiyacının en çok üçte birini aşmasın (Penn State Extension) — bu da toplam rasyon azotunun küçük bir bölümüne denk gelir. Yüksek verimli ineğin 'bypass' protein ihtiyacını karşılamaz; tek protein kaynağı olamaz.",
+   "sut": "İşkembesi gelişmiş sağmal inekte, kaliteli kaba yem ve enerji (nişasta) yeterliyse üre rasyon proteininin bir kısmını ucuza karşılayabilir. Sınır: kesif yemin en çok %1'i ve inekte günde en çok 100 g. Ayrıca üreden gelen azot, toplam protein ihtiyacının en çok üçte birini aşmasın (Penn State Extension) — bu da toplam rasyon azotunun küçük bir bölümüne denk gelir. Yüksek verimli ineğin 'bypass' protein ihtiyacını karşılamaz; tek protein kaynağı olamaz.",
    "besi": "Tane ağırlıklı (enerjisi bol) besi rasyonunda üre, işkembe mikropları için ucuz azot sağlar ve iyi çalışır. Aynı sınırlar ve kademeli alıştırma geçerlidir; enerji (mısır/arpa) bol olmalı ki mikroplar amonyağı proteine çevirebilsin.",
    "buzagi": "İşkembesi gelişmemiş süt buzağısına ÜRE VERİLMEZ — zehirlenir ve ölebilir. Ancak işkembe tam gelişip (birkaç aylık, kaba yem yiyen dönem) sonra, büyüyen hayvanda ölçülü düşünülebilir.",
    "koyun": "İşkembesi gelişmiş koyun-kuzuda, enerjisi yeterli rasyonda ölçülü NPN kaynağı olarak kullanılır; küçükbaşta doz hassastır, aynı sınırlar ve kademeli alıştırma şarttır. Kuzuda işkembe gelişmeden verilmez."
@@ -5113,7 +5113,7 @@
    },
    {
     "b": "Güvenli sınır ve alıştırma",
-    "m": "Üst sınır (FAO): üre rasyon kuru maddesinin ~%1'ini, kesif yemin ~%3'ünü geçmesin. Üreden gelen azot, toplam protein ihtiyacının en çok üçte birini aşmasın (Penn State Extension). Yeni başlayan ya da aç/zayıf hayvan üreye daha duyarlıdır; 2–3 haftada azar azar artırarak alıştırın.",
+    "m": "Güvenli sınır: kesif yemin en çok %1'i ve inekte günde en çok 100 g. (FAO'nun eski yayınında geçen kesif yemde %3, rasyon kuru maddesinde %1 değeri mutlak tavandır; hedef olarak kullanmayın.) Üreden gelen azot, toplam protein ihtiyacının en çok üçte birini aşmasın (Penn State Extension). Yeni başlayan ya da aç/zayıf hayvan üreye daha duyarlıdır; 2–3 haftada azar azar artırarak alıştırın.",
     "k": "FAO Agricultural Studies No. 73 (AC149E); Penn State Extension — Urea in Beef Cattle Rations",
     "h": "ure"
    },
@@ -5136,11 +5136,11 @@
    "Feedipedia"
   ],
   "oran": {
-   "sut": "Ölçülü; toplam rasyon kuru maddesinin ~%1'ini aşmayın, çok yüksek süt veriminde daha dikkatli olun.",
-   "besi": "Kesif yemde ölçülü; toplam kuru maddenin ~%1'ini aşmayın, iyi karıştırın.",
+   "sut": "Kesif yemin en çok %1'i ve günde en çok 100 g; çok yüksek süt veriminde daha dikkatli olun.",
+   "besi": "Kesif yemin en çok %1'i; iyi karıştırın.",
    "buzagi": "VERİLMEZ — işkembesi gelişmemiş buzağıda (süt emen dönem) zehirlenmeye yol açar.",
-   "koyun": "Ölçülü ve alıştırarak; küçükbaşta hata payı daha az, dikkatli verin.",
-   "genel": "Yalnızca işkembesi gelişmiş erişkin geviş getirenlerde (sağmal inek, besi sığırı, koyun) kullanılır. Toplam rasyon kuru maddesinin yaklaşık %1'ini ya da toplam azotun (protein kaynağının) üçte birini aşmayacak şekilde, az az ve yavaş alıştırarak verin."
+   "koyun": "Kesif yemin en çok %1'i, alıştırarak; küçükbaşta hata payı daha az, dikkatli verin.",
+   "genel": "Yalnızca işkembesi gelişmiş erişkin geviş getirenlerde (sağmal inek, besi sığırı, koyun) kullanılır. Kesif yemin %1'ini ve toplam azotun (protein kaynağının) üçte birini aşmayacak şekilde, 2–3 haftada yavaş yavaş alıştırarak verin."
   },
   "artilar": [
    "Çok ucuz bir azot (protein yerine geçen madde) kaynağıdır.",
@@ -5171,7 +5171,7 @@
    },
    {
     "b": "Aşırı miktar, kötü karışım ve uygunsuz hayvan",
-    "m": "Ürenin güvenli sınırı dardır: genel kural, kesif yemin yaklaşık %1'ini ya da toplam rasyon kuru maddesinin ~%0,3'ünü ve toplam azotun (proteinin) üçte birinden fazlasını üreden karşılamamaktır. Karışım homojen değilse bir hayvan topaklanmış üreyi fazla yiyip zehirlenir; bu yüzden asla yalama/serbest bırakılmaz, suya katılıp içirilmez (en tehlikeli yol budur). İşkembesi gelişmemiş buzağı-kuzuya, tek mideli hayvana, aç ya da yalnız kaba yem (enerjisiz) yiyen hayvana verilmez. 1–2 haftalık alıştırma şarttır ve ara verilince alıştırma tekrarlanır; ayrıca mikropların üreyi proteine çevirmesi için kükürt gerekir (azot:kükürt ~10–12:1).",
+    "m": "Ürenin güvenli sınırı dardır: genel kural, kesif yemin %1'ini (inekte günde 100 g'ı) ve toplam azotun (proteinin) üçte birinden fazlasını üreden karşılamamaktır. Karışım homojen değilse bir hayvan topaklanmış üreyi fazla yiyip zehirlenir; bu yüzden asla yalama/serbest bırakılmaz, suya katılıp içirilmez (en tehlikeli yol budur). İşkembesi gelişmemiş buzağı-kuzuya, tek mideli hayvana, aç ya da yalnız kaba yem (enerjisiz) yiyen hayvana verilmez. 2–3 haftalık alıştırma şarttır ve ara verilince alıştırma tekrarlanır; ayrıca mikropların üreyi proteine çevirmesi için kükürt gerekir (azot:kükürt ~10–12:1).",
     "k": "NRC / NASEM 2021; MSD Veterinary Manual",
     "h": "ure"
    }
@@ -5180,7 +5180,7 @@
    "ipucu": [
     "En kritik kural: üreyi yeme tam homojen karıştırın; melas ya da su ile bağlayıp topaklanmayı önleyin — asla yalama/serbest bırakmayın.",
     "Mutlaka bol kolay fermente enerjiyle (mısır, arpa, melas) birlikte verin; enerjisiz kaba yemle üre hem işe yaramaz hem zehirler.",
-    "1–2 hafta kademeli alıştırın; ara verirseniz (hastalık, yem değişimi) baştan alıştırın.",
+    "2–3 hafta kademeli alıştırın; ara verirseniz (hastalık, yem değişimi) baştan alıştırın.",
     "Rasyon proteini zaten yüksekse (bol soya, baklagil) üreye gerek yoktur; üre açığı kapatmak içindir, protein zengini rasyona eklemek israf ve risktir.",
     "Kükürt dengesini gözetin (azot:kükürt ~10–12:1); mikroplar protein yapmak için kükürde ihtiyaç duyar.",
     "Yem tipi (feed grade) üre kullanın; serin, kuru depolayın (nem çeker)."
@@ -5192,7 +5192,7 @@
     "Alıştırma yapmadan birden yüksek miktara geçmek.",
     "Aç karnına ya da düşük enerjili (sadece saman) rasyonla vermek."
    ],
-   "gecis": "1–2 hafta boyunca azar azar artırarak alıştırın; bu süre işkembe mikroplarının amonyağı yakalayacak kapasiteye ulaşması içindir. Araya giren her kesintiden (hastalık, yem değişimi) sonra alıştırmayı tekrarlayın."
+   "gecis": "2–3 hafta boyunca azar azar artırarak alıştırın; bu süre işkembe mikroplarının amonyağı yakalayacak kapasiteye ulaşması içindir. Araya giren her kesintiden (hastalık, yem değişimi) sonra alıştırmayı tekrarlayın."
   },
   "ekonomi": "Üre, protein eşdeğeri başına en ucuz azot kaynağıdır: 1 kg üre yaklaşık 2,8 kg ham protein eşdeğeri taşır (içeriğinin ~%46 azotu 6,25 ile çarpılır), yani pahalı soya küspesinin bir bölümünü çok ucuza ikame eder. Ama bu tasarruf yalnız ucuz fermente enerji (mısır, arpa, melas) bol olan ve hayvanın bunu kullanabildiği rasyonlarda gerçekleşir; en çok besi ve büyütmedeki nişasta ağırlıklı rasyonlarda kazandırır. Yüksek verimli süt ineğinde fayda sınırlıdır, çünkü bu hayvan işkembede parçalanmayan gerçek/bypass proteine de ihtiyaç duyar — tamamını üreyle karşılamak verimi düşürür. Soya küspesi pahalandığında üre cazipleşir; soya ucuzken ürenin ekstra riskine girmek çoğu zaman gereksizdir. Türkiye'de yem tipi üre kolay bulunur ve ucuzdur.",
   "gunluk": {

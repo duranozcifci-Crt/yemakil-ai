@@ -536,15 +536,18 @@ export function usdaOku(txt) {
   const tm = txt.match(/Report for \d{1,2}\/\d{1,2}\/\d{4}\s*-\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   if (!tm) return null;
   const tarih = `${tm[3]}-${tm[1].padStart(2, "0")}-${tm[2].padStart(2, "0")}`, sonuc = {};
-  let urun = null, kol = -1;
+  let urun = null;
   for (const satir of txt.split(/\r?\n/)) {
     const t = satir.trim();
     if (!t || /National Grain and Oilseed|Market News|Dept\. of Ag|Email us|^Source:|General inquiries|https?:\/\/|^Page \d/.test(t)) continue;
-    if (/^\s{25,}\S/.test(satir) && !/\d{2}\.\d{2}/.test(t)) { urun = USDA.find((u) => u.baslik.test(t)) || null; kol = -1; continue; }
-    if (/^\s*Region\s+Sale Type/.test(satir)) { kol = satir.indexOf("Average"); continue; }
-    if (!urun || kol < 0 || !/\bFOB/.test(satir)) continue;
-    const parca = satir.slice(Math.max(0, kol - 4), kol + 9).trim(), v = parseFloat(parca.replace(/,/g, ""));
-    if (!(v > 0)) continue;
+    if (/^\s{25,}\S/.test(satir) && !/\d{2}\.\d{2}/.test(t)) { urun = USDA.find((u) => u.baslik.test(t)) || null; continue; }
+    if (!urun || !/\bFOB/.test(satir)) continue;
+    // Sütun yeri sayfadan sayfaya kaydığı için (V308) konuma değil sıraya bakılır: baz (…F) ve değişim (UP/DN …) çıkınca
+    // satırda sırayla "en düşük–en yüksek" (ya da tek fiyat), Average ve varsa Year Ago kalır. Ortalama aralığın dışındaysa satır alınmaz.
+    const S = t.replace(/-?[\d,]+\.\d+F\b/g, " ").replace(/\b(?:UP|DN)\s+[\d,]+\.\d+/g, " ").match(/[\d,]+\.\d{2}(?:-[\d,]+\.\d{2})?/g) || [];
+    if (S.length < 2) continue;
+    const ar = S[0].split("-").map((x) => parseFloat(x.replace(/,/g, ""))), v = parseFloat(S[1].replace(/,/g, ""));
+    if (!(v > 0) || S[1].includes("-") || v < ar[0] - 0.01 || v > ar[ar.length - 1] + 0.01) continue;
     (sonuc[urun.ad] = sonuc[urun.ad] || []).push(v);
   }
   const out = {};

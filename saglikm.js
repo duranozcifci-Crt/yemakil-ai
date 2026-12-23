@@ -450,8 +450,8 @@ sgTab("asi");
 function araHash(){try{var m=(location.hash.match(/^#ara=(.+)$/)||[])[1];if(!m)return;m=decodeURIComponent(m);var i=m.indexOf(":");if(i<0)return;var tip=m.slice(0,i),val=m.slice(i+1);
  if(tip==="h")sgAc(val);
  else if(tip==="an"){sgTab("ana");anAc(val,true);}
- else if(tip==="s"){var n=parseInt(val,10);if(n>=0&&n<SOZ.length){sgTab("ana");sozAc(n);var sz=$("sgSoz");if(sz)try{sz.scrollIntoView({block:"center"})}catch(e){}}}
- else if(tip==="asi")sgTab("asi");
+ else if(tip==="s"){var n=/^\d+$/.test(val)?+val:SOZ.findIndex(function(z){return z[0]===val||String(z[1]||"").split("|").indexOf(val)>=0});if(n>=0&&n<SOZ.length){sgTab("ana");sozAc(n);var sz=$("sgSoz");if(sz)try{sz.scrollIntoView({block:"center"})}catch(e){}}}
+ else if(tip==="asi"){if(window.SG_ASI&&window.SG_ASI[val])U.asiG=val;sgTab("asi")}
 }catch(e){}}
 araHash();window.addEventListener("hashchange",araHash);
 })();
