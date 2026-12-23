@@ -1162,6 +1162,38 @@ if(path.basename(FILE)==='yemakil.html'){
     window.confirm=cf;S.asi.length=0;ya.forEach(x=>S.asi.push(x));S.defter.length=0;yd.forEach(x=>S.defter.push(x));localStorage.removeItem('saglik-v1');sgTab('asi');return o});
    ok('V270 denetim: bozuk kayıt ekranı boşaltmaz; arınma bandı hayvan başına tek satır, üçten fazlası açılır listede; defter süzgecinde b2/B2 tek hayvan; arama nedenlere de bakar ve kelimeleri ayrı arar ("e. coli", "ishal ateş"); grup değişince eski "yapıldı" işaretleri arşive alınır, yeni gruba karışmaz; düvede cinsiyet sorulmaz; farklı ürünlerin yoğunluğu ayrı; "il/ilçe" yazımı',
     v7.hk===1&&v7.bant[0]===1&&v7.bant[1]&&v7.bant[2]===5&&v7.sz===1&&v7.ara[0]>0&&v7.ara[1]>0&&v7.ara[2]>0&&v7.ara[3]===0&&v7.cins&&v7.grup[0]==='duve'&&v7.grup[1]==='{}'&&/clos:0/.test(v7.grup[2])&&v7.grup[3]==='d'&&/→ 10 ml/.test(v7.doz[0])&&!/ml/.test(v7.doz[1])&&v7.yaz,JSON.stringify(v7));}
+  /* --- denetim 23.12.2026: takvim durumları, yarım form, rapel sırası, anatomi numaraları --- */
+  {const dg=await E(async()=>{var o={},S=sgVeri(),B=sgBugun(),ya=S.asi.slice(),cf=window.confirm,msg=()=>document.getElementById('sgMsg').textContent;
+    var inek={id:901,ad:'DG 1',grup:'sut',calv:sgEk(B,-10),done:{}},P=sgPlan(inek),m=sgPlanMetin(inek),satir=t=>m.split('\n').filter(x=>x.indexOf(t)>=0)[0]||'';
+    o.vet=[P.filter(x=>x.key.slice(-2)===':0'&&!x.bas&&x.tur!=='resmi').every(x=>x.durum==='veteriner'),P.filter(x=>x.k==='sap')[0].durum,/veteriner hekimle/.test(satir('Theileriosis'))&&!/müdürlük/.test(satir('Theileriosis')),/müdürlük programı/.test(satir('Şap'))];
+    var oncesi={grup:'sut',calv:sgEk(B,1),done:{}};
+    o.gecti=[P.filter(x=>x.durum==='gecti').length,P.filter(x=>x.durum==='gecikti').length,P.filter(x=>x.key==='mast:2')[0].durum,sgPlan(oncesi).filter(x=>x.durum==='gecikti').length];
+    var duve={grup:'duve',dob:sgEk(B,-370),calv:sgEk(B,60),done:{}},N=/İlk kez aşılanıyorsa/g;o.iki=[(sgPlanMetin(duve).match(N)||[]).length,(sgPlanMetin(oncesi).match(N)||[]).length];
+    S.asi.length=0;S.asi.push(inek,{id:902,ad:'DG 2',grup:'buzagi',sex:'d',dob:sgEk(B,-70),done:{}});sgTab('asi');document.querySelector('[data-asig="sut"]').click();
+    o.kart=/Zamanını veteriner hekiminizle belirleyin/.test(document.querySelector('[data-hid="901"]').textContent)&&!document.querySelector('[data-hid="901"] .dr.gecikti');
+    /* yarım yazılmış form */
+    document.querySelector('[data-hfa]').click();document.getElementById('hfAd').value='YARIM';var n=0;window.confirm=()=>{n++;return false};document.querySelector('[data-hduz="901"]').click();o.duz=[n,document.getElementById('hfAd').value];
+    window.confirm=()=>true;document.querySelector('[data-hsil="901"]').click();o.sil=[S.asi.length,document.getElementById('hfAd')&&document.getElementById('hfAd').value];document.querySelector('[data-hfx]').click();
+    document.querySelector('[data-hduz="902"]').click();document.querySelector('[data-hsil="902"]').click();o.silAcik=[S.asi.length,!document.getElementById('sgHF')];
+    /* rapel, 1. doz girilmeden işaretlenemez; mastitisin bağımsız satırları işaretlenir */
+    S.asi.push({id:903,ad:'DG 3',grup:'buzagi',sex:'d',dob:sgEk(B,-70),done:{}},{id:904,ad:'DG 4',grup:'sut',calv:sgEk(B,-10),done:{}});sgTab('asi');
+    document.querySelector('[data-yap="903|solunum:1"]').click();document.querySelector('[data-ytk]').click();o.rapel=[JSON.stringify(S.asi[0].done),/Önce 1\. dozun/.test(msg())];
+    document.querySelector('[data-yap="904|mast:2"]').click();document.querySelector('[data-ytk]').click();o.mast=S.asi[1].done['mast:2']===B;
+    window.confirm=cf;S.asi.length=0;ya.forEach(x=>S.asi.push(x));localStorage.removeItem('saglik-v1');sgTab('asi');return o});
+   ok('Denetim 23.12.2026 (aşı takvimi): isteğe bağlı aşıda "Müdürlük programı" değil "Veteriner hekimle" yazar; doğum olduysa doğum öncesi aşılar "Dönemi geçti" olur, gecikti sayılmaz (doğumdan önce gecikti sayılır); ilk kez aşılananda 2. doz notu (düvede 4, süt ineğinde 1 aşı); yarım form başka hayvan düzenlenirken sorulur, silinirken korunur; rapel 1. doz girilmeden kaydedilmez',
+    dg.vet[0]&&dg.vet[1]==='kampanya'&&dg.vet[2]&&dg.vet[3]&&dg.gecti[0]===4&&dg.gecti[1]===0&&dg.gecti[2]==='zamani'&&dg.gecti[3]>=3&&JSON.stringify(dg.iki)==='[4,1]'&&dg.kart&&JSON.stringify(dg.duz)==='[1,"YARIM"]'&&JSON.stringify(dg.sil)==='[1,"YARIM"]'&&JSON.stringify(dg.silAcik)==='[0,true]'&&dg.rapel[0]==='{}'&&dg.rapel[1]&&dg.mast,JSON.stringify(dg));
+   /* nokta boş zemine düşmesin: noktanın çevresi düz ve çok açık renkse resmin zeminidir */
+   const rs={};fs.readdirSync(path.join(dir,'anat')).forEach(f=>{if(/\.webp$/.test(f))rs[f.slice(0,-5)]='data:image/webp;base64,'+fs.readFileSync(path.join(dir,'anat',f)).toString('base64')});
+   const da=await E(async rs=>{var o={bos:[],liste:[],dugme:{}},AM=window.SG_ANIM;sgTab('ana');
+    for(var k in AM){var g=new Image();g.src=rs[k];await g.decode();var c=document.createElement('canvas');c.width=g.width;c.height=g.height;var x=c.getContext('2d');x.drawImage(g,0,0);var r=Math.round(g.width*.008);
+     AM[k].forEach((q,i)=>{if(!q)return;var d=x.getImageData(Math.round(q[0]/100*g.width)-r,Math.round(q[1]/100*g.height)-r,2*r+1,2*r+1).data,mn=255,mx=0;for(var j=0;j<d.length;j+=4){var v=Math.min(d[j],d[j+1],d[j+2]);mn=Math.min(mn,v);mx=Math.max(mx,v)}if(mn>225&&mx-mn<14)o.bos.push(k+' '+(i+1))});
+     document.querySelector('[data-ank="'+k+'"]').click();var li=[...document.querySelectorAll('ol.anp li')];
+     if(!li.every((l,i)=>l.classList.contains('yok')===!AM[k][i]&&/resimde görünmez/.test(l.textContent)===!AM[k][i]&&!/^\d+\./.test(l.textContent)))o.liste.push(k);
+     o.dugme[k]=[...document.querySelectorAll('.anbg')].map(b=>b.querySelector('b').textContent+'>'+[...b.querySelectorAll('[data-ank]')].map(z=>z.getAttribute('data-ank')).join())}
+    sgTab('asi');return o},rs);
+   const bag=(k,b,h)=>da.dugme[k].some(t=>t.indexOf(b)===0&&t.split('>')[1].split(',').includes(h));
+   ok('Denetim 23.12.2026 (anatomi): 18 resimde hiçbir numaranın çizgisi boş zeminde bitmez; listede numara bir kez yazılır, resimde olmayan parça "resimde görünmez" diye numarasız durur; "ön gözü" Göz düğmesi çıkarmaz; göbek, eklem ve üreme organları için düğme var',
+    Object.keys(rs).length===18&&!da.bos.length&&!da.liste.length&&!bag('kalp','Börkenek','goz')&&bag('kalp','Börkenek','borkenek')&&bag('karaciger','Göbek','gobek')&&bag('gobek','Eklem','eklem')&&bag('ayak','Bacak','eklem')&&bag('meme','Üreme','ureme'),JSON.stringify([da.bos,da.liste,da.dugme.kalp,da.dugme.gobek]));}
   /* --- V271: kampanya aşısı yeniden işaretlenir; isteğe bağlı aşı "uygulanmayacak" --- */
   {const v8=await E(()=>{var S=sgVeri(),B=sgBugun(),o={},ya=S.asi.slice();S.asi.length=0;S.asi.push({id:1,ad:'İ1',grup:'sut',calv:sgEk(B,-200),done:{}});sgTab('asi');
     var P=sgPlan(S.asi[0]),camp=P.filter(x=>x.tkr)[0],ist=P.filter(x=>x.tur!=='resmi'&&x.durum==='gecikti')[0];o.g0=P.filter(x=>x.durum==='gecikti').length;
