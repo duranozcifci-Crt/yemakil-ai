@@ -28,6 +28,8 @@ window.fpVade=fpVade;
 function fpNeden(s,n,yd){if(!s||!s.length)return 'veri yok';var last=s[s.length-1][0],lim=dAdd(last,-n);if(s[0][0]>lim)return 'birikiyor';if(s.length>=2){var gs=[];for(var i=1;i<s.length;i++)gs.push(gunFark(s[i][0],s[i-1][0]));gs.sort(function(a,b){return a-b});if(gs[Math.floor(gs.length/2)]>20&&n<20)return yd?'aylık':'seyrek işlem'}return yd?'fiyat yok':'işlem yok'}
 /* d gününden sonra vade geçişi yapılan günler (fpChange'in düştükleri) */
 function fpVadeG(s,d){return s.vd?Object.keys(s.vd).filter(function(g){return g>d&&g<=s[s.length-1][0]&&s.vd[g]>0}).sort():[]}
+/* d günündeki fiyatı bugünkü vadeye taşıyan çarpan (V309): sonraki vade geçişlerinin yapay adımı; geçiş yoksa 1 */
+function fpVadeK(s,d){return fpVadeG(s,d).reduce(function(k,g){return k*s.vd[g]},1)}
 function renk(v){return v>=0.05?"var(--bad)":v<=-0.05?"var(--ok)":"inherit"}
 function yuzde(v){return (v>=0.05?"+":v<=-0.05?"−":"")+f(Math.abs(v),1)+'%'}
 function pcHucre(s,n,carp,dec,yd){var r=fpRef(s,n);if(!r)return '<td class="pn">—<br>'+fpNeden(s,n,yd)+'</td>';var v=fpChange(s,n),vg=fpVadeG(s,r[0]);/* yüzde özet ve paylaş resmiyle aynı hesap (fpChange: Chicago vade geçişi düşülür); geçiş varsa yüzde yandaki eski fiyatla tutmaz, satır altında not yazar */return '<td class="pc"'+(vg.length?' data-vade="1"':'')+(r[2]==='sapma'?' data-sapma="1" title="O günkü kayıt tek günlük sapma olduğu için bir önceki fiyatla karşılaştırıldı"':'')+'>'+(r[2]==='sapma'?'≈':'')+f(r[1]*carp,dec)+'<br><small style="color:'+renk(v)+'">'+yuzde(v)+'</small></td>'}
@@ -131,8 +133,8 @@ function fpSupD(s){if(!s||s.length<2)return 0;var a=s[s.length-1],b=s[s.length-2
 window.fpSabit=fpSabit;function fpSabit(s){if(!s||s.length<4)return 0;var w=s.slice(-SABK),l=w[w.length-1][1],n=0;if(!(l>0))return 0;for(var i=0;i<w.length;i++)if(Math.abs(w[i][1]/l-1)<=0.0015)n++;return n>=4&&n/w.length>=0.7?[n,w.length]:0}
 function fpBak(x,ctx){var yd=x.yer==="yd",s=yd?x.usd:x.seri;if(!s||!s.length)return null;var l=s[s.length-1],o={s:s,l:l};
  o.dur=yd?fpDurdu(s,ctx.ref,x.sem==="AB"?UYE.abDur:0):0;o.eski=yd?o.dur>0:!!(ctx.son&&l[0]<dAdd(ctx.son,-7));
- /* V270 (denetim 13.12.2026): fiyat betiği bir kaynağı çekemeyince ürüne "eski" yazar; sayfa bunu okumuyordu, duran günlük kaynak 14 güne kadar güncel görünüyordu. İşaret varsa ve son fiyat 4 günden eskiyse (hafta sonu payı) dünya serisi eskimiş sayılır. */
- if(yd&&x.eski&&!o.eski&&/^\d{4}-\d{2}-\d{2}$/.test(ctx.ref||'')&&gunFark(ctx.ref,l[0])>=4&&fpAralik(s)<=20){/* aylık ortalamanın tarihi ayın ilk günüdür, hep 4 günden eski görünür: tek çekim hatasıyla eskimiş sayılmaz (100 gün kuralı sürer) */o.eski=true;o.dur=gunFark(ctx.ref,l[0]);o.cekilemedi=1}o.donuk=fpDonuk(s);o.oynak=!yd&&fpOynak(s);o.sicra=yd?0:fpSicra(s);
+ /* V270 (denetim 13.12.2026): fiyat betiği bir kaynağı çekemeyince ürüne "eski" yazar; sayfa bunu okumuyordu, duran günlük kaynak 14 güne kadar güncel görünüyordu. İşaret varsa ve son fiyat 4 günden (haftalık kaynakta yayın aralığı + 4 günden) eskiyse dünya serisi eskimiş sayılır. */
+ if(yd&&x.eski&&!o.eski&&/^\d{4}-\d{2}-\d{2}$/.test(ctx.ref||'')&&gunFark(ctx.ref,l[0])>=4+(fpAralik(s)>3?fpAralik(s):0)&&fpAralik(s)<=20){/* haftalık kaynakta bir sonraki yayın beklenir (V309): tek çekim hatası eldeki en yeni haftalık fiyatı hesaptan düşürmesin *//* aylık ortalamanın tarihi ayın ilk günüdür, hep 4 günden eski görünür: tek çekim hatasıyla eskimiş sayılmaz (100 gün kuralı sürer) */o.eski=true;o.dur=gunFark(ctx.ref,l[0]);o.cekilemedi=1}o.donuk=fpDonuk(s);o.oynak=!yd&&fpOynak(s);o.sicra=yd?0:fpSicra(s);
  /* büyük partili gerçek fiyat (denetim 03.12.2026, 15): son günün işlem miktarı biliniyor ve MIKB (100) ton ve üstüyse "tek işlemde sıçrama" sayılmaz (Mersin kepek 13,70 TL, 430 ton) */
  if(o.sicra&&x.mik&&x.mik[0]===l[0]&&x.mik[1]>=MIKB){o.sicra=0;o.buyuk=x.mik[1]}
  o.sup=yd?fpSupD(s):0;o.yas=/^\d{4}-\d{2}-\d{2}$/.test(ctx.ref||'')?gunFark(ctx.ref,l[0]):0;
@@ -479,12 +481,12 @@ window.fpDikkat=function(D,uy,opt){opt=opt||{};var esik=opt.esik!=null&&isFinite
     AB'nin haftalık verisi geldiği sabah bildirim başlığı ve Dikkat kutusu Macaristan/Polonya/Almanya çiftlik-depo fiyatlarıyla doluyordu. Köstence FOB (ithal hesabında) sayılır.
     Seriler ekranda, bölge görünümünde ve grafikte durur; kullanıcının kendi kurduğu fiyat sınırları etkilenmez. */
  var H=[],SP=[];P.forEach(function(p){var parca=[],sk=0,uc=0;p.L.forEach(function(x){var b=x.b,yd=x.yer==="yd";if(!b||b.gecersiz||x.icp||b.sup)return;
-   if(!yeniMi(x))return;var s=b.s,l=b.l,o=s.length>2?fpTekSapma(s,s.length-2):s[s.length-2],g=o?gunFark(l[0],o[0]):0,gd=o&&o[1]>0?(l[1]/o[1]-1)*100:null,h=fpChange(s,7),ps=[],gec=yd?gunFark(ref,l[0])>4:l[0]!==M.son,fy=(yd?f(l[1],0)+' $/t':T(l[1]*1000)+' TL/t')+(gec?' ('+fpGA(l[0])+' fiyatı'+(yd?'':', geç geldi')+')':'');
+   if(!yeniMi(x))return;var s=b.s,l=b.l,o=s.length>2?fpTekSapma(s,s.length-2):s[s.length-2],g=o?gunFark(l[0],o[0]):0,gd=o&&o[1]>0?(l[1]/(o[1]*fpVadeK(s,o[0]))-1)*100:null,h=fpChange(s,7),ps=[],gec=yd?gunFark(ref,l[0])>4:l[0]!==M.son,fy=(yd?f(l[1],0)+' $/t':T(l[1]*1000)+' TL/t')+(gec?' ('+fpGA(l[0])+' fiyatı'+(yd?'':', geç geldi')+')':'');
    if(!fpDuzenli(x)){if(x.seyrek)return;/* seyrek işlem gören seri (notunda yazar): haftalar arayla gelen fiyat her seferinde "şüpheli hareket" diye uyarmaz */if(gd!==null&&Math.abs(gd)>esik)SP.push(p.kisa+' '+fpEt(x)+' '+fpYz(gd,fpSure(g))+' → '+fy+' ('+(b.oynak?'fiyat çok oynuyor':b.sicra?'tek işlemde sıçrama':'az işlem')+')');return}
    if(!yd&&h!==null)hf.push({k:p.kisa+' '+fpEt(x),v:h});
    if(gd!==null&&Math.abs(gd)>esik){ps.push(fpYz(gd,fpSure(g)));sk=Math.max(sk,Math.abs(gd))}
    var lim=dAdd(l[0],-91),w=s.slice(0,-1).filter(function(q){return q[0]>=lim});
-   if(w.length>=10&&w[0][0]<=dAdd(l[0],-60)){var mx=Math.max.apply(null,w.map(function(q){return q[1]})),mn=Math.min.apply(null,w.map(function(q){return q[1]}));
+   if(w.length>=10&&w[0][0]<=dAdd(l[0],-60)){var wv=w.map(function(q){return q[1]*fpVadeK(s,q[0])}),mx=Math.max.apply(null,wv),mn=Math.min.apply(null,wv);
     if(l[1]>mx*(1+UYE.uc/100)){ps.push('3 ayın en yükseği');uc++}else if(l[1]<mn*(1-UYE.uc/100)){ps.push('3 ayın en düşüğü');uc++}}
    if(ps.length)parca.push(fpEt(x)+' '+ps.join(', ')+' → '+fy)});
   if(parca.length)H.push({t:sk?'hareket':'uc',ad:p.kisa,sk:sk+uc,k:p.kisa+' '+parca[0].replace(/ → .*$/,''),m:p.ad+': '+parca.join('; ')+'.'})});
