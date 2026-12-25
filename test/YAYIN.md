@@ -125,3 +125,9 @@
     - **Bilinen sınırlar:** süt ineğinde lizin/metiyonin her zaman tutmaz; son 21 günde DCAD anyonik tuz ister; süt içen buzağıda 5 g altı premiks tartılamadığı için eksik katkı planına yazılır. Program tutmayan satırı her zaman adıyla yazar.
     - **Denetim:** 4 ayrı inceleme (24 bulgu) + 82 zor senaryo + odaklı çözüm denemeleri. `selftest` "V311" kontrolleri.
     - **Anatomi:** `anat/meme.webp`, `ayak.webp`, `gobek.webp` yenilendi (Canva çizimi), numaraları yeniden yerleştirildi. Diğer 15 resim eski hâliyle duruyor; üretim hakkı bitti. Örnek alınacak telifsiz kaynak: Sisson 1910 atlası, Project Gutenberg 75996.
+
+32. **Organların bağlantısı ve dört mide (V312, kullanıcı istekleri 2026-12-25: "işkembedeki 4 tane bölümü göremiyorum"; "hangi organın nereye bağlandığını hangi organla etkileşimde olduğunu da göster"):**
+    - **Dört mide bir arada:** `dort-mide.webp` (sağdan bakış, baş sağda; Canva çizimi, Sisson 1910 şekil 472 örnek alındı) işkembe, börkenek, kırkbayır ve şirden sayfalarının üstünde. Geçiş yerleri A–E `window.SG_MIDE4` (saglika.js), ekran `mide4html` (saglikm.js). `anat/` klasörüne konmaz: orada yalnız 18 organ resmi durur (denetim sayar).
+    - **Bağlantı haritası:** `window.SG_ABAG` satırı `[a, b, tür, yön, kısa, uzun]`; tür yol/kan/sinir/komsu, yön `>` `=` `-`. Bir satır iki organın sayfasında da çıkar, bu yüzden kısa yazıda "gelir/gider/buraya" değil organ adı yazılır; aynı organ çifti bir kez yazılır. Metin `SG_AN3.bag` ile çelişmemeli, doz yazılmaz. Ekran `abListe`/`abHarita`/`abSec`.
+    - `anat/iskembe.webp` yenilendi (soldan bakış), numaraları yeniden yerleştirildi. Kalan 14 resim eski.
+    - **Denetim:** 4 bağımsız inceleme (içerik ×2, resim noktaları, kod/ekran); düzeltilenler: işkembe–böbrek çift yönlü kan oku, göbek–böbrek türü (urakus), iki yönlü kısa yazılar, dar ekranda yazı çakışması, açıklama kutusunun ekran dışında kalması.
