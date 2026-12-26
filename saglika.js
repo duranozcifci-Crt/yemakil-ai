@@ -131,7 +131,7 @@ var MIDE='<svg viewBox="0 0 340 170" class="ansv" role="img" aria-label="Dört m
 /* ---------- bölümler: A'dan Z'ye ---------- */
 var SG_AN=[
 {k:"agiz",ad:"Ağız, diş ve dil",nd:"Yemin vücuda girdiği kapı. Sığırın üst çenesinde ön diş yoktur; onun yerinde sert bir diş yastığı bulunur. Otu dili ve alt ön dişleriyle kavrayıp koparır, arka azı dişleriyle öğütür.",
- is:["Yemi koparmak, çiğnemek ve salyayla ıslatmak.","Geviş getirmek: işkembeden geri gelen lokma yeniden çiğnenir.","Salya üretmek: ergin bir inek günde 100 litreyi aşan salya üretir. Salya, işkembe asidini dengeleyen doğal bir bikarbonat kaynağıdır; geviş arttıkça salya da artar. İşkembenin korunmasında nişasta miktarı ve öğün düzeni de önemlidir."],
+ is:["Yemi koparmak, çiğnemek ve salyayla ıslatmak.","Geviş getirmek: işkembeden geri gelen lokma yeniden çiğnenir.","Salya üretmek: ergin bir inek günde yaklaşık 50–150 litre salya üretir. Salya, işkembe asidini dengeleyen doğal bir bikarbonat kaynağıdır; geviş arttıkça salya da artar. İşkembenin korunmasında nişasta miktarı ve öğün düzeni de önemlidir."],
  sg:["Ağız içi nemli ve pembedir; ağız kokusu ekşi ya da çürük değildir.","Hayvan yemi düşürmeden çiğner; dinlenirken geviş getirir."],
  uy:["Salya akması, köpük","Ağızda, dilde, diş etinde kabarcık ya da yara","Yemi ağzında tutma, düşürme, çiğneyememe","Dilin sarkması, yutamama"],
  not:"Salyası akan ya da yutamayan hayvanın ağzına elinizi sokmayın: kuduz olabilir. Ağız ve dil muayenesini veteriner hekim yapar.",h:["sap","difteri","bvd","mavidil","kuduz","botulismus"]},
@@ -201,7 +201,7 @@ var SG_AN=[
  uy:["İştahsızlık, gevişin azalması","Az ve kuru dışkı"],
  ciz:MIDE,cizAd:"Dört mide bölmesi ve yemin yolu",h:[]},
 {k:"meme",ad:"Meme",nd:"İnek memesi birbirinden bağımsız dört lobdan oluşur; her lobun kendi süt bezi ve kendi meme başı vardır. Bir lobdaki süt ya da iltihap diğerine geçmez.",
- is:["Süt, memenin içindeki üzüm salkımı gibi küçük keseciklerde, kandan gelen besinlerden yapılır. Bir litre süt için memeden yaklaşık 400–500 litre kan geçer.","Sütün büyük bölümü sağıma kadar keseciklerde ve ince kanallarda bekler, küçük bölümü sarnıçta toplanır; sağımda meme başı kanalından çıkar.","Meme başı kanalı memenin kapısıdır: sağımdan sonra hemen kapanmaz, tam toparlanması saatler sürer; mikrop en kolay bu sırada, özellikle ilk yarım saat ile bir saatte girer."],
+ is:["Süt, memenin içindeki üzüm salkımı gibi küçük keseciklerde, kandan gelen besinlerden yapılır. Bir litre süt için memeden yaklaşık 500 litre kan geçer.","Sütün büyük bölümü sağıma kadar keseciklerde ve ince kanallarda bekler, küçük bölümü sarnıçta toplanır; sağımda meme başı kanalından çıkar.","Meme başı kanalı memenin kapısıdır: sağımdan sonra hemen kapanmaz, tam toparlanması saatler sürer; mikrop en kolay bu sırada, özellikle ilk yarım saat ile bir saatte girer."],
  sg:["Dört lob da yumuşak, simetrik ve ağrısızdır; sağımdan sonra iyice boşalır.","Süt beyaz ve pürüzsüzdür; ilk sıkımda pıhtı yoktur."],
  uy:["Lobda sertlik, şişlik, sıcaklık, ağrı","Sütte pıhtı, pul; sulu ya da kanlı süt","Süt veriminde ani düşme","Meme başında çatlak, yara, siğil","Ateş ve iştahsızlıkla birlikte sulu süt (acil)"],
  not:"Sağımdan sonra ineğin önüne taze yem koyup en az yarım saat ayakta tutmak, kanalın en açık olduğu sırada yere yatmasını ve mikrop kapmasını azaltır. Kanalın tam toparlanması saatler sürdüğü için yatak da kuru ve temiz olmalıdır.",h:["mastitis","gizlimastitis","memebasi"]},
@@ -216,8 +216,8 @@ var SG_AN=[
  uy:["Öksürük, burun akıntısı","Sık ya da karından soluma, hırıltı","Boynu uzatıp ağzı açık soluma (acil)","Ateş, kulak düşüklüğü, iştahsızlık"],
  not:"Ahır havası önemlidir: diz çöküp buzağının burun hizasında durduğunuzda amonyak kokusu gözünüzü yakıyorsa havalandırma yetersizdir.",h:["zaturre","nakil","ibr","difteri","icparazit","tuberkuloz","sicak"]},
 {k:"ureme",ad:"Üreme organları (rahim ve yumurtalıklar)",nd:"Dişi sığırda iki yumurtalık, iki boynuzlu rahim, rahim ağzı ve döl yolu bulunur. Döl yolu ve rahim ağzı leğen boşluğunda, kalın bağırsağın son kısmının hemen altındadır; rahmin büyük bölümü ergin inekte karın boşluğuna uzanır. Veteriner hekim organları makattan elle muayene edebilir.",
- is:["Yumurtalıklar yaklaşık 21 günde bir yumurta olgunlaştırır; hayvan bu sırada kızgınlık gösterir.","Yumurtlamadan sonra oluşan sarı cisim, gebeliği koruyan hormonu üretir.","Rahim yavruyu yaklaşık 9 ay 10 gün (ortalama 280 gün) taşır.","Doğumdan sonra son (eş) atılır, rahim temizlenir ve yaklaşık 40–45 günde eski hâline küçülür."],
- sg:["Kızgınlıkta akıntı berrak, yumurta akı gibi ve kokusuzdur.","Doğumdan sonra son genellikle yarım gün içinde düşer; akıntı günler içinde azalır ve kötü kokmaz."],
+ is:["Yumurtalıklar yaklaşık 21 günde bir yumurta olgunlaştırır; hayvan bu sırada kızgınlık gösterir.","Yumurtlamadan sonra oluşan sarı cisim, gebeliği koruyan hormonu üretir.","Rahim yavruyu yaklaşık 9 ay 10 gün (süt ineğinde ortalama 279 gün) taşır.","Doğumdan sonra son (eş) atılır, rahim temizlenir ve yaklaşık 40–45 günde eski hâline küçülür."],
+ sg:["Kızgınlıkta akıntı berrak, yumurta akı gibi ve kokusuzdur.","Doğumdan sonra son genellikle 3–8 saat içinde düşer; akıntı günler içinde azalır ve kötü kokmaz."],
  uy:["Sonun bir günden uzun sarkması","Kötü kokulu, irinli ya da kırmızı-kahverengi sulu akıntı, ateş","Kızgınlık göstermeme ya da çok sık kızgınlık","Üç tohumlamada gebe kalmama","Yavru atma"],
  not:"Yavru atan hayvanı ayırın; atığa ve sona çıplak elle dokunmayın, çünkü bazı etkenler (brusella gibi) insana bulaşır.",h:["son","metritis","kist","doltutmama","gucdogum","yavruatma","brusella","neospora","lepto"]}
 ];
@@ -296,7 +296,7 @@ window.SG_ABAG=[
 ["bobrek","gobek","yol",">","ana karnında idrar yolu","Ana karnında idrar kesesinden göbeğe uzanan bir kanal (urakus) vardır, doğumda kapanır. Kapanmazsa göbekten idrar damlar. İltihaplanırsa mikrop idrar kesesine ulaşabilir."],
 ["ureme","gobek","kan","=","ana karnında yavruyu besler","Ana karnında göbek kordonu buzağıyı eşe (plasentaya) bağlar, eş de rahimdeki düğmelere tutunur. Besin ve oksijen bu yolla gelir, kirli kan aynı yolla eşe döner. Anne ile yavrunun kanı karışmaz. Doğumda kordon kopar."],
 ["gobek","beyin","kan",">","mikrop kanla taşınabilir","Göbekten kana karışan mikrop beyin zarlarında iltihap (menenjit) yapabilir."],
-["gobek","eklem","kan",">","mikrop kanla taşınabilir","Göbekten kana geçen mikrop en sık eklemlere yerleşir. Eklemi şişen buzağının göbeğine de bakılır."],
+["gobek","eklem","kan",">","mikrop kanla taşınabilir","Göbekten kana geçen mikrop sıkça eklemlere yerleşir. Eklemi şişen buzağının göbeğine de bakılır."],
 ["gobek","solunum","kan",">","mikrop kanla taşınabilir","Göbekten kana karışan mikrop akciğerde zatürre yapabilir."],
 ["gobek","bagirsak","komsu","-","fıtık olabilir","Göbek halkası geniş kalırsa bağırsak deri altına çıkar (fıtık). İçindeki bağırsak sıkışırsa acildir."],
 ["bagirsak","eklem","kan",">","mikrop kanla taşınabilir","Yeni doğan buzağıda bağırsaktan kana karışan mikrop eklemlere yerleşebilir."],
