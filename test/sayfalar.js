@@ -187,9 +187,15 @@ if(path.basename(FILE)==='nakliye.html'){
    YAZ_('nkKm','9999');E('sınır dışı km alınmaz',KM_()==='300 km');
    $('nkKmSil').click();E('km geri',KM_()===o.kmOto&&TL_()===o.tlOto&&kay('kmElle')===0);
    /* başka güzergâha geçince şimdilik yazılan değer taşınmaz */
-   YAZ_('nkTl','1234');S.nereye=ilce('Niğde','Merkez');NK.ciz();E('taşınmaz',TL_()!=='1.234 TL/ton'&&!/siz girdiniz/.test(not()));S.nereye=ilce('Konya','Meram');NK.ciz();if($('nkTlSil'))$('nkTlSil').click();
-   /* listeye eklenince ekrandaki değer kaydedilir */
-   const L=S.liste;S.liste=[];YAZ_('nkTl','1000');$('nkEkle').click();E('liste',/1\.000°/.test($('nkListe').innerText)&&/1\.200/.test($('nkListe').innerText));S.liste=L;S.tlElle={};NK.save();NK.ciz();
+   YAZ_('nkTl','1234');S.nereye=ilce('Niğde','Merkez');NK.ciz();E('taşınmaz',TL_()!=='1.234 TL/ton'&&!/siz girdiniz/.test(not()));
+   /* V316 (kullanıcı bildirimi "tekrar aynı yeri açtığımda normal değeri gelmiyor") */
+   S.nereye=ilce('Konya','Meram');NK.ciz();E('başka yerden dönünce normal değer',TL_()===o.tlOto&&KM_()===o.kmOto&&!$('nkNot').innerText);
+   const L=S.liste;S.liste=[];YAZ_('nkTl','1377');$('nkEkle').click();E('listeye ekleme kaydetmez',kay('tlElle')===0&&S.liste.length===1&&$('nkListe').innerText.includes(o.tlOto.replace(' TL/ton',''))&&!/1\.377/.test($('nkListe').innerText)&&TL_()==='1.377 TL/ton');
+   $('nkListe').querySelector('[data-git]').click();E('listeden aynı yer → normal değer',TL_()===o.tlOto);
+   YAZ_('nkKm','500');NK.secAc('nereye');const a=$('nkAra');a.value='meram konya';a.dispatchEvent(new Event('input'));const y=[...document.querySelectorAll('#nkSecL .yr')].find(x=>/^Meram/.test(x.innerText));E('seçicide Meram',!!y);if(y)y.click();E('aynı yeri yeniden seçince normal değer',KM_()===o.kmOto);
+   YAZ_('nkTl','1000');$('nkKaydet').click();S.nereye=ilce('Niğde','Merkez');NK.ciz();S.nereye=ilce('Konya','Meram');NK.ciz();E('bilerek kaydedilen kalır',TL_()==='1.000 TL/ton'&&/kayıtlı \(siz girdiniz\)/.test(not()));$('nkTlSil').click();
+   {const dn=Date.now,gz=h=>{Object.defineProperty(document,'hidden',{configurable:true,value:h});document.dispatchEvent(new Event('visibilitychange'))},t=dn();YAZ_('nkTl','1000');gz(true);Date.now=()=>t+60000;gz(false);E('kısa ayrılıkta durur',TL_()==='1.000 TL/ton');gz(true);Date.now=()=>t+60000+700000;gz(false);E('uzun ayrılıkta normal değer',TL_()===o.tlOto);Date.now=dn;delete document.hidden}
+   S.liste=L;S.tlElle={};NK.save();NK.ciz();
    /* KDV oranı değiştirilebilir */
    const kd=$('nk_kdv');kd.value='10';kd.oninput();YAZ_('nkTl','1000');E('oran',/1\.100/.test($('nkKdv').innerText)&&/%10/.test($('nkTop').innerText));kd.value='0';kd.oninput();E('oran 0',/1\.000/.test($('nkKdv').innerText));kd.value='20';kd.oninput();$('nkTlSil').click();
    S.tlElle={};S.kmElle={};NK.save();NK.ciz();delete navigator.share;o.w=document.documentElement.scrollWidth;return o});
