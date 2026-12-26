@@ -76,15 +76,16 @@ function sonucYaz(a,b,gc,yazilan){ /* yazarken yalnız rakamlar yenilenir; yazı
  if(yazilan!=="nkKm")$("nkKm").value=f(q.km);if(yazilan!=="nkTl")$("nkTl").value=gc?f(q.tl):"—";
  $("nkKdv").innerHTML=gc?"KDV'li: <b>"+f(kdvli(q.tl))+"</b> TL/ton":"";
  $("nkTop").innerHTML=gc?'Toplam: <b>'+f(Math.round(q.tl*ton))+' TL</b><br>KDV\'li: <b>'+f(kdvli(q.tl*ton))+' TL</b> <small class="mu">(%'+String(S.d.kdv).replace(".",",")+')</small>':'';
- if(q.kmElle)h+='<p class="wa sm">Km\'yi siz girdiniz. Programın hesabı: '+f(q.x.hesapKm)+' km. <button type="button" class="lk" id="nkKmSil">Hesaplanan km\'ye dön</button></p>';
- if(q.tlElle)h+='<p class="wa sm">Nakliye ücretini siz girdiniz.'+(gc?' Programın hesabı: '+f(q.tl0)+' TL/ton.':' ('+f(q.tl)+' TL/ton)')+' <button type="button" class="lk" id="nkTlSil">Hesaplanan ücrete dön</button></p>';
- if(q.kmGec||q.tlGec)h+='<p class="mu sm">Kaydedilmedi, yalnız şimdilik geçerli. <button type="button" class="lk" id="nkKaydet">Bu güzergâh için kaydet</button></p>';
+ if(q.kmElle)h+='<p class="wa sm">'+(q.kmGec?'Km\'yi siz girdiniz.':'Km bu güzergâh için kayıtlı (siz girdiniz).')+' Programın hesabı: '+f(q.x.hesapKm)+' km. <button type="button" class="lk" id="nkKmSil">Hesaplanan km\'ye dön</button></p>';
+ if(q.tlElle)h+='<p class="wa sm">'+(q.tlGec?'Nakliye ücretini siz girdiniz.':'Nakliye ücreti bu güzergâh için kayıtlı (siz girdiniz).')+(gc?' Programın hesabı: '+f(q.tl0)+' TL/ton.':' ('+f(q.tl)+' TL/ton)')+' <button type="button" class="lk" id="nkTlSil">Hesaplanan ücrete dön</button></p>';
+ if(q.kmGec||q.tlGec)h+='<p class="mu sm">Kaydedilmedi; yeri yeniden seçince programın hesabı gelir. <button type="button" class="lk" id="nkKaydet">Bu güzergâh için kaydet</button></p>';
  $("nkNot").innerHTML=h;
  function sil(alan,kayit){return function(){delete kayit[rotaKey(a,b)];if(nkGec)nkGec[alan]=0;save();ciz()}}
  if((e=$("nkKmSil")))e.onclick=sil("km",S.kmElle);if((e=$("nkTlSil")))e.onclick=sil("tl",S.tlElle);
  if((e=$("nkKaydet")))e.onclick=function(){gecKaydet(a,b);save();ciz()}}
 function ciz(){
  var a=S.nereden=nrm(S.nereden),b=S.nereye=nrm(S.nereye),r=birim(),ek=eksik(),gc=!ek.length;evCiz();
+ if(nkGec&&nkGec.key!==rotaKey(a,b))nkGec=null; /* V316: başka güzergâha geçilince geçici değer silinir */
  $("nkA").innerHTML='<small>Nereden</small><b>'+esc(yerAd(a,1))+'</b><span>'+esc(yerAlt(a))+'</span>';
  $("nkB").innerHTML='<small>Nereye</small><b>'+esc(yerAd(b,1))+'</b><span>'+esc(yerAlt(b))+'</span>';
  $("nkB").classList.toggle("bos",!b);
@@ -124,7 +125,7 @@ function ciz(){
    i.onchange=function(){var q=sonuc(a,b,gecAl(a,b));$("nkKm").value=f(q.km);$("nkTl").value=gc?f(q.tl):"—"}; /* nkNot yeniden çizilmez: yazdıktan sonra "kaydet"e ilk dokunuş kaybolmasın */
    i.onkeydown=function(ev){if(ev.key==="Enter")this.blur()}});
   if(odId&&$(odId))try{$(odId).focus()}catch(x){}}
- if((e=$("nkEkle")))e.onclick=function(){var i=listede(a,b);if(i<0){gecKaydet(a,b);S.liste.unshift({a:a,b:b})}else S.liste.splice(i,1);save();ciz()};
+ if((e=$("nkEkle")))e.onclick=function(){var i=listede(a,b);if(i<0)S.liste.unshift({a:a,b:b});else S.liste.splice(i,1);save();ciz()};
  if((e=$("nkPay")))e.onclick=function(){paylas(metin([{a:a,b:b,g:gecAl(a,b)}]))};
  if((e=$("nkIlT")))e.onclick=function(){ilTablo(b.i,true)};
  listeCiz();
@@ -161,7 +162,7 @@ function listeCiz(){var r=birim(),L=S.liste,gc=!eksik().length;
  L.forEach(function(g,i){var x=hesapla(g.a,g.b);h+='<tr><td><a class="bl" role="button" tabindex="0" data-git="'+i+'">'+esc(yerAd(g.a,1))+' → '+esc(yerAd(g.b,1))+'</a><br><small class="mu">'+esc(g.b.k?g.b.c+" / "+g.b.i:g.b.i)+'</small></td><td class="pc">'+f(x.km)+(x.elle?'*':'')+'</td><td class="pc"><b>'+(gc?f(nakTl(g.a,g.b,x.km,r).tl)+(S.tlElle[rotaKey(g.a,g.b)]>0?'°':''):'—')+'</b></td><td class="pc">'+(gc?f(kdvli(nakTl(g.a,g.b,x.km,r).tl)):'—')+'</td><td class="pc"><button type="button" class="lk" data-sil="'+i+'" aria-label="Listeden çıkar">✕</button></td></tr>'});
  h+='</table>'+(L.some(function(g){return S.kmElle[rotaKey(g.a,g.b)]>0})?'<p class="mu sm">* km\'yi siz girdiniz.</p>':'')+(L.some(function(g){return S.tlElle[rotaKey(g.a,g.b)]>0})?'<p class="mu sm">° ücreti siz girdiniz.</p>':'')+'<button type="button" class="btn l" id="nkListePay">Listeyi paylaş</button>';
  $("nkListe").innerHTML=h;
- Array.prototype.forEach.call($("nkListe").querySelectorAll("[data-git]"),function(e){e.onclick=function(){var g=S.liste[+this.dataset.git];S.nereden=g.a;S.nereye=g.b;save();ciz();window.scrollTo(0,0)}});
+ Array.prototype.forEach.call($("nkListe").querySelectorAll("[data-git]"),function(e){e.onclick=function(){var g=S.liste[+this.dataset.git];nkGec=null;S.nereden=g.a;S.nereye=g.b;save();ciz();window.scrollTo(0,0)}});
  Array.prototype.forEach.call($("nkListe").querySelectorAll("[data-sil]"),function(e){e.onclick=function(){S.liste.splice(+this.dataset.sil,1);save();ciz()}});
  $("nkListePay").onclick=function(){paylas(metin(S.liste))}}
 function metin(L){var r=birim(),t="NAKLİYE (tek yön)\nMotorin: "+f(S.d.mot,2)+" TL/L · Birim fiyat: "+f(r,4)+" TL/ton/km\n";
@@ -178,7 +179,7 @@ function ilTablo(ilAd,kaydir){var il=ilBul(ilAd),a=S.nereden,r=birim(),gc=!eksik
  var ad=R.filter(function(q){return feribot(nrm(a),q[2])}).map(function(q){return q[0]}).join(", "),adN=ad?"Feribotla geçilen yer: "+ad+"; feribot ücreti dahil değil.":"";
  h+='</table>'+(adN?'<p class="wa sm">'+esc(adN)+'</p>':'')+'<button type="button" class="btn l" id="nkIlPay">Tabloyu paylaş</button>';
  $("nkIl").innerHTML=h;$("nkIl").hidden=false;
- Array.prototype.forEach.call($("nkIl").querySelectorAll("[data-ilce]"),function(e){e.onclick=function(){S.nereye=R[+this.dataset.ilce][2];save();ciz();window.scrollTo(0,0)}});
+ Array.prototype.forEach.call($("nkIl").querySelectorAll("[data-ilce]"),function(e){e.onclick=function(){nkGec=null;S.nereye=R[+this.dataset.ilce][2];save();ciz();window.scrollTo(0,0)}});
  $("nkIlPay").onclick=function(){var t="NAKLİYE: "+yerAd(a)+" → "+ilAd+" (tek yön)\nMotorin: "+f(S.d.mot,2)+" TL/L · Birim fiyat: "+f(r,4)+" TL/ton/km\n\n";R.forEach(function(q){t+=q[0]+": "+f(q[1].km)+" km · "+f(nakTl(a,q[2],q[1].km,r).tl)+" TL/ton · KDV'li "+f(kdvli(nakTl(a,q[2],q[1].km,r).tl))+"\n"});paylas(t+(adN?"\n"+adN+"\n":"")+"\nYemAkıl Nakliye ile hesaplandı; km tahminidir.")};
  if(kaydir)$("nkIl").scrollIntoView({block:"start"})}
 /* ---------- yer seçici ---------- */
@@ -190,7 +191,7 @@ function idx(){if(IDX)return IDX;IDX=[];
  Y.forEach(function(il,ii){il[3].forEach(function(c,ci){IDX.push([trKey(c[0]==="Merkez"?il[0]+" merkez":c[0]),1,ii,ci,-1]);if(c[3])c[3].split("|").forEach(function(k,ki){IDX.push([trKey(k),2,ii,ci,ki])})})});return IDX}
 function secAc(taraf){P.taraf=taraf;P.il=null;P.ilce=null;P.acik=true;$("nkSec").hidden=false;document.body.style.overflow="hidden";$("nkSecH").textContent=taraf==="ev"?EV_KISA+" nerede?":taraf==="nereden"?"Nereden?":"Nereye?";$("nkAra").value="";secCiz();try{history.pushState({nk:1},"")}catch(e){}setTimeout(function(){$("nkAra").focus()},50)}
 function secKapat(geri){if(!P.acik)return;P.acik=false;$("nkSec").hidden=true;document.body.style.overflow="";if(!geri){try{if(history.state&&history.state.nk)history.back()}catch(e){}}}
-function sec(p){if(P.taraf==="ev"){S.ev={i:p.i,c:p.c,k:p.k,la:p.la,lo:p.lo,kesin:true};p=null}else S[P.taraf]=p;save();$("nkIl").hidden=true;secKapat();ciz()}
+function sec(p){nkGec=null;if(P.taraf==="ev"){S.ev={i:p.i,c:p.c,k:p.k,la:p.la,lo:p.lo,kesin:true};p=null}else S[P.taraf]=p;save();$("nkIl").hidden=true;secKapat();ciz()}
 function evSatir(){return P.taraf==="ev"?"":'<button type="button" class="yr ev" id="nkSecEv"><b>★ '+esc(EV_AD)+'</b><span>'+esc(S.ev.c+" / "+S.ev.i)+'</span></button>'}
 function evBagla(){var e=$("nkSecEv");if(e)e.onclick=function(){sec(evYer())}}
 /* V277 (kullanıcı bildirimi 15.12.2026: "Celil köyü eskil" bulunamadı): birden çok kelime yazılınca her kelime yer adında, ilçesinde ya da ilinde aranır;
@@ -233,6 +234,8 @@ function bagla(){
  $("nkDegis").onclick=function(){if(!S.nereye)return;var t=S.nereden;S.nereden=S.nereye;S.nereye=t;save();$("nkIl").hidden=true;ciz()};
  $("nkSecX").onclick=function(){secKapat()};$("nkAra").oninput=secCiz;
  window.addEventListener("popstate",function(){if(P.acik)secKapat(true)});
+ /* V316: uygulama 10 dakikadan uzun arka planda kaldıysa geçici değer silinir */
+ var gizli=0;document.addEventListener("visibilitychange",function(){if(document.hidden)gizli=Date.now();else if(gizli&&Date.now()-gizli>600000&&nkGec){nkGec=null;ciz()}});
  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&P.acik)secKapat();if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.getAttribute&&e.target.getAttribute("role")==="button"&&e.target.tagName!=="BUTTON"){e.preventDefault();e.target.click()}});
  ["mot","cons","oth","mar","cap","kdv"].forEach(function(k){$("nk_"+k).oninput=function(){var v=num(this.value);S.d[k]=v;if(k==="mot")S.d.motElle=v>0&&!(MOT&&Math.abs(MOT.tl-v)<0.005);save();ciz()}});
  $("nkVarsay").onclick=function(){["cons","oth","mar","cap","kdv"].forEach(function(k){S.d[k]=VARS[k]});save();ciz()}}
