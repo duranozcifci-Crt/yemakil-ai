@@ -129,5 +129,10 @@
 32. **Organların bağlantısı ve dört mide (V312, kullanıcı istekleri 2026-12-25: "işkembedeki 4 tane bölümü göremiyorum"; "hangi organın nereye bağlandığını hangi organla etkileşimde olduğunu da göster"):**
     - **Dört mide bir arada:** `dort-mide.webp` (sağdan bakış, baş sağda; Canva çizimi, Sisson 1910 şekil 472 örnek alındı) işkembe, börkenek, kırkbayır ve şirden sayfalarının üstünde. Geçiş yerleri A–E `window.SG_MIDE4` (saglika.js), ekran `mide4html` (saglikm.js). `anat/` klasörüne konmaz: orada yalnız 18 organ resmi durur (denetim sayar).
     - **Bağlantı haritası:** `window.SG_ABAG` satırı `[a, b, tür, yön, kısa, uzun]`; tür yol/kan/sinir/komsu, yön `>` `=` `-`. Bir satır iki organın sayfasında da çıkar, bu yüzden kısa yazıda "gelir/gider/buraya" değil organ adı yazılır; aynı organ çifti bir kez yazılır. Metin `SG_AN3.bag` ile çelişmemeli, doz yazılmaz. Ekran `abListe`/`abHarita`/`abSec`.
-    - `anat/iskembe.webp` yenilendi (soldan bakış), numaraları yeniden yerleştirildi. Kalan 14 resim eski.
+    - `anat/iskembe.webp` yenilendi (soldan bakış), numaraları yeniden yerleştirildi. Kalan 14 resim V313'te yenilendi (madde 33).
     - **Denetim:** 4 bağımsız inceleme (içerik ×2, resim noktaları, kod/ekran); düzeltilenler: işkembe–böbrek çift yönlü kan oku, göbek–böbrek türü (urakus), iki yönlü kısa yazılar, dar ekranda yazı çakışması, açıklama kutusunun ekran dışında kalması.
+
+33. **Kalan 14 organ resmi yenilendi (V313, kullanıcı isteği 2026-12-25 "Kalan resimleri tamamla"):** kalp, böbrek, ağız, bağırsak, beyin, börkenek, deri, eklem, göz, karaciğer, kırkbayır, şirden, solunum, üreme (`anat/*.webp`, 1200×900; Canva çizimi + elle rötuş). Numara noktaları (`SG_ANIM`) yeniden yerleştirildi; resimle uyuşmayan parça metinleri (`SG_AN3`) düzeltildi.
+    - **Denetim:** iki tur bağımsız inceleme + değişen resimlere son bakış. Düzeltilen ağır hatalar: beyin ve ağızda üst ön diş (sığırda yoktur; üretici araç bunu yinelemeye eğilimli, her yeni resimde bakılır), kalpte ana damarların yanlış odacıktan çıkması, bağırsakta kopuk sarmal ve kör bağırsağa bağlanmayan ince bağırsak, eklemde fazladan kemik.
+    - **Bilinen sadeleştirmeler:** yaprak, kıvrım ve diş sayıları azaltılmıştır; resimde görünmeyen parça `null` kalır ve listede "(resimde görünmez)" yazar.
+    - Parça metni değişince `node tools/ara_index.mjs` yeniden çalıştırılır.
