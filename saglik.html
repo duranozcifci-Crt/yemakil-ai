@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-saglik-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-saglik.png">
 <link rel="manifest" href="manifest-saglik.json"><title>YemAkıl Sağlık</title>
-<script src="yedek.js?v=313"></script>
+<script src="yedek.js?v=314"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1eeef;--card:#fdfcfc;--tx:#1f1a1c;--mu:#6a6064;--ac:#ff3b5c;--on:#fff;--bd:#d9d0d3;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -128,6 +128,12 @@ ol.anp li:before{counter-increment:anp;content:counter(anp);position:absolute;le
 .anmk{position:absolute;transform:translate(-50%,-50%);min-width:18px;height:18px;min-height:0;padding:0 3px;border-radius:999px;border:0;background:var(--ac);color:#fff;font:700 11px/1 "IBM Plex Sans",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.25);cursor:pointer;z-index:3}
 .anmk.sec{background:#111;transform:translate(-50%,-50%) scale(1.28);z-index:4}
 .anmkb{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:4px 0 2px;font-size:14.5px}.anmkb b{color:var(--ac)}.anmkb p{margin:4px 0 0}
+.lat{font-style:italic;color:var(--mu);font-weight:400}p.lat{margin:-4px 0 6px}
+.ktp{margin:6px 0 0}.anb .anp .mkli .ktp b,.anmkb .ktp b{color:var(--tx);font-weight:600}
+.ktic{border:1px solid var(--bd);border-radius:12px;margin:10px 0;overflow:hidden}.ktic>b{display:block;padding:10px 12px}.ktic button{display:block;width:100%;min-height:44px;padding:8px 12px;text-align:left;background:none;border:0;border-top:1px solid var(--bd);color:var(--ac);font:inherit}
+.kto{width:100%;border-collapse:collapse;font-size:15px}.kto th,.kto td{text-align:left;vertical-align:top;padding:8px 6px;border-top:1px solid var(--bd);overflow-wrap:anywhere}.kto th{font-weight:400;color:var(--mu);width:46%}.kto td{font-weight:600}.kto tr:first-child>*{border-top:0}
+.ktbas{margin-top:22px}.ktb{border-top:1px solid var(--bd)}.ktb summary{position:relative;list-style:none;padding:13px 26px 13px 2px;font-weight:600;color:var(--ac);cursor:pointer}.ktb summary::-webkit-details-marker{display:none}.ktb summary:after{content:"▾";position:absolute;right:4px;top:13px;color:var(--mu)}.ktb[open]>summary:after{content:"▴"}.ktb p{margin:0 0 12px;line-height:1.6}.ktb .ch{margin:0 0 14px}
+#ktOlcu,#ktResim,#ktBag,#ktKitap,.ktb{scroll-margin-top:90px}.szs[data-soz]{cursor:pointer}
 .anp .mkli{cursor:pointer}.anp .mkli b{color:var(--ac)}
 #anFoto .anfrf{position:relative;display:block;width:min(94vw,620px);margin:auto;padding:0 8%}#anFoto .anfrf img{width:100%;max-height:68vh;border-radius:10px;object-fit:contain;display:block}
 #anFoto .anmkb{color:#fff;background:rgba(255,255,255,.12);border:0}#anFoto .anmkb p{color:#fff}
@@ -156,7 +162,7 @@ ol.anp li:before{counter-increment:anp;content:counter(anp);position:absolute;le
 </style>
 </head>
 <body><main>
-<h1 aria-label="YemAkıl Sağlık" style="display:flex;align-items:center;gap:10px"><img src="icon-saglik-192.png" width="64" height="64" alt="yemakıl Sağlık" style="border-radius:14px"><a href="ara.html" aria-label="Ara: YemAkıl'da her şeyi ara" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;text-decoration:none;color:inherit">🔍 Ara</a><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#fff">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v313</span></h1>
+<h1 aria-label="YemAkıl Sağlık" style="display:flex;align-items:center;gap:10px"><img src="icon-saglik-192.png" width="64" height="64" alt="yemakıl Sağlık" style="border-radius:14px"><a href="ara.html" aria-label="Ara: YemAkıl'da her şeyi ara" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;text-decoration:none;color:inherit">🔍 Ara</a><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#fff">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v314</span></h1>
 <div id="sgBant" role="alert" hidden></div>
 <section id="t-asi"></section>
 <section id="t-has" hidden></section>
@@ -177,9 +183,10 @@ ol.anp li:before{counter-increment:anp;content:counter(anp);position:absolute;le
 <div id="anTam" role="dialog" aria-label="Çizimi büyüterek incele" hidden></div>
 <div id="anFoto" role="dialog" aria-label="Gerçekçi çizimi büyüt" hidden></div>
 <div id="sgSoz" role="dialog" aria-label="Terim açıklaması" hidden></div>
-<script src="saglikv.js?v=313"></script>
-<script src="saglika.js?v=313"></script>
-<script src="saglikc.js?v=313"></script>
-<script src="saglikm.js?v=313"></script>
+<script src="saglikv.js?v=314"></script>
+<script src="saglika.js?v=314"></script>
+<script src="saglikc.js?v=314"></script>
+<script src="saglikk.js?v=314"></script>
+<script src="saglikm.js?v=314"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body></html>
