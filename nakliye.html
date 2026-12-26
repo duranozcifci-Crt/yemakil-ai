@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icon-nakliye-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-nakliye.png">
 <link rel="manifest" href="manifest-nakliye.json"><title>YemAkıl Nakliye</title>
-<script src="yedek.js?v=314"></script>
+<script src="yedek.js?v=315"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#e9eee9;--card:#fbfcfb;--tx:#16251c;--mu:#5b6b60;--ac:#1d5c4a;--on:#fff;--bd:#cbd5cd;--bad:#a8281f;--ok:#1d6b3a;--wa:#a86a00;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -39,7 +39,8 @@ h2{font-size:16px;font-weight:600;margin:0 0 8px}h3{font-size:14px;font-weight:6
 .yb small{display:block;font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}.yb b{display:block;font-size:17px;font-weight:600;overflow-wrap:anywhere}.yb span{display:block;font-size:12px;color:var(--mu)}
 .yb.bos b{color:var(--ac)}
 #nkDegis{grid-column:2;grid-row:1/3;width:48px;height:48px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:20px}
-.sn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px}.sn div{background:var(--bg);border-radius:10px;padding:10px}.sn small{display:block;font-size:11px;color:var(--mu)}.sn b{display:block;font-size:24px;font-weight:600;line-height:1.2}.sn div:last-child b{color:var(--ac)}.sn .snc{cursor:pointer;border:1px solid var(--bd)}.sn .snc:active{background:var(--card)}.sn .dz{display:block;margin-top:5px;font-size:11.5px;font-weight:600;color:var(--ac)}
+.sn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px}.sn .snc{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px;cursor:text}.sn small{display:block;font-size:11px;color:var(--mu)}
+.gi{display:flex;align-items:center;gap:6px;margin-top:4px}.gi input{flex:1;width:0;margin:0;padding:4px 8px;font-size:23px;font-weight:600;border-color:var(--ac);background:var(--card)}.gi input:disabled{opacity:.6}.gi i{flex:none;font-style:normal;font-size:12px;color:var(--mu)}.sn .snc:last-child input{color:var(--ac)}.kd{display:block;margin-top:6px;font-size:13px;color:var(--tx)}.kd b{font-weight:600}#nkNot p{margin:4px 0}
 .tn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.tn label{flex:none}.tn input{width:92px;flex:none;margin:0}.tn span{font-size:15px}
 .bt2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -56,7 +57,7 @@ details.dt{margin:6px 0}details.dt summary{color:var(--ac);cursor:pointer;paddin
 </style>
 </head>
 <body><main>
-<h1 aria-label="YemAkıl Nakliye" style="display:flex;align-items:center;gap:10px"><img src="icon-nakliye-192.png" width="64" height="64" alt="yemakıl Nakliye" style="border-radius:14px"><a href="ara.html" aria-label="Ara: YemAkıl'da her şeyi ara" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;text-decoration:none;color:inherit">🔍 Ara</a><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#fff">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v314</span></h1>
+<h1 aria-label="YemAkıl Nakliye" style="display:flex;align-items:center;gap:10px"><img src="icon-nakliye-192.png" width="64" height="64" alt="yemakıl Nakliye" style="border-radius:14px"><a href="ara.html" aria-label="Ara: YemAkıl'da her şeyi ara" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;text-decoration:none;color:inherit">🔍 Ara</a><a href="yemakil.html" aria-label="YemAkıl: tüm programlar" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:500;text-decoration:none;color:inherit;opacity:.85"><img src="icon-yemakil-192.png" width="20" height="20" alt="" style="border-radius:5px;margin:0;background:#fff">YemAkıl</a><span style="font-size:11px;font-weight:400;opacity:.75">v315</span></h1>
 <p class="s">Başhan Agro Yemci Bey'den (ya da seçtiğiniz yerden) nereye: yol mesafesi ve ton başına nakliye ücreti. Türkiye'nin bütün il, ilçe ve köyleri.</p>
 <p class="uy" id="nkUyari" role="status" hidden></p>
 <section class="kt" aria-label="Güzergâh"><div class="gz"><button type="button" class="yb" id="nkA"></button><button type="button" class="yb" id="nkB"></button><button type="button" id="nkDegis" aria-label="Çıkış ile varışı değiştir">⇅</button></div><button type="button" class="btn" id="nkEvHizli" hidden></button></section>
@@ -64,22 +65,22 @@ details.dt{margin:6px 0}details.dt summary{color:var(--ac);cursor:pointer;paddin
 <p id="nkMsg" role="status"></p>
 <section class="kt" id="nkIl" hidden></section>
 <section class="kt"><h2>Hesap değerleri</h2>
-<div class="dg"><label>Motorin (TL/L)<input id="nk_mot" inputmode="decimal"></label><label>Tüketim (L/km)<input id="nk_cons" inputmode="decimal"></label><label>Diğer gider (TL/km)<input id="nk_oth" inputmode="decimal"></label><label>Kâr çarpanı<input id="nk_mar" inputmode="decimal"></label><label>Kapasite (ton)<input id="nk_cap" inputmode="decimal"></label></div>
+<div class="dg"><label>Motorin (TL/L)<input id="nk_mot" inputmode="decimal"></label><label>Tüketim (L/km)<input id="nk_cons" inputmode="decimal"></label><label>Diğer gider (TL/km)<input id="nk_oth" inputmode="decimal"></label><label>Kâr çarpanı<input id="nk_mar" inputmode="decimal"></label><label>Kapasite (ton)<input id="nk_cap" inputmode="decimal"></label><label>KDV oranı (%)<input id="nk_kdv" inputmode="decimal"></label></div>
 <p class="mu sm" id="nkMotNot"></p>
 <div class="br"><span>Birim fiyat</span><b id="nkBirim">—</b></div>
-<p class="mu sm">((Motorin × Tüketim) + Diğer gider) × Kâr çarpanı ÷ Kapasite<br><span id="nkFormul"></span><br>TL/ton = km × birim fiyat. Tek yön; boş dönüş eklenmez.</p>
+<p class="mu sm">((Motorin × Tüketim) + Diğer gider) × Kâr çarpanı ÷ Kapasite<br><span id="nkFormul"></span><br>TL/ton = km × birim fiyat (KDV hariç). KDV'li tutar buna KDV oranı eklenerek bulunur. Tek yön; boş dönüş eklenmez.</p>
 <div id="nkMotGecmis"></div>
-<button type="button" class="lk" id="nkVarsay">Tüketim, gider, kâr ve kapasiteyi başlangıç değerlerine döndür</button>
+<button type="button" class="lk" id="nkVarsay">Tüketim, gider, kâr, kapasite ve KDV'yi başlangıç değerlerine döndür</button>
 </section>
 <section class="kt" id="nkEv"></section>
 <section class="kt"><h2>Listem</h2><div id="nkListe"></div></section>
-<p class="mu sm">Mesafeler OpenStreetMap yol haritasından hesaplanır ve tahminidir. Yüklü araç için ana güzergâhlar (otoyol ve devlet yolu) seçilir; il, ilçe ve köy yollarına ancak başka yol yoksa girilir. Bu yüzden km en kısa yoldan uzun çıkabilir; gerçek km birkaç yüzde farklı olabilir. Köy ile en yakın yol arası kuş uçuşu × 1,3 sayılır. Bildiğiniz km farklıysa "Km'yi kendim gireceğim" ile düzeltin. Yerleşim adları: GeoNames (CC BY 4.0). Yol verisi: © OpenStreetMap katkıcıları (ODbL).</p>
+<p class="mu sm">Mesafeler OpenStreetMap yol haritasından hesaplanır ve tahminidir. Yüklü araç için ana güzergâhlar (otoyol ve devlet yolu) seçilir; il, ilçe ve köy yollarına ancak başka yol yoksa girilir. Bu yüzden km en kısa yoldan uzun çıkabilir; gerçek km birkaç yüzde farklı olabilir. Köy ile en yakın yol arası kuş uçuşu × 1,3 sayılır. Bildiğiniz km farklıysa yukarıdaki Mesafe kutusuna dokunup yazın. Yerleşim adları: GeoNames (CC BY 4.0). Yol verisi: © OpenStreetMap katkıcıları (ODbL).</p>
 </main>
 <div id="nkSec" role="dialog" aria-modal="true" aria-labelledby="nkSecH" hidden><div class="sh"><h2 id="nkSecH">Nereye?</h2><button type="button" id="nkSecX">Kapat</button></div><div class="ar"><input id="nkAra" type="search" placeholder="İl, ilçe ya da köy adı yazın" aria-label="Yer ara" autocomplete="off" enterkeyhint="search"></div><div id="nkSecL"></div></div>
 <script>window.NK_YOL_SURUM=1 /* nakliye-yol.bin değişince artırılır */</script>
 <script src="nakliye-yer.js?s=3"></script>
-<script src="nakliye-rota.js?v=314"></script>
-<script src="nakliye.js?v=314"></script>
+<script src="nakliye-rota.js?v=315"></script>
+<script src="nakliye.js?v=315"></script>
 <script>nkBasla();</script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body></html>
