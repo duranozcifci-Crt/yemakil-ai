@@ -1331,8 +1331,9 @@ for (const u of sonuc.urunler) { const b = dunyaBolge(u); if (b) u.bolge = b; }
 gorulmeIsle(sonuc, eski, sonuc.guncel.slice(0, 16) + "Z");
 for (const u of sonuc.urunler) if (geriAlinan.has(u.sembol)) u.gorulme = geriAlinan.get(u.sembol);
 const sn = Math.round((Date.now() - BASLANGIC) / 1000), eskiYas = eski ? Date.now() - Date.parse(eski.guncel) : NaN;
-// Veri değişmediyse dosyalara dokunulmaz (iş akışı "değişiklik yok" der, kayıt oluşmaz); yine de 20 saatte bir yazılır ki "güncelleme" saati ve sayfadaki "N gündür güncellenmedi" uyarısı doğru kalsın
-if (eski && fs.existsSync(OUT) && fs.existsSync(ARSIV) && eskiYas >= 0 && eskiYas < 20 * 36e5 && veriAyni(sonuc, eski)) {
+// Veri değişmediyse son yazımdan 40 dakika geçmeden dosyalara dokunulmaz (art arda çalıştırmalar boş kayıt üretmesin). 40 dakikayı geçince değişmese de yazılır: "güncelleme" saati
+// fiyatlara en son ne zaman bakıldığını göstersin (kullanıcı isteği 27.12.2026; önceden 20 saatti, telefonda saat duruyor, güncelleme çalışmıyor sanılıyordu) ve haftalık kaynakların 6 saat sayacı kayda geçsin
+if (eski && fs.existsSync(OUT) && fs.existsSync(ARSIV) && eskiYas >= 0 && eskiYas < 40 * 6e4 && veriAyni(sonuc, eski)) {
   console.log(`Veri değişmedi: dosyalar yazılmadı (son yazım ${eski.guncel}); ${basarili} kaynak grubu çekildi; ${sn} sn`);
 } else {
   vadeGecisIsle(sonuc);

@@ -1,0 +1,49 @@
+name: Saat başı
+# Kullanıcı isteği 27.12.2026: fiyatlar gerçekten her saat güncellensin. GitHub'ın kendi zamanlaması (fiyat.yml "13 * * * *") ilk gece 13 saatte
+# yalnız 2 kez çalıştı. Bu iş akışı açık kalıp her saatin 50. dakikasında "Fiyat panosu"nu başlatır (çekim ~2 dk sürer; telefondaki uygulama
+# saat başından 2 dakika sonra yeni veriyi alır). Bir çalıştırma en çok 6 saat açık kalabildiğinden 5 saatte bir nöbeti yeni çalıştırmaya devreder.
+# Durdurmak için: Actions → "Saat başı" → "Disable workflow", sonra açık çalıştırmayı iptal et.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/saat-basi.yml"]
+  schedule:
+    # Yedek: zincir herhangi bir nedenle koparsa yeniden başlatır (nöbet sürüyorsa sırada bekler)
+    - cron: "17 2 * * *"
+    - cron: "27 8 * * *"
+    - cron: "37 14 * * *"
+    - cron: "47 20 * * *"
+permissions:
+  actions: write
+# Aynı anda tek nöbetçi; ikincisi birincinin bitmesini bekler
+concurrency:
+  group: saat-basi
+  cancel-in-progress: false
+jobs:
+  nobet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      AKIS: repos/${{ github.repository }}/actions/workflows
+    steps:
+      - name: Her saatin 50. dakikasında fiyatları çektir
+        run: |
+          for tur in 1 2 3 4 5; do
+            simdi=$(date +%s); bekle=$(( (3000 - simdi % 3600 + 3600) % 3600 ))
+            [ "$bekle" -lt 60 ] && [ "$tur" -gt 1 ] && bekle=$((bekle + 3600))
+            echo "$(date -u +%H:%M) UTC: $((bekle / 60)) dk sonra"; sleep "$bekle"
+            for d in 1 2 3; do
+              if gh api -X POST "$AKIS/fiyat.yml/dispatches" -f ref=main -f 'inputs[saatlik]=true'; then echo "$(date -u +%H:%M) UTC: başlatıldı"; break; fi
+              echo "::warning::başlatılamadı (deneme $d)"; sleep 20
+            done
+          done
+      - name: Nöbeti devret
+        if: ${{ !cancelled() }}
+        run: |
+          # sırada bekleyen nöbetçi varsa yenisi açılmaz
+          n=$(gh api "$AKIS/saat-basi.yml/runs?per_page=20" --jq '[.workflow_runs[]|select(.status=="pending" or .status=="queued")]|length' || echo 0)
+          if [ "${n:-0}" -gt 0 ]; then echo "sırada nöbetçi var"; exit 0; fi
+          for d in 1 2 3 4 5; do gh api -X POST "$AKIS/saat-basi.yml/dispatches" -f ref=main && exit 0; sleep 30; done
+          exit 1
