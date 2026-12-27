@@ -6,8 +6,14 @@ on:
     # (18.11.2026 kontrolü: 3,5–9 saat gecikme); atlanan saatin verisi sonraki saatte alınır. Çalıştırmalar birbirini bozmaz: betik veri
     # değişmediyse dosyaya dokunmaz ("değişiklik yok", kayıt oluşmaz), haftalık kaynakları (FAO, USDA, AB, USGC) 6 saatte bir çeker.
     # Gaziantep bülteni sabah 9–9:30 (TR) çıkar; bildirim görevi 10:06'da ayrıca elle de başlatır. Motorin gece değişir: saatlik çalıştırma onu da alır.
+    # Asıl saatlik çalıştırmayı .github/workflows/saat-basi.yml yapar (27.12.2026: bu zamanlama ilk gece 13 saatte yalnız 2 kez çalıştı); bu satır yedektir.
     - cron: "13 * * * *"
   workflow_dispatch:
+    inputs:
+      saatlik:
+        description: "Saat başı iş akışının başlattığı olağan çekim (haftalık kaynaklar 6 saat kuralına uyar)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 # Aynı anda iki güncelleme çalışmasın (ikincisi birincinin bitmesini bekler)
@@ -31,7 +37,7 @@ jobs:
         timeout-minutes: 11
         env:
           # elle başlatılan çalıştırma haftalık kaynakları da (6 saat beklemeden) yeniden çeker
-          FIYAT_TAM: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+          FIYAT_TAM: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.saatlik != 'true' && '1' || '' }}
         run: node tools/fiyat_guncelle.mjs fiyatlar.json
       - name: Kaydet
         run: |
