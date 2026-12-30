@@ -154,3 +154,4 @@
     - **Çiftlik yemi:** sorun yalnız fazla premiksse (Cu, Zn, Se) yeni hammadde önerilmez. Tuz + bikarbonat önerisinde bikarbonatın sodyumu sayılır.
     - **Katkı planı (`microMix`):** buzağıda Na, K, Mg, S, Cu, Zn, Se toplam kuru maddeden hesaplanır (tablo gibi); buzağı ve küçükbaşta Se + Cu + Zn tek premiks dozudur, yasal üst sınırı aşmaz.
     - **Küçükler:** `VLIM` tablosu bir kez kurulur (çözüm yaklaşık 4 kat hızlandı); `kmAd` "KM %35–40" aralığını da kısaltır; etiketteki ME okunur (`flMe`, kuru madde üzerinden) ve yalnız karşılaştırma satırında gösterilir.
+    - **V318 (aynı gün):** genç hayvanda üre/gossipol kartının "Ne yapılmalı" satırı yalnız "çıkarın" der; yetişkin için yazılan "2–3 haftada alıştırın" cümlesi orada görünmez.
